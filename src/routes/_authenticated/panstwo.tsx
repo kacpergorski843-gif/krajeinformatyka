@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { Timer } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { rulerUploadCountryFlag } from "@/lib/admin.functions";
@@ -10,7 +9,7 @@ import { Panel, SectionTitle, Stat } from "@/components/stat";
 import { OperationsHistory, type TxRow } from "@/components/OperationsHistory";
 import { SuggestCountryPanel } from "@/components/CountrySuggestions";
 import { countriesQuery, economyBonusQuery, meQuery, regionsQuery, regionOccupationsQuery, rpc, shopQuery, transactionsQuery } from "@/lib/api";
-import { big, fmtKR, groupDigits, kr, timeToDailyCycle, units, RESOURCE_LABELS } from "@/lib/format";
+import { big, fmtKR, groupDigits, kr, units, RESOURCE_LABELS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/panstwo")({
   head: () => ({
@@ -31,18 +30,6 @@ export const Route = createFileRoute("/_authenticated/panstwo")({
   }),
   component: MyCountry,
 });
-
-function DailyCycleCountdown() {
-  const [countdown, setCountdown] = useState(() => timeToDailyCycle());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setCountdown(timeToDailyCycle()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return <span className="num font-medium text-primary">{countdown}</span>;
-}
-
 
 function MyCountry() {
   const queryClient = useQueryClient();
@@ -210,7 +197,6 @@ function MyCountry() {
         </div>
       </section>
       <section className="mb-8">
-        <p className="mb-2 text-sm font-medium text-muted-foreground">Budżet państwa</p>
         <Panel className="rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
           <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{isTestCountry ? "∞" : kr(country.balance)}</p>
           <p className="mt-2 text-xs text-muted-foreground">Aktualny stan skarbca</p>
@@ -224,11 +210,6 @@ function MyCountry() {
             <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{groupDigits(country.coal_upkeep)}</p>
             <p className="mt-2 text-xs text-muted-foreground">Zużycie węgla</p>
           </Panel>
-          <div className="mt-2 flex items-center gap-2 px-1 text-xs text-muted-foreground">
-            <Timer className="size-3.5" strokeWidth={1.5} />
-            <span>Do rozliczenia dobowego:</span>
-            <DailyCycleCountdown />
-          </div>
         </div>
       </section>
       {economyBonus ? <Panel className="mb-4 border-primary/30 bg-primary/5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="label-hud">Bonus ekonomiczny</p><p className="num mt-1 text-2xl font-semibold text-primary">+{economyBonus.percent}% zarobków</p></div><p className="text-sm text-muted-foreground">Aktywny do {new Date(economyBonus.ends_at).toLocaleString("pl-PL")}</p></div></Panel> : null}
