@@ -96,11 +96,11 @@ function CountryDetail() {
             if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
             return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
           })
-          .map((r, regionIndex) => (
+          .map((r) => (
           <Panel key={r.id}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
               <p className="truncate text-sm font-semibold">
-                {r.name}{regionIndex === 0 ? " (ekonomia)" : ""}
+                {r.name}{r.id === regions?.[0]?.id ? " (ekonomia)" : ""}
               </p>
               <span className="text-muted-foreground shrink-0 text-xs">{r.slots.length}/9</span>
               <span className="text-info shrink-0 text-xs">{units(r.aa_defense)} OPL</span>
