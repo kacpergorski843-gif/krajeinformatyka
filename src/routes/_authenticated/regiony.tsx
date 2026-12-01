@@ -265,10 +265,21 @@ function Regions() {
       <div className="space-y-4">
         {[...(regions ?? [])]
           .sort((a, b) => {
+
+            const aEconomic = a.id === regions?.[0]?.id;
+
+            const bEconomic = b.id === regions?.[0]?.id;
+
+            if (aEconomic !== bEconomic) return Number(bEconomic) - Number(aEconomic);
+
             const aOccupied = activeOccupations?.some((occupation) => occupation.region_id === a.id) ?? false;
+
             const bOccupied = activeOccupations?.some((occupation) => occupation.region_id === b.id) ?? false;
+
             if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
+
             return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
+
           })
           .map((r) => {
           const open = expanded === r.id;
