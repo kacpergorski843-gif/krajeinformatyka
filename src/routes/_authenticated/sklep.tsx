@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { countriesQuery, meQuery, publicCountryQuery, regionsQuery, rpc, shopQuery } from "@/lib/api";
 import type { RegionWithSlots, ShopItem } from "@/lib/api";
-import { BUILDING_LABELS, RESOURCE_LABELS, fmtKR, fmtNum, kr, units } from "@/lib/format";
+import { groupDigits, BUILDING_LABELS, RESOURCE_LABELS, fmtKR, fmtNum, kr, units } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/sklep")({
   head: () => ({
@@ -326,18 +326,18 @@ function Shop() {
           {RESOURCES.filter((r) => unitCost(i, r) > 0).map((r) => (
             <p key={r} className="text-muted-foreground uppercase">
               {RESOURCE_LABELS[r]}:{" "}
-              <span className="num text-foreground">{units(unitCost(i, r))}</span>
+              <span className="num text-foreground">{groupDigits(unitCost(i, r))}</span>
             </p>
           ))}
           {Number(i.income_kr) > 0 ? (
             <p className="text-success">+{fmtKR(i.income_kr)} / doba</p>
           ) : null}
           {Number(i.upkeep_coal) > 0 ? (
-            <p className="text-destructive">-{units(i.upkeep_coal)} węgla / doba</p>
+            <p className="text-destructive">-{groupDigits(i.upkeep_coal)} węgla / doba</p>
           ) : null}
           {i.produces ? (
             <p className="text-success">
-              +{units(i.produces_amount)} {RESOURCE_LABELS[i.produces] ?? i.produces} / doba
+              +{groupDigits(i.produces_amount)} {RESOURCE_LABELS[i.produces] ?? i.produces} / doba
             </p>
           ) : null}
         </div>
@@ -683,7 +683,7 @@ function Shop() {
                       {RESOURCE_LABELS[row.r]}
                     </span>
                     <span className={`num ${row.missing ? "text-destructive" : "text-foreground"}`}>
-                      {units(row.have)} / {units(row.need)}
+                      {groupDigits(row.have)} / {groupDigits(row.need)}
                     </span>
                   </div>
                 ))}
