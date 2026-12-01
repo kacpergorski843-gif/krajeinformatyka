@@ -109,13 +109,14 @@ export const getMaintenanceMode = createServerFn({ method: "GET" })
     // 0071 is present. A missing-column/schema-cache response must never break
     // the global maintenance status used by the player application.
     const { data: extendedData, error: extendedError } = await maintenanceTable
-      .select("pages, message_title, message_body")
+      .select("pages, message_title, message_body, hide_site")
       .eq("id", 1)
       .maybeSingle();
 
     const supportsExtendedSettings = !extendedError;
     return {
       enabled: baseData?.enabled === true,
+      hideSite: supportsExtendedSettings && extendedData?.hide_site === true,
       pages: supportsExtendedSettings && Array.isArray(extendedData?.pages)
         ? extendedData.pages as string[]
         : [],
@@ -134,6 +135,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     enabled: z.boolean(),
+    hideSite: z.boolean(),
     pages: z.array(z.string().min(1).max(32)).max(20).refine((pages) => {
       const allowed = new Set([
         "/panstwo", "/regiony", "/swiat", "/swiat/$id", "/ranking",
@@ -156,6 +158,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     const { error } = await maintenanceTable.upsert({
       id: 1,
       enabled: data.enabled,
+      hide_site: data.hideSite,
       pages: data.pages,
       message_title: data.messageTitle,
       message_body: data.messageBody,
@@ -177,6 +180,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
       if (fallback.error) throw new Error(fallback.error.message);
       return {
         enabled: data.enabled,
+        hideSite: false,
         pages: [],
         messageTitle: "Ekonomia jest aktualnie w remoncie",
         messageBody: "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem.",
@@ -187,6 +191,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return {
       enabled: data.enabled,
+      hideSite: data.hideSite,
       pages: data.pages,
       messageTitle: data.messageTitle,
       messageBody: data.messageBody,
