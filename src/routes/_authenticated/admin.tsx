@@ -790,6 +790,7 @@ function MaintenanceTab() {
   });
   const [draft, setDraft] = useState<{
     enabled: boolean;
+    hideSite: boolean;
     pages: string[];
     messageTitle: string;
     messageBody: string;
@@ -799,6 +800,7 @@ function MaintenanceTab() {
     if (mode.data) {
       setDraft({
         enabled: mode.data.enabled,
+        hideSite: mode.data.hideSite,
         pages: mode.data.pages,
         messageTitle: mode.data.messageTitle,
         messageBody: mode.data.messageBody,
@@ -808,6 +810,7 @@ function MaintenanceTab() {
 
   const current = draft ?? {
     enabled: mode.data?.enabled ?? false,
+    hideSite: mode.data?.hideSite ?? false,
     pages: mode.data?.pages ?? [],
     messageTitle: mode.data?.messageTitle ?? "Ekonomia jest aktualnie w remoncie",
     messageBody: mode.data?.messageBody ?? "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem.",
@@ -877,6 +880,23 @@ function MaintenanceTab() {
           <p className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-muted-foreground">Dostępny jest tylko globalny tryb konserwacji. Ustawienia pojedynczych stron i własnego komunikatu są tymczasowo wyłączone, ponieważ baza danych nie udostępnia jeszcze wymaganych kolumn.</p>
         ) : (
         <>
+        <div className="flex flex-col gap-3 rounded-md border border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Całkowite ukrycie strony</p>
+            <p className="mt-1 text-xs text-muted-foreground">Po włączeniu globalnej konserwacji gracze zobaczą pustą stronę zamiast komunikatu o pracach. Główny administrator zachowa dostęp.</p>
+          </div>
+          <Switch
+            checked={current.hideSite}
+            disabled={mode.isLoading || mode.isError || update.isPending}
+            onCheckedChange={(hideSite) => {
+              const next = { ...current, hideSite };
+              setDraft(next);
+              update.mutate(next);
+            }}
+            aria-label="Całkowicie ukryj stronę podczas konserwacji"
+          />
+        </div>
+
         <div className="space-y-3 rounded-md border border-border/70 p-4">
           <div>
             <p className="label-hud">KONSERWACJA POJEDYNCZYCH STRON</p>
