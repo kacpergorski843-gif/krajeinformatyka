@@ -109,16 +109,18 @@ export const getMaintenanceMode = createServerFn({ method: "GET" })
     // 0071 is present. A missing-column/schema-cache response must never break
     // the global maintenance status used by the player application.
     const { data: extendedData, error: extendedError } = await maintenanceTable
-      .select("pages, message_title, message_body, hide_site")
+      .select("pages, hidden_apps, message_title, message_body")
       .eq("id", 1)
       .maybeSingle();
 
     const supportsExtendedSettings = !extendedError;
     return {
       enabled: baseData?.enabled === true,
-      hideSite: supportsExtendedSettings && extendedData?.hide_site === true,
       pages: supportsExtendedSettings && Array.isArray(extendedData?.pages)
         ? extendedData.pages as string[]
+        : [],
+      hiddenApps: supportsExtendedSettings && Array.isArray(extendedData?.hidden_apps)
+        ? extendedData.hidden_apps as string[]
         : [],
       messageTitle: supportsExtendedSettings
         ? extendedData?.message_title || "Ekonomia jest aktualnie w remoncie"
@@ -135,13 +137,19 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     enabled: z.boolean(),
-    hideSite: z.boolean(),
     pages: z.array(z.string().min(1).max(32)).max(20).refine((pages) => {
       const allowed = new Set([
         "/panstwo", "/regiony", "/swiat", "/swiat/$id", "/ranking",
         "/sklep", "/rynek", "/masterki", "/arsenal", "/transfer", "/umowy",
       ]);
       return pages.every((page) => allowed.has(page));
+    }),
+    hiddenApps: z.array(z.string().min(1).max(32)).max(20).refine((apps) => {
+      const allowed = new Set([
+        "/panstwo", "/swiat", "/regiony", "/arsenal", "/sklep",
+        "/rynek", "/masterki", "/ranking", "/transfer",
+      ]);
+      return apps.every((app) => allowed.has(app));
     }),
     messageTitle: z.string().trim().min(1).max(120),
     messageBody: z.string().max(1000),
@@ -158,8 +166,8 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     const { error } = await maintenanceTable.upsert({
       id: 1,
       enabled: data.enabled,
-      hide_site: data.hideSite,
       pages: data.pages,
+      hidden_apps: data.hiddenApps,
       message_title: data.messageTitle,
       message_body: data.messageBody,
     }, { onConflict: "id" });
@@ -180,8 +188,8 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
       if (fallback.error) throw new Error(fallback.error.message);
       return {
         enabled: data.enabled,
-        hideSite: false,
         pages: [],
+        hiddenApps: [],
         messageTitle: "Ekonomia jest aktualnie w remoncie",
         messageBody: "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem.",
         supportsExtendedSettings: false,
@@ -191,8 +199,8 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return {
       enabled: data.enabled,
-      hideSite: data.hideSite,
       pages: data.pages,
+      hiddenApps: data.hiddenApps,
       messageTitle: data.messageTitle,
       messageBody: data.messageBody,
       supportsExtendedSettings: true,
