@@ -263,7 +263,14 @@ function Regions() {
       ) : null}
 
       <div className="space-y-4">
-        {(regions ?? []).map((r, regionIndex) => {
+        {[...(regions ?? [])]
+          .sort((a, b) => {
+            const aOccupied = activeOccupations?.some((occupation) => occupation.region_id === a.id) ?? false;
+            const bOccupied = activeOccupations?.some((occupation) => occupation.region_id === b.id) ?? false;
+            if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
+            return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
+          })
+          .map((r, regionIndex) => {
           const open = expanded === r.id;
           const free = 9 - r.slots.length;
           return (
