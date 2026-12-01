@@ -802,7 +802,6 @@ function MaintenanceTab() {
   });
   const [draft, setDraft] = useState<{
     enabled: boolean;
-    hideSite: boolean;
     pages: string[];
     hiddenApps: string[];
     messageTitle: string;
@@ -813,7 +812,6 @@ function MaintenanceTab() {
     if (mode.data) {
       setDraft({
         enabled: mode.data.enabled,
-        hideSite: mode.data.hideSite,
         pages: mode.data.pages,
         hiddenApps: mode.data.hiddenApps,
         messageTitle: mode.data.messageTitle,
@@ -824,7 +822,6 @@ function MaintenanceTab() {
 
   const current = draft ?? {
     enabled: mode.data?.enabled ?? false,
-    hideSite: mode.data?.hideSite ?? false,
     pages: mode.data?.pages ?? [],
     hiddenApps: mode.data?.hiddenApps ?? [],
     messageTitle: mode.data?.messageTitle ?? "Ekonomia jest aktualnie w remoncie",
