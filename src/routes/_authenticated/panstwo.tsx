@@ -11,7 +11,7 @@ import { Panel, SectionTitle, Stat } from "@/components/stat";
 import { OperationsHistory, type TxRow } from "@/components/OperationsHistory";
 import { SuggestCountryPanel } from "@/components/CountrySuggestions";
 import { countriesQuery, economyBonusQuery, meQuery, regionsQuery, regionOccupationsQuery, rpc, shopQuery, transactionsQuery } from "@/lib/api";
-import { fmtKR, kr, timeToDailyCycle, units, RESOURCE_LABELS } from "@/lib/format";
+import { fmtKR, groupDigits, kr, timeToDailyCycle, units, RESOURCE_LABELS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/panstwo")({
   head: () => ({
@@ -222,7 +222,7 @@ function MyCountry() {
             <p className="mt-2 text-xs text-muted-foreground">Przychód na dobę</p>
           </Panel>
           <Panel className="mt-3 rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
-            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{units(country.coal_upkeep)}</p>
+            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{groupDigits(country.coal_upkeep)}</p>
             <p className="mt-2 text-xs text-muted-foreground">Zużycie węgla</p>
           </Panel>
           <div className="mt-2 flex items-center gap-2 px-1 text-xs text-muted-foreground">
