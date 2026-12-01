@@ -74,6 +74,7 @@ export type Database = {
         Row: {
           enabled: boolean
           hide_site: boolean
+          hidden_apps: string[]
           id: number
           message_body: string
           message_title: string
@@ -83,6 +84,7 @@ export type Database = {
         Insert: {
           enabled?: boolean
           hide_site?: boolean
+          hidden_apps?: string[]
           id: number
           message_body?: string
           message_title?: string
@@ -92,6 +94,7 @@ export type Database = {
         Update: {
           enabled?: boolean
           hide_site?: boolean
+          hidden_apps?: string[]
           id?: number
           message_body?: string
           message_title?: string
