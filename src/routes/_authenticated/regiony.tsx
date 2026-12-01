@@ -1,4 +1,4 @@
-import { big } from "@/lib/format";
+import { groupDigits, big } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -253,8 +253,8 @@ function Regions() {
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <div className="border border-border bg-secondary/30 p-2"><p className="label-hud">TRACISZ KR</p><p className="num mt-1 text-sm text-destructive">−{fmtKR(effects.kr.toString())} / doba</p></div>
-                  {Object.entries(effects.resources).map(([resource, value]) => <div key={resource} className="border border-border bg-secondary/30 p-2"><p className="label-hud">TRACISZ {RESOURCE_LABELS[resource] ?? resource}</p><p className="num mt-1 text-sm text-destructive">−{units(value.toString())} / doba</p></div>)}
-                  {effects.coalUpkeep > 0n ? <div className="border border-border bg-secondary/30 p-2"><p className="label-hud">ZUŻYCIE WĘGLA</p><p className="num mt-1 text-sm text-muted-foreground">−{units(effects.coalUpkeep.toString())} / doba</p></div> : null}
+                  {Object.entries(effects.resources).map(([resource, value]) => <div key={resource} className="border border-border bg-secondary/30 p-2"><p className="label-hud">TRACISZ {RESOURCE_LABELS[resource] ?? resource}</p><p className="num mt-1 text-sm text-destructive">−{groupDigits(value.toString())} / doba</p></div>)}
+                  {effects.coalUpkeep > 0n ? <div className="border border-border bg-secondary/30 p-2"><p className="label-hud">ZUŻYCIE WĘGLA</p><p className="num mt-1 text-sm text-muted-foreground">−{groupDigits(effects.coalUpkeep.toString())} / doba</p></div> : null}
                 </div>
               </Panel>
             );
@@ -415,13 +415,13 @@ function Regions() {
                   ) : null}
                   {item.produces ? (
                     <p className="text-success mt-1 text-xs">
-                      +{units(item.produces_amount)}{" "}
+                      +{groupDigits(item.produces_amount)}{" "}
                       {RESOURCE_LABELS[item.produces] ?? item.produces} / doba
                     </p>
                   ) : null}
                   {big(item.cost_iron) > 0n ? (
                     <p className="text-muted-foreground mt-1 text-xs uppercase">
-                      Żelazo: <span className="num">{units(item.cost_iron)}</span>
+                      Żelazo: <span className="num">{groupDigits(item.cost_iron)}</span>
                     </p>
                   ) : null}
                   {reason ? <p className="text-destructive mt-1 text-xs">{reason}</p> : null}
