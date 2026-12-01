@@ -780,6 +780,18 @@ const MAINTENANCE_PAGES = [
   { path: "/umowy", label: "Umowy" },
 ] as const;
 
+const HIDEABLE_APPS = [
+  { path: "/panstwo", label: "Państwo" },
+  { path: "/swiat", label: "Świat" },
+  { path: "/regiony", label: "Regiony" },
+  { path: "/arsenal", label: "Arsenał" },
+  { path: "/sklep", label: "Sklep" },
+  { path: "/rynek", label: "Rynek" },
+  { path: "/masterki", label: "Masterki" },
+  { path: "/ranking", label: "Ranking" },
+  { path: "/transfer", label: "Transfery" },
+] as const;
+
 function MaintenanceTab() {
   const getMode = useServerFn(getMaintenanceMode);
   const setMode = useServerFn(setMaintenanceMode);
@@ -792,6 +804,7 @@ function MaintenanceTab() {
     enabled: boolean;
     hideSite: boolean;
     pages: string[];
+    hiddenApps: string[];
     messageTitle: string;
     messageBody: string;
   } | null>(null);
@@ -802,6 +815,7 @@ function MaintenanceTab() {
         enabled: mode.data.enabled,
         hideSite: mode.data.hideSite,
         pages: mode.data.pages,
+        hiddenApps: mode.data.hiddenApps,
         messageTitle: mode.data.messageTitle,
         messageBody: mode.data.messageBody,
       });
@@ -812,6 +826,7 @@ function MaintenanceTab() {
     enabled: mode.data?.enabled ?? false,
     hideSite: mode.data?.hideSite ?? false,
     pages: mode.data?.pages ?? [],
+    hiddenApps: mode.data?.hiddenApps ?? [],
     messageTitle: mode.data?.messageTitle ?? "Ekonomia jest aktualnie w remoncie",
     messageBody: mode.data?.messageBody ?? "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem.",
   };
@@ -880,23 +895,6 @@ function MaintenanceTab() {
           <p className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-muted-foreground">Dostępny jest tylko globalny tryb konserwacji. Ustawienia pojedynczych stron i własnego komunikatu są tymczasowo wyłączone, ponieważ baza danych nie udostępnia jeszcze wymaganych kolumn.</p>
         ) : (
         <>
-        <div className="flex flex-col gap-3 rounded-md border border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">Całkowite ukrycie strony</p>
-            <p className="mt-1 text-xs text-muted-foreground">Po włączeniu globalnej konserwacji gracze zobaczą pustą stronę zamiast komunikatu o pracach. Główny administrator zachowa dostęp.</p>
-          </div>
-          <Switch
-            checked={current.hideSite}
-            disabled={mode.isLoading || mode.isError || update.isPending}
-            onCheckedChange={(hideSite) => {
-              const next = { ...current, hideSite };
-              setDraft(next);
-              update.mutate(next);
-            }}
-            aria-label="Całkowicie ukryj stronę podczas konserwacji"
-          />
-        </div>
-
         <div className="space-y-3 rounded-md border border-border/70 p-4">
           <div>
             <p className="label-hud">KONSERWACJA POJEDYNCZYCH STRON</p>
@@ -911,6 +909,33 @@ function MaintenanceTab() {
                   disabled={mode.isLoading || mode.isError || update.isPending}
                   onCheckedChange={(enabled) => togglePage(page.path, enabled)}
                   aria-label={`Konserwacja: ${page.label}`}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-md border border-border/70 p-4">
+          <div>
+            <p className="label-hud">WIDOCZNOŚĆ APLIKACJI</p>
+            <p className="mt-1 text-xs text-muted-foreground">Ukryj wybrane panele na liście aplikacji graczy. Główny administrator nadal będzie widział wszystkie panele.</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {HIDEABLE_APPS.map((app) => (
+              <label key={app.path} className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm">
+                <span>{app.label}</span>
+                <Switch
+                  checked={current.hiddenApps.includes(app.path)}
+                  disabled={mode.isLoading || mode.isError || update.isPending}
+                  onCheckedChange={(hidden) => {
+                    const hiddenApps = hidden
+                      ? [...current.hiddenApps.filter((path) => path !== app.path), app.path]
+                      : current.hiddenApps.filter((path) => path !== app.path);
+                    const next = { ...current, hiddenApps };
+                    setDraft(next);
+                    update.mutate(next);
+                  }}
+                  aria-label={`Ukryj aplikację: ${app.label}`}
                 />
               </label>
             ))}
