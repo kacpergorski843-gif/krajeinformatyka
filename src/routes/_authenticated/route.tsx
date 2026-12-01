@@ -105,6 +105,7 @@ function AuthenticatedLayout() {
     : location.pathname;
   const pageDisabled = mode.data?.pages.includes(maintenancePath) === true;
   if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return <Outlet />;
+  if (mode.data?.enabled === true && mode.data.hideSite) return null;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
