@@ -1,4 +1,4 @@
-import { big } from "@/lib/format";
+import { groupDigits, big } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
@@ -97,11 +97,11 @@ function World() {
 
             <SectionTitle>Surowce</SectionTitle>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              <Stat label="Węgiel" value={units(c.coal)} hint={`+${units(c.coal_prod)} / doba`} />
-              <Stat label="Ropa" value={units(c.oil)} hint={`+${units(c.oil_prod)} / doba`} />
-              <Stat label="Miedź" value={units(c.copper)} hint={`+${units(c.copper_prod)} / doba`} />
-              <Stat label="Żelazo" value={units(c.iron)} hint={`+${units(c.iron_prod)} / doba`} />
-              <Stat label="Uran" value={units(c.uranium)} hint={`+${units(c.uranium_prod)} / doba`} />
+              <Stat label="Węgiel" value={groupDigits(c.coal)} hint={`+${groupDigits(c.coal_prod)} / doba`} />
+              <Stat label="Ropa" value={groupDigits(c.oil)} hint={`+${groupDigits(c.oil_prod)} / doba`} />
+              <Stat label="Miedź" value={groupDigits(c.copper)} hint={`+${groupDigits(c.copper_prod)} / doba`} />
+              <Stat label="Żelazo" value={groupDigits(c.iron)} hint={`+${groupDigits(c.iron_prod)} / doba`} />
+              <Stat label="Uran" value={groupDigits(c.uranium)} hint={`+${groupDigits(c.uranium_prod)} / doba`} />
             </div>
 
             <SectionTitle>Wojsko</SectionTitle>
