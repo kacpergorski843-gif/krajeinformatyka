@@ -104,7 +104,7 @@ function CountryDetail() {
 
             if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
 
-            return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
+            return 0;
 
           })
           .map((r) => (
