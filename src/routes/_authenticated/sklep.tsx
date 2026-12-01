@@ -643,7 +643,7 @@ function Shop() {
                                   {BUILDING_LABELS[upgradeSlot.building] ?? upgradeSlot.building}{" "}
                                   w slocie {upgradeSlot.slot_index}.
                                 </p>
-                              ) : regionBlock && isBuilding ? (
+                              ) : regionBlock && regionBlock !== "Brak wolnych slotów" && isBuilding ? (
                                 <p className="mt-2 text-[11px] text-destructive">{regionBlock}</p>
                               ) : null}
                             </>
@@ -664,7 +664,7 @@ function Shop() {
                       {BUILDING_LABELS[upgradeTarget.building] ?? upgradeTarget.building}{" "}
                       w slocie {upgradeTarget.slot_index} — nie zajmie dodatkowego miejsca.
                     </p>
-                  ) : blockReason ? (
+                  ) : blockReason && blockReason !== "Brak wolnych slotów" ? (
                     <p className="text-destructive text-xs">{blockReason}</p>
                   ) : null}
                 </div>
