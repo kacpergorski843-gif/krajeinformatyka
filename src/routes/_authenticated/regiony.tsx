@@ -270,7 +270,7 @@ function Regions() {
             if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
             return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
           })
-          .map((r, regionIndex) => {
+          .map((r) => {
           const open = expanded === r.id;
           const free = 9 - r.slots.length;
           return (
@@ -285,7 +285,7 @@ function Regions() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {r.name}
-                      {regionIndex === 0 ? " (ekonomia)" : ""}
+                      {r.id === regions?.[0]?.id ? " (ekonomia)" : ""}
                       {activeOccupations?.some((occupation) => occupation.region_id === r.id)
                         ? " (okupowany)"
                         : ""}
