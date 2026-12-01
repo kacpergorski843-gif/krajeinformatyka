@@ -88,10 +88,12 @@ function CountryDetail() {
       <SectionTitle>Regiony ({regions?.length ?? 0})</SectionTitle>
       {regionsError ? <Panel><p className="text-destructive text-sm">Nie udało się wczytać regionów: {regionsQueryError instanceof Error ? regionsQueryError.message : "nieznany błąd"}.</p></Panel> : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {(regions ?? []).map((r) => (
+        {(regions ?? []).map((r, regionIndex) => (
           <Panel key={r.id}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
-              <p className="truncate text-sm font-semibold">{r.name}</p>
+              <p className="truncate text-sm font-semibold">
+                {r.name}{regionIndex === 0 ? " (ekonomia)" : ""}
+              </p>
               <span className="text-muted-foreground shrink-0 text-xs">{r.slots.length}/9</span>
               <span className="text-info shrink-0 text-xs">{units(r.aa_defense)} OPL</span>
             </div>
