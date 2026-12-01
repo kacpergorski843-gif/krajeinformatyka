@@ -290,9 +290,11 @@ function Regions() {
                         ? " (okupowany)"
                         : ""}
                     </p>
-                    <p className="text-inactive text-[11px] tracking-[0.12em] uppercase">
-                      {free === 0 ? "brak wolnych slotów" : `${free} wolnych slotów`}
-                    </p>
+                    {free > 0 ? (
+                      <p className="text-inactive text-[11px] tracking-[0.12em] uppercase">
+                        {free} wolnych slotów
+                      </p>
+                    ) : null}
                   </div>
                   <span className="shrink-0 text-right">
                     <span
@@ -406,7 +408,6 @@ function Regions() {
                       : null;
                     const index = upgradeSlot?.slot_index ?? firstFreeSlot(buildFor);
                     if (!index) {
-                      toast.error("Region nie ma wolnych slotów");
                       return;
                     }
                     build.mutate({ regionId: buildFor.id, index, code: item.code });
@@ -432,7 +433,7 @@ function Regions() {
                       Żelazo: <span className="num">{groupDigits(item.cost_iron)}</span>
                     </p>
                   ) : null}
-                  {reason ? <p className="text-destructive mt-1 text-xs">{reason}</p> : null}
+                  {reason && reason !== "Brak wolnych slotów" ? <p className="text-destructive mt-1 text-xs">{reason}</p> : null}
                   {!reason && tooPoor ? (
                     <p className="text-destructive mt-1 text-xs">Za mało KR w skarbcu</p>
                   ) : null}
