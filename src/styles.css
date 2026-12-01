@@ -1691,3 +1691,66 @@
   left: 7%;
   font-size: clamp(20px, 2.5vw, 30px);
 }
+
+/* Subtle motion polish: consistent feedback without changing the visual design. */
+@keyframes content-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes drawer-enter {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.content-area {
+  animation: content-enter .28s cubic-bezier(.2,.7,.25,1) both;
+}
+.panel,
+.stat-card,
+.resource-command,
+.profile-strip,
+.command-overview,
+.shop-hero,
+.region-overview,
+.transfer-hero {
+  transition: border-color .2s ease, box-shadow .22s ease, background-color .2s ease;
+}
+button,
+[role="button"],
+input,
+select,
+textarea {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, opacity .18s ease, transform .18s ease;
+}
+button:active:not(:disabled),
+[role="button"]:active:not([aria-disabled="true"]) {
+  transform: scale(.985);
+}
+.mobile-drawer-backdrop {
+  animation: backdrop-enter .18s ease-out both;
+}
+.mobile-drawer {
+  animation: drawer-enter .22s cubic-bezier(.2,.7,.25,1) both;
+}
+.mobile-menu-button:hover {
+  border-color: color-mix(in oklab,var(--color-primary) 38%,var(--color-border));
+}
+.mobile-menu-button:active {
+  transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
