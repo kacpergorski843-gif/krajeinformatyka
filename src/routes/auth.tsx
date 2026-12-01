@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Eye, EyeOff, Snowflake, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -62,55 +62,5 @@ function AuthPage() {
   }
   const isLogin = mode === "login";
   const inputClass = "h-12 rounded-xl border border-border/80 bg-background/60 px-4 shadow-sm transition-colors placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20";
-  return (
-    <div className="holiday-auth auth-screen tactical-bg flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-      <div className="holiday-auth-glow" aria-hidden="true" />
-      <main className="holiday-auth-wrap relative z-10 w-full max-w-md">
-        <a href="/" className="holiday-auth-back mb-7 inline-flex items-center gap-2 text-xs font-medium transition-colors">
-          <ArrowLeft className="size-3.5" /> Strona główna
-        </a>
-        <section className="holiday-auth-card rounded-2xl p-6 sm:p-8">
-          <div className="holiday-auth-top mb-7 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="holiday-auth-emblem grid size-11 place-items-center rounded-xl">
-                <span className="font-display text-base font-bold">KI</span>
-              </div>
-              <div>
-                <p className="holiday-auth-brand text-xs font-bold tracking-[0.13em]">KRAJE INFORMATYKA</p>
-                <p className="holiday-auth-muted mt-1 text-[11px]">Panel dowodzenia</p>
-              </div>
-            </div>
-            <div className="holiday-auth-snow grid size-9 place-items-center rounded-full"><Snowflake className="size-4" /></div>
-          </div>
-          <div className="holiday-auth-rule mb-7" />
-          <p className="holiday-auth-kicker mb-2">{isLogin ? "WITAJ PONOWNIE" : "NOWY ROZDZIAŁ"}</p>
-          <h1 className="holiday-auth-title font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            {isLogin ? "Wróć do swojego państwa" : "Stwórz swoje państwo"}
-          </h1>
-          <p className="holiday-auth-muted mt-2 mb-7 text-sm leading-6">
-            {isLogin ? "Zaloguj się, aby kontynuować rozgrywkę." : "Utwórz konto i rozpocznij budowę własnego państwa."}
-          </p>
-          <form onSubmit={submit} autoComplete="on" className="space-y-4">
-            <label htmlFor="username" className="holiday-auth-label block text-xs font-medium">Nazwa użytkownika</label>
-            <Input ref={usernameRef} id="username" name="username" type="text" required minLength={3} autoComplete="username" autoCorrect="off" autoCapitalize="none" inputMode="text" enterKeyHint="next" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Wpisz nazwę użytkownika" aria-label="Nazwa użytkownika" disabled={busy} className={inputClass} />
-            <div className="relative">
-              <label htmlFor="password" className="holiday-auth-label mb-2 block text-xs font-medium">Hasło</label>
-              <Input id="password" name="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={isLogin ? "current-password" : "new-password"} autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} pr-12`} placeholder="Wpisz hasło" aria-label="Hasło" disabled={busy} />
-              <button type="button" onClick={() => setShowPassword((value) => !value)} disabled={busy} aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"} className="text-muted-foreground hover:text-foreground absolute bottom-0 right-0 flex h-12 w-10 items-center justify-center transition-colors"><span className="sr-only">Pokaż lub ukryj hasło</span>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
-            </div>
-            <Button type="submit" disabled={busy} className="holiday-auth-submit min-h-12 w-full rounded-xl font-semibold">
-              {busy ? (isLogin ? "Logowanie…" : "Tworzenie…") : (isLogin ? "Zaloguj się" : "Utwórz konto")}
-            </Button>
-          </form>
-          <div className="holiday-auth-switch mt-6 text-center text-sm">
-            <span className="holiday-auth-muted">{isLogin ? "Nie masz jeszcze konta?" : "Masz już konto?"}</span>
-            <button type="button" onClick={() => setMode(isLogin ? "signup" : "login")} disabled={busy} className="holiday-auth-switch-button ml-1 font-semibold transition-colors disabled:opacity-50">
-              {isLogin ? "Utwórz konto" : "Zaloguj się"}
-            </button>
-          </div>
-        </section>
-        <p className="holiday-auth-foot mt-5 text-center text-[10px] tracking-[0.12em]">ZIMOWY SEZON <span>✦</span> KRAJE INFORMATYKA</p>
-      </main>
-    </div>
-  );
+  return <div className="auth-screen tactical-bg flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-6"><div className="holiday-snow-overlay" aria-hidden="true" /><div className="w-full max-w-sm"><form onSubmit={submit} autoComplete="on" className="space-y-5"><label htmlFor="username" className="sr-only">Nazwa użytkownika</label><Input ref={usernameRef} id="username" name="username" type="text" required minLength={3} autoComplete="username" autoCorrect="off" autoCapitalize="none" inputMode="text" enterKeyHint="next" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Nazwa użytkownika" aria-label="Nazwa użytkownika" disabled={busy} className={inputClass} /><div className="relative"><label htmlFor="password" className="sr-only">Hasło</label><Input id="password" name="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={isLogin ? "current-password" : "new-password"} autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} pr-12`} placeholder="Hasło" aria-label="Hasło" disabled={busy} /><button type="button" onClick={() => setShowPassword((value) => !value)} disabled={busy} aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"} className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-10 items-center justify-center transition-colors">{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div><Button type="submit" disabled={busy} className="min-h-12 w-full rounded-lg font-semibold tracking-[0.08em] uppercase">{busy ? (isLogin ? "Logowanie…" : "Tworzenie…") : (isLogin ? "Zaloguj się" : "Utwórz konto")}</Button></form><button type="button" onClick={() => setMode(isLogin ? "signup" : "login")} disabled={busy} className="text-muted-foreground hover:text-foreground mt-5 min-h-10 w-full text-center text-sm transition-colors disabled:opacity-50">{isLogin ? "Utwórz konto" : "Zaloguj się"}</button></div></div>;
 }
