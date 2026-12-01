@@ -96,7 +96,7 @@ function AuthPage() {
             <div className="relative">
               <label htmlFor="password" className="holiday-auth-label mb-2 block text-xs font-medium">Hasło</label>
               <Input id="password" name="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={isLogin ? "current-password" : "new-password"} autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputClass} pr-12`} placeholder="Wpisz hasło" aria-label="Hasło" disabled={busy} />
-              <button type="button" onClick={() => setShowPassword((value) => !value)} disabled={busy} aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"} className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-0 flex w-10 items-center justify-center transition-colors"><span className="sr-only">Pokaż lub ukryj hasło</span>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
+              <button type="button" onClick={() => setShowPassword((value) => !value)} disabled={busy} aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"} className="text-muted-foreground hover:text-foreground absolute bottom-0 right-0 flex h-12 w-10 items-center justify-center transition-colors"><span className="sr-only">Pokaż lub ukryj hasło</span>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
             </div>
             <Button type="submit" disabled={busy} className="holiday-auth-submit min-h-12 w-full rounded-xl font-semibold">
               {busy ? (isLogin ? "Logowanie…" : "Tworzenie…") : (isLogin ? "Zaloguj się" : "Utwórz konto")}
