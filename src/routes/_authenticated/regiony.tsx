@@ -263,7 +263,7 @@ function Regions() {
       ) : null}
 
       <div className="space-y-4">
-        {(regions ?? []).map((r) => {
+        {(regions ?? []).map((r, regionIndex) => {
           const open = expanded === r.id;
           const free = 9 - r.slots.length;
           return (
@@ -278,6 +278,7 @@ function Regions() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {r.name}
+                      {regionIndex === 0 ? " (ekonomia)" : ""}
                       {activeOccupations?.some((occupation) => occupation.region_id === r.id)
                         ? " (okupowany)"
                         : ""}
