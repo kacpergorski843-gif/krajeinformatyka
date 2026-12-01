@@ -1,4 +1,4 @@
-import { big } from "@/lib/format";
+import { groupDigits, big } from "@/lib/format";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -243,10 +243,10 @@ function MyCountry() {
               <div key={r.key} className="min-w-0 rounded-xl border border-border/80 bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-5">
                 <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">{r.label}</p>
                 <p className={`num mt-3 text-xl font-semibold tracking-tight sm:text-2xl ${zero ? "text-inactive" : "text-foreground"}`}>
-                  {isTestCountry ? "∞" : units(r.value)}
+                  {isTestCountry ? "∞" : groupDigits(r.value)}
                 </p>
                 <p className={`mt-2 text-xs ${big(r.prod) > 0n ? "text-success" : "text-inactive"}`}>
-                  +{units(r.prod)} <span className="text-muted-foreground">/ doba</span>
+                  +{groupDigits(r.prod)} <span className="text-muted-foreground">/ doba</span>
                 </p>
               </div>
             );
@@ -300,7 +300,7 @@ function MyCountry() {
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <div className="border border-border bg-secondary/30 p-2"><p className="label-hud">ZYSK KR</p><p className="num mt-1 text-sm text-success">+{fmtKR(effects.kr.toString())} / doba</p></div>
-                    {Object.entries(effects.resources).map(([resource, value]) => <div key={resource} className="border border-border bg-secondary/30 p-2"><p className="label-hud">ZYSK {RESOURCE_LABELS[resource] ?? resource}</p><p className="num mt-1 text-sm text-success">+{units(value.toString())} / doba</p></div>)}
+                    {Object.entries(effects.resources).map(([resource, value]) => <div key={resource} className="border border-border bg-secondary/30 p-2"><p className="label-hud">ZYSK {RESOURCE_LABELS[resource] ?? resource}</p><p className="num mt-1 text-sm text-success">+{groupDigits(value.toString())} / doba</p></div>)}
                   </div>
                 </div>
               );
