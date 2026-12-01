@@ -149,7 +149,7 @@ function MyCountry() {
         <CountryFlag
           flag={country.flag}
           alt={"Flaga państwa " + country.name}
-          className="h-[5.5rem] w-[8.25rem] shrink-0 rounded-lg text-5xl shadow-sm sm:h-28 sm:w-40"
+          className="h-[6rem] w-[9rem] shrink-0 rounded-lg text-5xl shadow-sm sm:h-[7.5rem] sm:w-[10.75rem]"
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
