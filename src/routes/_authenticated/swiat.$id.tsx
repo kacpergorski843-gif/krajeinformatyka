@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { Panel, SectionTitle, Stat } from "@/components/stat";
-import { meQuery, publicCountryQuery, regionsQuery } from "@/lib/api";
+import { adminActiveRegionOccupationsQuery, meQuery, publicCountryQuery, regionsQuery } from "@/lib/api";
 import { BUILDING_LABELS, kr, krShort, units } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/swiat/$id")({
@@ -25,6 +25,7 @@ function CountryDetail() {
   const { data: me } = useQuery(meQuery);
   const countryQuery = useQuery(publicCountryQuery(id));
   const { data: regions, isError: regionsError, error: regionsQueryError } = useQuery(regionsQuery(id));
+  const { data: activeOccupations } = useQuery(adminActiveRegionOccupationsQuery());
   const c = countryQuery.data;
 
   if (countryQuery.isError) {
@@ -88,7 +89,14 @@ function CountryDetail() {
       <SectionTitle>Regiony ({regions?.length ?? 0})</SectionTitle>
       {regionsError ? <Panel><p className="text-destructive text-sm">Nie udało się wczytać regionów: {regionsQueryError instanceof Error ? regionsQueryError.message : "nieznany błąd"}.</p></Panel> : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {(regions ?? []).map((r, regionIndex) => (
+        {[...(regions ?? [])]
+          .sort((a, b) => {
+            const aOccupied = activeOccupations?.some((occupation) => occupation.region_id === a.id) ?? false;
+            const bOccupied = activeOccupations?.some((occupation) => occupation.region_id === b.id) ?? false;
+            if (aOccupied !== bOccupied) return Number(aOccupied) - Number(bOccupied);
+            return a.name.localeCompare(b.name, "pl", { numeric: true, sensitivity: "base" });
+          })
+          .map((r, regionIndex) => (
           <Panel key={r.id}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
               <p className="truncate text-sm font-semibold">
