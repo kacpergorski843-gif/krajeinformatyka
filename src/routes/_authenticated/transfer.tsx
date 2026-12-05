@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { countriesQuery, meQuery, rpc, transferRegionsQuery } from "@/lib/api";
-import { fmtNum, units } from "@/lib/format";
+import { fmtKRCompact, fmtNum, units } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/transfer")({
   head: () => ({ meta: [
@@ -129,9 +129,9 @@ function Transfers() {
       <Panel className="h-fit overflow-hidden">
         <SectionTitle>Podsumowanie</SectionTitle>
         <div className="rounded-xl border border-border bg-secondary/30 p-4" aria-live="polite">
-          <div className="flex items-center gap-3"><Icon className="size-5 text-primary"/><div><p className="text-xs text-muted-foreground uppercase">Wysyłasz</p><p className="num text-xl font-semibold">{fmtNum(amountBigInt.toString())} {resources.find(x=>x[0]===resource)?.[1]}</p></div></div>
+          <div className="flex items-center gap-3"><Icon className="size-5 text-primary"/><div><p className="text-xs text-muted-foreground uppercase">Wysyłasz</p><p className="num text-xl font-semibold">{resource === "balance" ? fmtKRCompact(amountBigInt) : fmtNum(amountBigInt.toString())} {resource === "balance" ? "" : resources.find(x=>x[0]===resource)?.[1]}</p></div></div>
           <div className="my-5 border-l border-dashed border-primary/40 pl-4"><p className="text-xs text-muted-foreground uppercase">Do</p><p className="font-semibold">{recipient?.name ?? "Nie wybrano państwa"}</p></div>
-          <div className="border-t border-border pt-4"><p className="text-xs text-muted-foreground uppercase">Pozostanie u nadawcy</p><p className={`num mt-1 text-xl font-semibold ${canSend ? "text-success" : "text-foreground"}`}>{fmtNum(remainingBigInt.toString())}</p></div>
+          <div className="border-t border-border pt-4"><p className="text-xs text-muted-foreground uppercase">Pozostanie u nadawcy</p><p className={`num mt-1 text-xl font-semibold ${canSend ? "text-success" : "text-foreground"}`}>{resource === "balance" ? fmtKRCompact(remainingBigInt) : fmtNum(remainingBigInt.toString())}</p></div>
         </div>
         <Button className="mt-4 min-h-12 w-full" disabled={!canSend || transfer.isPending} onClick={() => transfer.mutate()}>{transfer.isPending ? "Wysyłam transfer…" : "Wyślij transfer"}</Button>
         {!canSend && amount.trim() !== "" && recipient && !transfer.isPending ? <p className="mt-3 text-center text-xs text-destructive">{!amountIsInteger ? "Podaj całkowitą ilość." : amountBigInt > availableBigInt ? "Ilość przekracza dostępne zasoby." : !validMoneyAmount ? "Kwota KR musi być wielokrotnością 1 mld." : !validMilitaryAmount ? "Jednostki wojskowe muszą być przesyłane w całych pakietach." : isAa && (!sourceRegionData || !targetRegionData) ? "Wybierz region źródłowy i docelowy." : "Uzupełnij odbiorcę i popraw ilość."}</p> : null}
