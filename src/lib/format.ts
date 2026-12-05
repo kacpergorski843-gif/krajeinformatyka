@@ -47,10 +47,12 @@ export function fmtKRCompact(v: string | number | bigint | null | undefined): st
   const scale = scales.find(([limit]) => abs >= limit);
   if (!scale) return `${fmtNum(value)}${NBSP}KR`;
   const [divisor, suffix] = scale;
-  const tenths = (abs * 10n + divisor / 2n) / divisor;
-  const whole = tenths / 10n;
-  const fraction = tenths % 10n;
-  const number = fraction === 0n ? whole.toString() : `${whole},${fraction}`;
+  const precision = suffix === "bln" ? 3n : 1n;
+  const factor = 10n ** precision;
+  const rounded = (abs * factor + divisor / 2n) / divisor;
+  const whole = rounded / factor;
+  const fraction = (rounded % factor).toString().padStart(Number(precision), "0").replace(/0+$/, "");
+  const number = fraction ? `${whole},${fraction}` : whole.toString();
   return `${value < 0n ? "-" : ""}${number}${NBSP}${suffix}${NBSP}KR`;
 }
 
