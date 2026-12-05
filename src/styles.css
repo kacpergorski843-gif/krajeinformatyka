@@ -1689,15 +1689,15 @@
   right: 8%;
   font-size: clamp(22px, 3vw, 38px);
   text-shadow: -24vw 19vh 0 rgba(210, 224, 238, .22), -51vw 58vh 0 rgba(210, 224, 238, .2), -73vw 83vh 0 rgba(210, 224, 238, .18);
-  animation: holiday-flake-drift 15s ease-in-out infinite;
+  animation: holiday-flake-drift 18s linear infinite;
 }
 .holiday-snow-overlay::after {
   content: "❄";
-  bottom: 12%;
+  top: 18%;
   left: 7%;
   font-size: clamp(16px, 2vw, 25px);
   text-shadow: 29vw -22vh 0 rgba(210, 224, 238, .2), 57vw -48vh 0 rgba(210, 224, 238, .18), 78vw -72vh 0 rgba(210, 224, 238, .16);
-  animation: holiday-flake-twinkle 9.5s ease-in-out infinite;
+  animation: holiday-flake-twinkle 23s linear infinite;
 }
 
 @keyframes holiday-snowfall {
@@ -1705,12 +1705,12 @@
   to { background-position: 57px 210px, 31px 300px, 163px 390px, 93px 260px, 211px 340px; }
 }
 @keyframes holiday-flake-drift {
-  0%, 100% { transform: translate3d(0, -5px, 0) rotate(0deg); opacity: .55; }
-  50% { transform: translate3d(-17px, 23px, 0) rotate(24deg); opacity: .9; }
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: .2; }
+  to { transform: translate3d(14px, 112vh, 0) rotate(24deg); opacity: .85; }
 }
 @keyframes holiday-flake-twinkle {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: .35; }
-  50% { transform: translate3d(13px, -15px, 0) rotate(-17deg); opacity: .75; }
+  from { transform: translate3d(0, -16vh, 0) rotate(0deg); opacity: .2; }
+  to { transform: translate3d(-11px, 112vh, 0) rotate(-17deg); opacity: .75; }
 }
 @media (prefers-reduced-motion: reduce) {
   .holiday-snow-overlay,
