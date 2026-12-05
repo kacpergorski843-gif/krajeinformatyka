@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { countriesQuery, meQuery, publicCountryQuery, regionsQuery, rpc, shopQuery } from "@/lib/api";
 import type { RegionWithSlots, ShopItem } from "@/lib/api";
-import { groupDigits, BUILDING_LABELS, RESOURCE_LABELS, fmtKR, fmtNum, kr, units } from "@/lib/format";
+import { groupDigits, BUILDING_LABELS, RESOURCE_LABELS, fmtKR, fmtKRCompact, fmtNum, kr, units } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/sklep")({
   head: () => ({
@@ -674,7 +674,7 @@ function Shop() {
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground uppercase">KR</span>
                   <span className={`num ${krShort ? "text-destructive" : "text-foreground"}`}>
-                    {fmtNum(haveKr)} / {fmtNum(needKr)}
+                    {fmtKRCompact(haveKr)} / {fmtKRCompact(needKr)}
                   </span>
                 </div>
                 {resourceRows.map((row) => (
