@@ -34,6 +34,26 @@ export function fmtKR(v: string | number | bigint | null | undefined): string {
   return `${fmtNum(v)}${NBSP}KR`;
 }
 
+/** Skrócony zapis kwot KR używany w panelu Państwo i widoku wypłat. */
+export function fmtKRCompact(v: string | number | bigint | null | undefined): string {
+  const value = big(v);
+  const abs = value < 0n ? -value : value;
+  const scales: [bigint, string][] = [
+    [1_000_000_000_000n, "bln"],
+    [1_000_000_000n, "mld"],
+    [1_000_000n, "mln"],
+    [1_000n, "k"],
+  ];
+  const scale = scales.find(([limit]) => abs >= limit);
+  if (!scale) return `${fmtNum(value)}${NBSP}KR`;
+  const [divisor, suffix] = scale;
+  const tenths = (abs * 10n + divisor / 2n) / divisor;
+  const whole = tenths / 10n;
+  const fraction = tenths % 10n;
+  const number = fraction === 0n ? whole.toString() : `${whole},${fraction}`;
+  return `${value < 0n ? "-" : ""}${number}${NBSP}${suffix}${NBSP}KR`;
+}
+
 
 /** Alias historyczny */
 export function krShort(v: string | number | null | undefined): string {
