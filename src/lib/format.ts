@@ -51,7 +51,8 @@ export function fmtKRCompact(v: string | number | bigint | null | undefined): st
   const factor = 10n ** precision;
   const rounded = (abs * factor + divisor / 2n) / divisor;
   const whole = rounded / factor;
-  const fraction = (rounded % factor).toString().padStart(Number(precision), "0").replace(/0+$/, "");
+  const fractionRaw = (rounded % factor).toString().padStart(Number(precision), "0");
+  const fraction = suffix === "bln" ? fractionRaw : fractionRaw.replace(/0+$/, "");
   const number = fraction ? `${whole},${fraction}` : whole.toString();
   return `${value < 0n ? "-" : ""}${number}${NBSP}${suffix}${NBSP}KR`;
 }
