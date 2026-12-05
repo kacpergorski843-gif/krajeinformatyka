@@ -21,7 +21,7 @@ export function roundMoneyToBillion(v: string | number | null | undefined): numb
 }
 
 export function kr(v: string | number | null | undefined): string {
-  return `${fmtNum(v)}${NBSP}KR`;
+  return fmtKRCompact(v);
 }
 
 /** Zawsze pokazuje pełną wartość liczbową z separatorami tysięcy — bez skrótów typu k, M, mld lub bln. */
@@ -29,9 +29,9 @@ export function fmtNum(v: string | number | bigint | null | undefined): string {
   return groupDigits(big(v).toString());
 }
 
-/** Pełna kwota KR bez skracania wartości. */
+/** Skrócony zapis wszystkich kwot KR w całej aplikacji. */
 export function fmtKR(v: string | number | bigint | null | undefined): string {
-  return `${fmtNum(v)}${NBSP}KR`;
+  return fmtKRCompact(v);
 }
 
 /** Skrócony zapis kwot KR używany w panelu Państwo i widoku wypłat. */
