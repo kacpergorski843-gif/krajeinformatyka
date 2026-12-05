@@ -24,72 +24,12 @@ export function kr(v: string | number | null | undefined): string {
   return `${fmtNum(v)}${NBSP}KR`;
 }
 
-const SCALES: { limit: number; unit: string }[] = [
-  { limit: 1e12, unit: "bln" },
-  { limit: 1e9, unit: "mld" },
-];
-
-/** Skrót kwoty: pełne miliardy albo biliony z 3 miejscami po przecinku.
- * Wartości NUMERIC z Supabase przychodzą jako string — dla nich nie używamy
- * Number(), żeby nie tracić precyzji powyżej Number.MAX_SAFE_INTEGER.
- */
+/** Zawsze pokazuje pełną wartość liczbową z separatorami tysięcy — bez skrótów typu k, M, mld lub bln. */
 export function fmtNum(v: string | number | bigint | null | undefined): string {
-  if (typeof v === "string" || typeof v === "bigint" || (typeof v === "number" && Math.abs(v) >= 1e15)) {
-    const value = big(v);
-    const sign = value < 0n ? "-" : "";
-    const abs = value < 0n ? -value : value;
-
-    if (abs >= 1_000_000_000_000n) {
-      let whole = abs / 1_000_000_000_000n;
-      const remainder = abs % 1_000_000_000_000n;
-      let fraction = (remainder + 500_000_000n) / 1_000_000_000n;
-      if (fraction === 1000n) {
-        whole += 1n;
-        fraction = 0n;
-      }
-      return sign + whole.toString() + "," + fraction.toString().padStart(3, "0") + NBSP + "bln";
-    }
-
-    if (abs >= 1_000_000_000n) {
-      const billions = (abs + 500_000_000n) / 1_000_000_000n;
-      return sign + billions.toString() + NBSP + "mld";
-    }
-
-    if (abs >= 1_000_000n) {
-      const tenths = abs * 10n / 1_000_000n;
-      return sign + (tenths / 10n).toString() + (tenths % 10n ? "," + (tenths % 10n).toString() : "") + "M";
-    }
-    if (abs >= 1_000n) {
-      const tenths = abs * 10n / 1_000n;
-      return sign + (tenths / 10n).toString() + (tenths % 10n ? "," + (tenths % 10n).toString() : "") + "k";
-    }
-    return groupDigits(value.toString());
-  }
-
-  const n = toNum(v);
-  const abs = Math.abs(n);
-  const sign = n < 0 ? "-" : "";
-
-  if (abs >= 1e12) {
-    const x = abs / 1e12;
-    return sign + x.toFixed(3).replace(".", ",") + NBSP + "bln";
-  }
-
-  if (abs >= 1e9) {
-    const x = Math.round(abs / 1e9);
-    return sign + x + NBSP + "mld";
-  }
-
-  if (abs >= 1e6 || abs >= 1e3) {
-    const divisor = abs >= 1e6 ? 1e6 : 1e3;
-    const suffix = abs >= 1e6 ? "M" : "k";
-    const scaled = Math.floor((abs / divisor) * 10) / 10;
-    return sign + scaled.toFixed(1).replace(/\.0$/, "").replace(".", ",") + suffix;
-  }
-  return groupDigits(n);
+  return groupDigits(big(v).toString());
 }
 
-/** Globalny skrót kwoty: 1,500 bln KR / 850 mld KR */
+/** Pełna kwota KR bez skracania wartości. */
 export function fmtKR(v: string | number | bigint | null | undefined): string {
   return `${fmtNum(v)}${NBSP}KR`;
 }
