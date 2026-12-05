@@ -9,7 +9,7 @@ import { Panel, SectionTitle, Stat } from "@/components/stat";
 import { OperationsHistory, type TxRow } from "@/components/OperationsHistory";
 import { SuggestCountryPanel } from "@/components/CountrySuggestions";
 import { countriesQuery, economyBonusQuery, meQuery, regionsQuery, regionOccupationsQuery, rpc, shopQuery, transactionsQuery } from "@/lib/api";
-import { big, fmtKR, groupDigits, kr, units, RESOURCE_LABELS } from "@/lib/format";
+import { big, fmtKR, fmtKRCompact, groupDigits, kr, units, RESOURCE_LABELS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/panstwo")({
   head: () => ({
@@ -198,12 +198,12 @@ function MyCountry() {
       </section>
       <section className="mb-8">
         <Panel className="rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
-          <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{isTestCountry ? "∞" : kr(country.balance)}</p>
+          <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{isTestCountry ? "∞" : fmtKRCompact(country.balance)}</p>
           <p className="mt-2 text-xs text-muted-foreground">Aktualny stan skarbca</p>
         </Panel>
         <div className="mt-3">
           <Panel className="rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
-            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{kr(country.gross_income)}</p>
+            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{fmtKRCompact(country.gross_income)}</p>
             <p className="mt-2 text-xs text-muted-foreground">Przychód na dobę</p>
           </Panel>
           <Panel className="mt-3 rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
