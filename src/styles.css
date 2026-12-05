@@ -1692,6 +1692,13 @@
   font-size: clamp(20px, 2.5vw, 30px);
 }
 
+/* Śnieżynki na wszystkich ekranach aplikacji — ta sama subtelna dekoracja co na stronie głównej. */
+.holiday-snow-overlay-global {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
 /* Subtle motion polish: consistent feedback without changing the visual design. */
 @keyframes content-enter {
   from { opacity: 0; transform: translateY(5px); }
