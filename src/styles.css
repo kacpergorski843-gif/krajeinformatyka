@@ -1665,10 +1665,12 @@
   opacity: .42;
   background-image:
     radial-gradient(circle, rgba(226, 236, 245, .8) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(226, 236, 245, .55) 0 .8px, transparent 1.4px),
-    radial-gradient(circle, rgba(226, 236, 245, .38) 0 1.2px, transparent 1.8px);
-  background-size: 113px 127px, 173px 181px, 239px 211px;
-  background-position: 17px 23px, 71px 49px, 113px 97px;
+    radial-gradient(circle, rgba(226, 236, 245, .62) 0 .9px, transparent 1.5px),
+    radial-gradient(circle, rgba(226, 236, 245, .48) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle, rgba(226, 236, 245, .38) 0 .8px, transparent 1.5px),
+    radial-gradient(circle, rgba(226, 236, 245, .3) 0 1.2px, transparent 1.9px);
+  background-size: 83px 97px, 127px 139px, 173px 181px, 211px 197px, 239px 211px;
+  background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px;
   animation: holiday-snowfall 22s linear infinite;
 }
 .holiday-snow-overlay::before,
@@ -1686,23 +1688,25 @@
   top: 9%;
   right: 8%;
   font-size: clamp(22px, 3vw, 38px);
+  text-shadow: -24vw 19vh 0 rgba(210, 224, 238, .22), -51vw 58vh 0 rgba(210, 224, 238, .2), -73vw 83vh 0 rgba(210, 224, 238, .18);
   animation: holiday-flake-drift 15s ease-in-out infinite;
 }
 .holiday-snow-overlay::after {
-  content: "✧";
+  content: "❄";
   bottom: 12%;
   left: 7%;
-  font-size: clamp(20px, 2.5vw, 30px);
+  font-size: clamp(16px, 2vw, 25px);
+  text-shadow: 29vw -22vh 0 rgba(210, 224, 238, .2), 57vw -48vh 0 rgba(210, 224, 238, .18), 78vw -72vh 0 rgba(210, 224, 238, .16);
   animation: holiday-flake-twinkle 9.5s ease-in-out infinite;
 }
 
 @keyframes holiday-snowfall {
-  from { background-position: 17px 23px, 71px 49px, 113px 97px; }
-  to { background-position: 57px 210px, 31px 300px, 163px 390px; }
+  from { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px; }
+  to { background-position: 57px 210px, 31px 300px, 163px 390px, 93px 260px, 211px 340px; }
 }
 @keyframes holiday-flake-drift {
   0%, 100% { transform: translate3d(0, -5px, 0) rotate(0deg); opacity: .55; }
-  50% { transform: translate3d(-17px, 23px, 24deg); opacity: .9; }
+  50% { transform: translate3d(-17px, 23px, 0) rotate(24deg); opacity: .9; }
 }
 @keyframes holiday-flake-twinkle {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: .35; }
