@@ -118,6 +118,12 @@ function Shop() {
   const isBulkPlacement = isFactory || isMine;
   const region = (regions ?? []).find((r) => r.id === regionId) ?? null;
 
+  function itemName(i: ShopItem) {
+    if (i.code === "soldiers") return "Żołnierz";
+    if (i.code === "tanks") return "Czołg";
+    return i.name;
+  }
+
   function openItem(i: ShopItem) {
     setItem(i);
     setQtyText("1");
@@ -319,7 +325,7 @@ function Shop() {
     return (
       <Panel className="shop-card flex h-full flex-col p-6">
         <div className="flex flex-col items-start gap-3">
-          <p className="text-lg font-semibold">{i.name}</p>
+          <p className="text-lg font-semibold">{itemName(i)}</p>
           <p className="num text-primary text-xl">{fmtKR(i.cost_kr)}</p>
         </div>
         {levelLock(i) ? <p className="mt-3 text-xs font-semibold text-destructive">{levelLock(i)}</p> : null}
@@ -426,7 +432,7 @@ function Shop() {
             <DialogTitle className="tracking-[0.14em] uppercase">
             {isFactoryUpgrade ? "Potwierdzenie ulepszenia" : "Potwierdzenie zakupu"}
           </DialogTitle>
-            <DialogDescription>{item?.name}</DialogDescription>
+            <DialogDescription>{item ? itemName(item) : ""}</DialogDescription>
           </DialogHeader>
           {item ? (
             <div className="space-y-4">
