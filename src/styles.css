@@ -1662,14 +1662,16 @@
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  opacity: .72;
+  opacity: .82;
   background-image:
-    radial-gradient(circle, rgba(236, 245, 255, .95) 0 1.15px, transparent 1.8px),
-    radial-gradient(circle, rgba(226, 239, 252, .82) 0 1px, transparent 1.65px),
-    radial-gradient(circle, rgba(226, 236, 245, .7) 0 1.2px, transparent 1.9px),
-    radial-gradient(circle, rgba(226, 236, 245, .58) 0 .9px, transparent 1.6px),
-    radial-gradient(circle, rgba(226, 236, 245, .5) 0 1.25px, transparent 2px);
-  background-size: 113px 157px, 181px 223px, 137px 191px, 229px 173px, 167px 251px;
+    radial-gradient(circle, rgba(236, 245, 255, .98) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle, rgba(226, 239, 252, .88) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle, rgba(226, 236, 245, .78) 0 1.25px, transparent 2px),
+    radial-gradient(circle, rgba(226, 236, 245, .68) 0 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(226, 236, 245, .62) 0 1.3px, transparent 2.1px),
+    radial-gradient(circle, rgba(236, 245, 255, .55) 0 .9px, transparent 1.6px),
+    radial-gradient(circle, rgba(226, 239, 252, .5) 0 1.1px, transparent 1.8px);
+  background-size: 61px 79px, 89px 113px, 107px 137px, 73px 97px, 131px 151px, 157px 181px, 193px 211px;
   background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px;
   animation: holiday-snowfall 17s linear infinite;
 }
@@ -1714,8 +1716,8 @@
 }
 
 @keyframes holiday-snowfall {
-  0% { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px; }
-  37% { background-position: 39px 171px, 28px 203px, 151px 246px, 79px 184px, 183px 219px; }
+  0% { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px, 29px 67px, 101px 11px; }
+  37% { background-position: 39px 171px, 28px 203px, 151px 246px, 79px 184px, 183px 219px, 81px 231px, 164px 197px; }
   100% { background-position: 4px 493px, 116px 617px, 61px 701px, 172px 548px, 89px 663px; }
 }
 @keyframes holiday-flake-drift {
