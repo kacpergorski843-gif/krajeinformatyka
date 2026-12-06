@@ -1,6 +1,16 @@
 -- 00772: soldiers and tanks are purchased one at a time; each unit adds one vote.
 -- Existing inventory counts are preserved as-is and now represent individual units.
 
+UPDATE public.shop_items SET
+  name = 'Żołnierz',
+  description = 'Zakup pojedynczego żołnierza. Każdy żołnierz daje 1 głos wojenny.'
+WHERE code = 'soldiers';
+
+UPDATE public.shop_items SET
+  name = 'Czołg',
+  description = 'Zakup pojedynczego czołgu. Każdy czołg daje 1 głos wojenny.'
+WHERE code = 'tanks';
+
 CREATE OR REPLACE VIEW public.country_stats
 WITH (security_invoker = true) AS
 SELECT
@@ -139,7 +149,7 @@ BEGIN
 
   INSERT INTO public.transactions (country_id, kind, label, amount_kr, actor_id, details)
   VALUES (
-    p_country_id, 'PURCHASE', 'Zakup: ' || v_item.name || ' x' || v_qty,
+    p_country_id, 'PURCHASE', 'Zakup: ' || CASE WHEN v_item.code = 'soldiers' THEN 'Żołnierz' WHEN v_item.code = 'tanks' THEN 'Czołg' ELSE v_item.name END || ' x' || v_qty,
     -(v_item.cost_kr * v_qty), auth.uid(),
     jsonb_build_object('item', v_item.code, 'qty', v_qty)
   );
