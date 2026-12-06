@@ -126,8 +126,8 @@ function MyCountry() {
     { label: "Rakiety I", value: country.missile_1 },
     { label: "Rakiety II", value: country.missile_2 },
     { label: "Rakiety III", value: country.missile_3 },
-    { label: "Żołnierze", value: (big(country.soldier_packs) * 500000n).toString() },
-    { label: "Czołgi", value: (big(country.tank_packs) * 50n).toString() },
+    { label: "Żołnierze", value: country.soldier_packs },
+    { label: "Czołgi", value: country.tank_packs },
   ];
 
   return (
