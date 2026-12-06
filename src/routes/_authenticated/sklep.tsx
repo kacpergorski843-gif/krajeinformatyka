@@ -112,6 +112,7 @@ function Shop() {
   const qty = Math.max(1, Math.floor(Number(qtyText) || 0) || 1);
 
   const isBuilding = !!item?.building;
+  const isSingleMilitary = item?.code === "soldiers" || item?.code === "tanks";
   const isFactory = !!item?.building?.startsWith("factory_");
   const isMine = !!item?.building?.startsWith("mine_");
   const isBulkPlacement = isFactory || isMine;
@@ -180,7 +181,7 @@ function Shop() {
       return rpc("purchase_unit", {
         p_country_id: countryId,
         p_item_code: v.item.code,
-        p_qty: v.qty,
+        p_qty: v.item.code === "soldiers" || v.item.code === "tanks" ? 1 : v.qty,
       });
     },
     onSuccess: () => {
@@ -209,7 +210,7 @@ function Shop() {
   }
 
   // Braki dla aktualnie wybranego produktu i ilości
-  const effectiveQty = isBulkPlacement ? factoryTargets.length : isBuilding ? 1 : qty;
+  const effectiveQty = isBulkPlacement ? factoryTargets.length : isBuilding || isSingleMilitary ? 1 : qty;
   const needKr = item ? Number(item.cost_kr) * effectiveQty : 0;
   const haveKr = Number(country?.balance ?? 0);
   const krShort = item ? haveKr < needKr : false;
@@ -429,7 +430,7 @@ function Shop() {
           </DialogHeader>
           {item ? (
             <div className="space-y-4">
-              {!isBuilding ? (
+              {!isBuilding && !isSingleMilitary ? (
                 <div className="space-y-2">
                   <label htmlFor="qty" className="label-hud">
                     Ilość
