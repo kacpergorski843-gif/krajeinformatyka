@@ -161,8 +161,8 @@ const FIELD_LABELS: Record<FieldKey, string> = {
   missile_1: "Rakiety I",
   missile_2: "Rakiety II",
   missile_3: "Rakiety III",
-  soldier_packs: "Pakiety żołnierzy",
-  tank_packs: "Pakiety czołgów",
+  soldier_packs: "Żołnierze",
+  tank_packs: "Czołgi",
 };
 
 const RESOURCE_FIELDS: FieldKey[] = ["coal", "oil", "copper", "iron", "uranium"];
