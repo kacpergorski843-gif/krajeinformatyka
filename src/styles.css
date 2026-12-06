@@ -1669,9 +1669,9 @@
     radial-gradient(circle, rgba(226, 236, 245, .7) 0 1.2px, transparent 1.9px),
     radial-gradient(circle, rgba(226, 236, 245, .58) 0 .9px, transparent 1.6px),
     radial-gradient(circle, rgba(226, 236, 245, .5) 0 1.25px, transparent 2px);
-  background-size: 48px 57px, 73px 81px, 101px 109px, 127px 119px, 149px 137px;
+  background-size: 113px 157px, 181px 223px, 137px 191px, 229px 173px, 167px 251px;
   background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px;
-  animation: holiday-snowfall 13s linear infinite;
+  animation: holiday-snowfall 17s linear infinite;
 }
 .holiday-snow-overlay::before,
 .holiday-snow-overlay::after {
@@ -1689,14 +1689,14 @@
   right: 8%;
   font-size: clamp(27px, 3.8vw, 46px);
   text-shadow:
-    -13vw 14vh 0 rgba(225, 239, 252, .48),
-    -24vw 37vh 0 rgba(225, 239, 252, .42),
-    -38vw 67vh 0 rgba(225, 239, 252, .4),
-    -51vw 20vh 0 rgba(225, 239, 252, .46),
-    -63vw 52vh 0 rgba(225, 239, 252, .38),
-    -73vw 83vh 0 rgba(225, 239, 252, .42),
-    -86vw 34vh 0 rgba(225, 239, 252, .38);
-  animation: holiday-flake-drift 11s linear infinite;
+    -17vw 9vh 0 rgba(225, 239, 252, .32),
+    -29vw 43vh 0 rgba(225, 239, 252, .48),
+    -43vw 76vh 0 rgba(225, 239, 252, .3),
+    -58vw 27vh 0 rgba(225, 239, 252, .44),
+    -69vw 61vh 0 rgba(225, 239, 252, .34),
+    -81vw 16vh 0 rgba(225, 239, 252, .42),
+    -92vw 88vh 0 rgba(225, 239, 252, .3);
+  animation: holiday-flake-drift 13.7s linear infinite;
 }
 .holiday-snow-overlay::after {
   content: "❄";
@@ -1704,18 +1704,19 @@
   left: 7%;
   font-size: clamp(20px, 2.7vw, 32px);
   text-shadow:
-    18vw 22vh 0 rgba(225, 239, 252, .4),
-    34vw 48vh 0 rgba(225, 239, 252, .38),
-    49vw 72vh 0 rgba(225, 239, 252, .34),
-    62vw 17vh 0 rgba(225, 239, 252, .42),
-    76vw 43vh 0 rgba(225, 239, 252, .36),
-    88vw 79vh 0 rgba(225, 239, 252, .34);
-  animation: holiday-flake-twinkle 14s linear infinite;
+    14vw 31vh 0 rgba(225, 239, 252, .34),
+    31vw 68vh 0 rgba(225, 239, 252, .42),
+    47vw 12vh 0 rgba(225, 239, 252, .3),
+    59vw 53vh 0 rgba(225, 239, 252, .4),
+    73vw 84vh 0 rgba(225, 239, 252, .32),
+    91vw 37vh 0 rgba(225, 239, 252, .36);
+  animation: holiday-flake-twinkle 16.3s linear infinite;
 }
 
 @keyframes holiday-snowfall {
-  from { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px; }
-  to { background-position: 57px 430px, 31px 560px, 163px 620px, 93px 490px, 211px 580px; }
+  0% { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px; }
+  37% { background-position: 39px 171px, 28px 203px, 151px 246px, 79px 184px, 183px 219px; }
+  100% { background-position: 4px 493px, 116px 617px, 61px 701px, 172px 548px, 89px 663px; }
 }
 @keyframes holiday-flake-drift {
   from { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: .2; }
