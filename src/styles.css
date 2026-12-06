@@ -1662,21 +1662,21 @@
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  opacity: .42;
+  opacity: .72;
   background-image:
-    radial-gradient(circle, rgba(226, 236, 245, .8) 0 1px, transparent 1.6px),
-    radial-gradient(circle, rgba(226, 236, 245, .62) 0 .9px, transparent 1.5px),
-    radial-gradient(circle, rgba(226, 236, 245, .48) 0 1.1px, transparent 1.7px),
-    radial-gradient(circle, rgba(226, 236, 245, .38) 0 .8px, transparent 1.5px),
-    radial-gradient(circle, rgba(226, 236, 245, .3) 0 1.2px, transparent 1.9px);
-  background-size: 83px 97px, 127px 139px, 173px 181px, 211px 197px, 239px 211px;
+    radial-gradient(circle, rgba(236, 245, 255, .95) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle, rgba(226, 239, 252, .82) 0 1px, transparent 1.65px),
+    radial-gradient(circle, rgba(226, 236, 245, .7) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle, rgba(226, 236, 245, .58) 0 .9px, transparent 1.6px),
+    radial-gradient(circle, rgba(226, 236, 245, .5) 0 1.25px, transparent 2px);
+  background-size: 48px 57px, 73px 81px, 101px 109px, 127px 119px, 149px 137px;
   background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px;
-  animation: holiday-snowfall 22s linear infinite;
+  animation: holiday-snowfall 13s linear infinite;
 }
 .holiday-snow-overlay::before,
 .holiday-snow-overlay::after {
   position: absolute;
-  color: rgba(210, 224, 238, .28);
+  color: rgba(225, 239, 252, .58);
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-weight: 300;
   line-height: 1;
@@ -1687,22 +1687,35 @@
   content: "❄";
   top: 9%;
   right: 8%;
-  font-size: clamp(22px, 3vw, 38px);
-  text-shadow: -24vw 19vh 0 rgba(210, 224, 238, .22), -51vw 58vh 0 rgba(210, 224, 238, .2), -73vw 83vh 0 rgba(210, 224, 238, .18);
-  animation: holiday-flake-drift 18s linear infinite;
+  font-size: clamp(27px, 3.8vw, 46px);
+  text-shadow:
+    -13vw 14vh 0 rgba(225, 239, 252, .48),
+    -24vw 37vh 0 rgba(225, 239, 252, .42),
+    -38vw 67vh 0 rgba(225, 239, 252, .4),
+    -51vw 20vh 0 rgba(225, 239, 252, .46),
+    -63vw 52vh 0 rgba(225, 239, 252, .38),
+    -73vw 83vh 0 rgba(225, 239, 252, .42),
+    -86vw 34vh 0 rgba(225, 239, 252, .38);
+  animation: holiday-flake-drift 11s linear infinite;
 }
 .holiday-snow-overlay::after {
   content: "❄";
   top: 18%;
   left: 7%;
-  font-size: clamp(16px, 2vw, 25px);
-  text-shadow: 29vw -22vh 0 rgba(210, 224, 238, .2), 57vw -48vh 0 rgba(210, 224, 238, .18), 78vw -72vh 0 rgba(210, 224, 238, .16);
-  animation: holiday-flake-twinkle 23s linear infinite;
+  font-size: clamp(20px, 2.7vw, 32px);
+  text-shadow:
+    18vw 22vh 0 rgba(225, 239, 252, .4),
+    34vw 48vh 0 rgba(225, 239, 252, .38),
+    49vw 72vh 0 rgba(225, 239, 252, .34),
+    62vw 17vh 0 rgba(225, 239, 252, .42),
+    76vw 43vh 0 rgba(225, 239, 252, .36),
+    88vw 79vh 0 rgba(225, 239, 252, .34);
+  animation: holiday-flake-twinkle 14s linear infinite;
 }
 
 @keyframes holiday-snowfall {
   from { background-position: 17px 23px, 71px 49px, 113px 97px, 43px 81px, 151px 31px; }
-  to { background-position: 57px 210px, 31px 300px, 163px 390px, 93px 260px, 211px 340px; }
+  to { background-position: 57px 430px, 31px 560px, 163px 620px, 93px 490px, 211px 580px; }
 }
 @keyframes holiday-flake-drift {
   from { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: .2; }
