@@ -29,7 +29,7 @@ export function CountryFlag({ flag, alt = "Flaga", className = "" }: CountryFlag
 
   return (
     <span className={`inline-flex items-center justify-center ${className}`} role={alt ? "img" : undefined} aria-label={alt || undefined}>
-      {value || "🏳️"}
+      {value}
     </span>
   );
 }
