@@ -1,5 +1,4 @@
--- Stop assigning the white-flag emoji to newly created countries.
--- Countries created without an explicitly supplied flag will have an empty flag value.
+-- Normalize country flag defaults for newly created countries.
 alter table public.countries
   alter column flag set default '';
 
