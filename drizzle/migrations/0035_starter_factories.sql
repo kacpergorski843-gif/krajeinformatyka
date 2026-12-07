@@ -89,7 +89,7 @@ end;
 $$;
 
 -- New countries created by an administrator also receive the package.
-create or replace function public.admin_create_country(p_name text, p_flag text default '🏳️')
+create or replace function public.admin_create_country(p_name text, p_flag text default '')
 returns uuid
 language plpgsql
 security definer
@@ -103,7 +103,7 @@ begin
   end if;
 
   insert into public.countries (name, flag)
-  values (p_name, coalesce(nullif(p_flag,''),'🏳️'))
+  values (p_name, coalesce(nullif(p_flag,''),''))
   returning id into v_id;
 
   perform public.grant_starter_factories(v_id);
