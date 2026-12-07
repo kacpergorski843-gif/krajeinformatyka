@@ -9,7 +9,7 @@ create type public.building_type as enum (
 create table public.countries (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
-  flag text not null default '🏳️',
+  flag text not null default '',
   balance numeric(30,0) not null default 1500000000000,
   coal numeric(30,0) not null default 0,
   oil numeric(30,0) not null default 0,
