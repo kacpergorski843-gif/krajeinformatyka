@@ -51,7 +51,7 @@ BEGIN
   IF p_accept THEN
     IF EXISTS (SELECT 1 FROM profiles WHERE id = s.user_id AND country_id IS NOT NULL) THEN
       RAISE EXCEPTION 'Gracz ma już przypisane państwo'; END IF;
-    v_country := public.admin_create_country_for_user(s.user_id, s.name, '🏳️');
+    v_country := public.admin_create_country_for_user(s.user_id, s.name, '');
     UPDATE country_suggestions SET status='ACCEPTED', country_id=v_country, reviewed_by=auth.uid(), reviewed_at=now() WHERE id=p_id;
   ELSE
     UPDATE country_suggestions SET status='REJECTED', reviewed_by=auth.uid(), reviewed_at=now() WHERE id=p_id;
