@@ -72,8 +72,9 @@ export default {
       // request environment. Expose that server-only binding to server functions
       // without ever sending it to the browser.
       if (env && typeof env === "object") {
-        (globalThis as { __env__?: Record<string, unknown> }).__env__ =
-          env as Record<string, unknown>;
+        (globalThis as {
+          __env__?: Record<string, unknown>;
+        }).__env__ = env as Record<string, unknown>;
       }
 
       const handler = await getServerEntry();
@@ -82,10 +83,13 @@ export default {
       return applySecurityHeaders(normalized, request);
     } catch (error) {
       console.error(error);
-      return applySecurityHeaders(new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      }), request);
+      return applySecurityHeaders(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+        request,
+      );
     }
   },
 };
