@@ -4,7 +4,6 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
-import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 const appBuildId =
   process.env.CF_PAGES_COMMIT_SHA ??
@@ -21,7 +20,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     tsconfigPaths(),
-    mcpPlugin(),
   ],
   define: {
     __APP_BUILD_ID__: JSON.stringify(appBuildId),
