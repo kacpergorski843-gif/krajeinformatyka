@@ -18,8 +18,6 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -38,8 +36,6 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 function applySecurityHeaders(response: Response, request: Request): Response {
   const headers = new Headers(response.headers);
 
-  // Safe baseline headers that do not restrict the app's scripts, styles,
-  // Supabase requests, or authentication redirects.
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -68,9 +64,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      // Lovable/TanStack Start injects production secrets into the Worker
-      // request environment. Expose that server-only binding to server functions
-      // without ever sending it to the browser.
+      // Cloudflare Worker bindings are made available only to server-side code.
       if (env && typeof env === "object") {
         (globalThis as {
           __env__?: Record<string, unknown>;
