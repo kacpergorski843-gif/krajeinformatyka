@@ -1,6 +1,6 @@
 name: Validate Supabase migrations (no secrets)
 
-# Database changes are applied by Lovable Cloud (it holds the only database credentials).
+# Database changes are applied to Supabase only after explicit approval.
 # This workflow only runs static checks; it never connects to or changes the database.
 
 on:
