@@ -12,9 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as McpRouteImport } from './routes/mcp'
 import { Route as RankingPublicznyRouteImport } from './routes/ranking-publiczny'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedArsenalRouteImport } from './routes/_authenticated/arsenal'
 import { Route as AuthenticatedMasterkiRouteImport } from './routes/_authenticated/masterki'
@@ -27,7 +25,6 @@ import { Route as AuthenticatedSwiatRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTransferRouteImport } from './routes/_authenticated/transfer'
 import { Route as AuthenticatedUmowyRouteImport } from './routes/_authenticated/umowy'
 import { Route as ApiAppVersionRouteImport } from './routes/api.app-version'
-import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedSwiatIdRouteImport } from './routes/_authenticated/swiat.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -44,22 +41,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RankingPublicznyRoute = RankingPublicznyRouteImport.update({
   id: '/ranking-publiczny',
   path: '/ranking-publiczny',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -120,11 +106,6 @@ const ApiAppVersionRoute = ApiAppVersionRouteImport.update({
   path: '/api/app-version',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedSwiatIdRoute = AuthenticatedSwiatIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -133,11 +114,7 @@ const AuthenticatedSwiatIdRoute = AuthenticatedSwiatIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
-  '/mcp': typeof McpRoute
-  '/ranking-publiczny': typeof RankingPublicznyRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/admin': typeof AuthenticatedAdminRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/masterki': typeof AuthenticatedMasterkiRoute
   '/panstwo': typeof AuthenticatedPanstwoRoute
@@ -148,17 +125,11 @@ export interface FileRoutesByFullPath {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
-  '/mcp': typeof McpRoute
-  '/ranking-publiczny': typeof RankingPublicznyRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/admin': typeof AuthenticatedAdminRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/masterki': typeof AuthenticatedMasterkiRoute
   '/panstwo': typeof AuthenticatedPanstwoRoute
@@ -169,19 +140,13 @@ export interface FileRoutesByTo {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/auth': typeof AuthRoute
-  '/mcp': typeof McpRoute
-  '/ranking-publiczny': typeof RankingPublicznyRoute
-  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/arsenal': typeof AuthenticatedArsenalRoute
   '/_authenticated/masterki': typeof AuthenticatedMasterkiRoute
   '/_authenticated/panstwo': typeof AuthenticatedPanstwoRoute
@@ -192,19 +157,13 @@ export interface FileRoutesById {
   '/_authenticated/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/_authenticated/transfer': typeof AuthenticatedTransferRoute
   '/_authenticated/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute
-  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
-  '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute  '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/auth'
-    | '/mcp'
-    | '/ranking-publiczny'
-    | '/.well-known/oauth-protected-resource'
-    | '/admin'
+    | '/auth'    | '/ranking-publiczny'    | '/admin'
     | '/arsenal'
     | '/masterki'
     | '/panstwo'
@@ -215,17 +174,11 @@ export interface FileRouteTypes {
     | '/swiat'
     | '/transfer'
     | '/umowy'
-    | '/api/app-version'
-    | '/.lovable/oauth/consent'
-    | '/swiat/$id'
+    | '/api/app-version'    | '/swiat/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/auth'
-    | '/mcp'
-    | '/ranking-publiczny'
-    | '/.well-known/oauth-protected-resource'
-    | '/admin'
+    | '/auth'    | '/ranking-publiczny'    | '/admin'
     | '/arsenal'
     | '/masterki'
     | '/panstwo'
@@ -236,18 +189,12 @@ export interface FileRouteTypes {
     | '/swiat'
     | '/transfer'
     | '/umowy'
-    | '/api/app-version'
-    | '/.lovable/oauth/consent'
-    | '/swiat/$id'
+    | '/api/app-version'    | '/swiat/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/auth'
-    | '/mcp'
-    | '/ranking-publiczny'
-    | '/.well-known/oauth-protected-resource'
-    | '/_authenticated/admin'
+    | '/auth'    | '/ranking-publiczny'    | '/_authenticated/admin'
     | '/_authenticated/arsenal'
     | '/_authenticated/masterki'
     | '/_authenticated/panstwo'
@@ -258,21 +205,13 @@ export interface FileRouteTypes {
     | '/_authenticated/swiat'
     | '/_authenticated/transfer'
     | '/_authenticated/umowy'
-    | '/api/app-version'
-    | '/.lovable/oauth/consent'
-    | '/_authenticated/swiat/$id'
+    | '/api/app-version'    | '/_authenticated/swiat/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AuthRoute: typeof AuthRoute
-  McpRoute: typeof McpRoute
-  RankingPublicznyRoute: typeof RankingPublicznyRoute
-  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  ApiAppVersionRoute: typeof ApiAppVersionRoute
-  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
-}
+  AuthRoute: typeof AuthRoute  RankingPublicznyRoute: typeof RankingPublicznyRoute  ApiAppVersionRoute: typeof ApiAppVersionRoute}
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -296,29 +235,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ranking-publiczny': {
+    }    '/ranking-publiczny': {
       id: '/ranking-publiczny'
       path: '/ranking-publiczny'
       fullPath: '/ranking-publiczny'
       preLoaderRoute: typeof RankingPublicznyRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/admin': {
+    }    '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
@@ -401,15 +324,7 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/app-version'
       preLoaderRoute: typeof ApiAppVersionRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/.lovable/oauth/consent': {
-      id: '/.lovable/oauth/consent'
-      path: '/.lovable/oauth/consent'
-      fullPath: '/.lovable/oauth/consent'
-      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/swiat/$id': {
+    }    '/_authenticated/swiat/$id': {
       id: '/_authenticated/swiat/$id'
       path: '/$id'
       fullPath: '/swiat/$id'
@@ -464,14 +379,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,
-  McpRoute: McpRoute,
-  RankingPublicznyRoute: RankingPublicznyRoute,
-  Char91DotwellKnownChar93OauthProtectedResourceRoute:
-    Char91DotwellKnownChar93OauthProtectedResourceRoute,
-  ApiAppVersionRoute: ApiAppVersionRoute,
-  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
-}
+  AuthRoute: AuthRoute,  RankingPublicznyRoute: RankingPublicznyRoute,  ApiAppVersionRoute: ApiAppVersionRoute,}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
