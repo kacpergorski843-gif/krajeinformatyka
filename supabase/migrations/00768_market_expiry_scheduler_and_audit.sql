@@ -1,5 +1,5 @@
 -- 00768: schedule market expiry and distinguish automated audit events.
--- Production migrations are applied through Lovable Cloud.
+-- This migration is part of the Supabase schema history; validate dependencies before applying.
 
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 
