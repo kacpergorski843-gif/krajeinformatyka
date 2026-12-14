@@ -275,7 +275,7 @@ function Arsenal() {
                   className="num"
                 />
                 <p className={`text-xs ${stock < count ? "text-destructive" : "text-inactive"}`}>
-                  W arsenale: {units(stock)} / potrzeba {units(count)}
+                  W arsenale: {units(stock.toString())} / potrzeba {units(count)}
                 </p>
               </div>
             </>
