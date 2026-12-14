@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "audit-fixes-2026-09"]
+    branches: ["main"]
   pull_request:
 
 jobs:
@@ -17,3 +17,9 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run build
+        env:
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_URL: https://ci-placeholder.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SERVICE_ROLE_KEY: sb_secret_ci_placeholder
