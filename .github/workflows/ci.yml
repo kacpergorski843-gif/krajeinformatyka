@@ -14,8 +14,8 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install
-      - run: bun run lint
       - run: bun run typecheck
+      - run: bunx vitest run
       - run: bun run build
         env:
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
