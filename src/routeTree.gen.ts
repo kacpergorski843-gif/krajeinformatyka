@@ -114,7 +114,9 @@ const AuthenticatedSwiatIdRoute = AuthenticatedSwiatIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute
+  '/ranking-publiczny': typeof RankingPublicznyRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/masterki': typeof AuthenticatedMasterkiRoute
   '/panstwo': typeof AuthenticatedPanstwoRoute
@@ -125,11 +127,14 @@ export interface FileRoutesByFullPath {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute
+  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute
+  '/ranking-publiczny': typeof RankingPublicznyRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/arsenal': typeof AuthenticatedArsenalRoute
   '/masterki': typeof AuthenticatedMasterkiRoute
   '/panstwo': typeof AuthenticatedPanstwoRoute
@@ -140,13 +145,16 @@ export interface FileRoutesByTo {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute
+  '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/auth': typeof AuthRoute  '/ranking-publiczny': typeof RankingPublicznyRoute  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/auth': typeof AuthRoute
+  '/ranking-publiczny': typeof RankingPublicznyRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/arsenal': typeof AuthenticatedArsenalRoute
   '/_authenticated/masterki': typeof AuthenticatedMasterkiRoute
   '/_authenticated/panstwo': typeof AuthenticatedPanstwoRoute
@@ -157,13 +165,16 @@ export interface FileRoutesById {
   '/_authenticated/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/_authenticated/transfer': typeof AuthenticatedTransferRoute
   '/_authenticated/umowy': typeof AuthenticatedUmowyRoute
-  '/api/app-version': typeof ApiAppVersionRoute  '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
+  '/api/app-version': typeof ApiAppVersionRoute
+  '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/auth'    | '/ranking-publiczny'    | '/admin'
+    | '/auth'
+    | '/ranking-publiczny'
+    | '/admin'
     | '/arsenal'
     | '/masterki'
     | '/panstwo'
@@ -174,11 +185,14 @@ export interface FileRouteTypes {
     | '/swiat'
     | '/transfer'
     | '/umowy'
-    | '/api/app-version'    | '/swiat/$id'
+    | '/api/app-version'
+    | '/swiat/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/auth'    | '/ranking-publiczny'    | '/admin'
+    | '/auth'
+    | '/ranking-publiczny'
+    | '/admin'
     | '/arsenal'
     | '/masterki'
     | '/panstwo'
@@ -189,7 +203,8 @@ export interface FileRouteTypes {
     | '/swiat'
     | '/transfer'
     | '/umowy'
-    | '/api/app-version'    | '/swiat/$id'
+    | '/api/app-version'
+    | '/swiat/$id'
   id:
     | '__root__'
     | '/'
@@ -205,13 +220,17 @@ export interface FileRouteTypes {
     | '/_authenticated/swiat'
     | '/_authenticated/transfer'
     | '/_authenticated/umowy'
-    | '/api/app-version'    | '/_authenticated/swiat/$id'
+    | '/api/app-version'
+    | '/_authenticated/swiat/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AuthRoute: typeof AuthRoute  RankingPublicznyRoute: typeof RankingPublicznyRoute  ApiAppVersionRoute: typeof ApiAppVersionRoute}
+  AuthRoute: typeof AuthRoute
+  RankingPublicznyRoute: typeof RankingPublicznyRoute
+  ApiAppVersionRoute: typeof ApiAppVersionRoute
+}
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
@@ -235,13 +254,15 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
-    }    '/ranking-publiczny': {
+    }
+    '/ranking-publiczny': {
       id: '/ranking-publiczny'
       path: '/ranking-publiczny'
       fullPath: '/ranking-publiczny'
       preLoaderRoute: typeof RankingPublicznyRouteImport
       parentRoute: typeof rootRouteImport
-    }    '/_authenticated/admin': {
+    }
+    '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
@@ -324,7 +345,8 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/app-version'
       preLoaderRoute: typeof ApiAppVersionRouteImport
       parentRoute: typeof rootRouteImport
-    }    '/_authenticated/swiat/$id': {
+    }
+    '/_authenticated/swiat/$id': {
       id: '/_authenticated/swiat/$id'
       path: '/$id'
       fullPath: '/swiat/$id'
