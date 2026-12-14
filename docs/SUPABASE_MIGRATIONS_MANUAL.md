@@ -1,12 +1,20 @@
-# Zmiany bazy danych
+# Zarządzanie zmianami bazy Supabase
 
-Baza działa w Lovable Cloud. Tylko Lovable ma do niej dane dostępowe — nie istnieje token ani hasło, które można dodać do GitHub Secrets. Dlatego GitHub Actions **nie wdraża** migracji, tylko sprawdza poprawność plików.
+## Źródło prawdy
 
-## Jak wprowadzać zmiany bazy
-- Poproś w czacie Lovable o zmianę (tabela, funkcja, trigger, RLS). Lovable od razu stosuje ją na bazie i zapisuje plik migracji w repozytorium.
-- Jeśli plik migracji trafi przez Pull Request spoza Lovable, nie zostanie wykonany automatycznie. Napisz w czacie: „zastosuj migrację <nazwa pliku>”.
+- `supabase/migrations/` jest docelowym katalogiem migracji produkcyjnej bazy Supabase.
+- `drizzle/migrations/` zawiera starszą, równoległą historię zmian i nie może być uruchamiany jako zamiennik katalogu Supabase.
+- GitHub Actions może sprawdzać pliki SQL, ale samo sprawdzenie nie oznacza, że migracje zostały wykonane w bazie.
 
-## Zasady bezpieczeństwa
-- Nie uruchamiaj `supabase db push` — baza nie ma rejestru migracji CLI, więc CLI próbowałoby wykonać wszystkie pliki ponownie.
-- Historyczne powtórzone numery (0052, 0057, 0058, 0072, 0073) są tylko ostrzeżeniem; nowe pliki muszą mieć unikalny numer.
-- Zmiany kodu aplikacji synchronizują się automatycznie; publikacja przyciskiem „Publish” w Lovable.
+## Ważne przed pierwszą instalacją
+
+Historia migracji w repozytorium wymaga uporządkowania przed uruchomieniem na nowym projekcie. Katalogi mają różną liczbę plików, część początkowych migracji znajduje się wyłącznie w `drizzle/migrations/`, a nazwy plików nie tworzą jednolitej, jednoznacznej sekwencji.
+
+**Nie uruchamiaj `supabase db push` na nowym projekcie, dopóki nie zostanie przygotowany i sprawdzony kompletny zestaw bazowy.** W przeciwnym razie można uzyskać niekompletną bazę albo konflikty obiektów.
+
+## Bezpieczeństwo
+
+- Zmiany schematu przygotowuj jako pliki SQL w `supabase/migrations/`.
+- Sprawdź zależności, funkcje, triggery, RLS, uprawnienia, rozszerzenia, Storage i harmonogramy.
+- Nigdy nie zapisuj haseł bazy ani kluczy `service_role` / `sb_secret_` w repozytorium.
+- Migracje na działającej bazie wykonuj dopiero po kopii zapasowej i wyraźnej zgodzie właściciela projektu.
