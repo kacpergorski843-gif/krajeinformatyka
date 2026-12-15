@@ -85,7 +85,7 @@ function AuthenticatedLayout() {
             market_negotiations: [["market"]],
             market_offers: [["market"]],
             market_sales: [["market"]],
-            missile_strikes: [["missile_strikes"], ["country_stats"]],
+            missile_strikes: [["missile_strikes"], ["incoming_strikes"], ["country_stats"]],
             profiles: [["me"], ["admin_users"]],
             region_occupations: [["region_occupations"], ["admin_active_region_occupations"], ["country_stats"], ["public_countries"]],
             region_slots: [["regions"], ["region_aa"], ["transfer_regions"], ["country_stats"], ["public_countries"]],
