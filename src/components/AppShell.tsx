@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft, Download } from "lucide-react";
+import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Me } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
-
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-};
 
 const SHOW_NAV_ICONS = false;
 
@@ -36,8 +30,6 @@ export function AppShell({ me, title, children }: {
   const queryClient = useQueryClient();
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
   const getMode = useServerFn(getMaintenanceMode);
   const maintenanceMode = useQuery({
     queryKey: ["maintenance_mode"],
@@ -47,44 +39,6 @@ export function AppShell({ me, title, children }: {
     refetchOnWindowFocus: true,
     enabled: !!me && !me.isMainAdmin,
   });
-
-  useEffect(() => {
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setIsInstalled(true);
-      setInstallPrompt(null);
-      toast.success("COUNTRY RP zostało zainstalowane.");
-    };
-    setIsInstalled(
-      window.matchMedia("(display-mode: standalone)").matches ||
-      ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true)
-    );
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
-
-  async function installApp() {
-    if (installPrompt) {
-      await installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      setInstallPrompt(null);
-      if (choice.outcome === "accepted") setIsInstalled(true);
-      return;
-    }
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    toast.info("Jak zainstalować COUNTRY RP?", {
-      description: isIos
-        ? "W Safari wybierz Udostępnij, a następnie Dodaj do ekranu początkowego."
-        : "Otwórz menu Chrome (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli tej opcji nie ma, Chrome jeszcze nie udostępnił instalacji dla tej strony."
-    });
-  }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -156,7 +110,6 @@ export function AppShell({ me, title, children }: {
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
           <div className="mt-auto space-y-2">
-            {!isInstalled ? <button type="button" onClick={() => void installApp()} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}
             <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
           </div>
         </div>
@@ -178,7 +131,6 @@ export function AppShell({ me, title, children }: {
           {nav(true)}
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
-          {!isInstalled ? <button type="button" onClick={() => { setMobileOpen(false); void installApp(); }} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}
           <button type="button" onClick={() => { setMobileOpen(false); setConfirmOut(true); }} className="nav-item w-full">
             <LogOut className="size-[18px]" /> Wyloguj
           </button>
