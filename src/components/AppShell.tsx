@@ -105,7 +105,6 @@ export function AppShell({ me, title, children }: {
   );
 
   return <div className="app-shell tactical-bg min-h-screen">
-    <div className="holiday-snow-overlay holiday-snow-overlay-global" aria-hidden="true" />
     <div className="relative z-[1] mx-auto flex min-h-screen w-full max-w-[1440px]">
       <aside className="sidebar hidden w-[17rem] shrink-0 lg:flex">
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
