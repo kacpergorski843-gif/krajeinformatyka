@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
+import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft, Download } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Me } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 const SHOW_NAV_ICONS = false;
 
@@ -30,6 +36,8 @@ export function AppShell({ me, title, children }: {
   const queryClient = useQueryClient();
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
   const getMode = useServerFn(getMaintenanceMode);
   const maintenanceMode = useQuery({
     queryKey: ["maintenance_mode"],
@@ -110,7 +118,7 @@ export function AppShell({ me, title, children }: {
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
           <div className="mt-auto space-y-2">
-            <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
+            {!isInstalled ? <button type="button" onClick={() => void installApp()} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}\n            <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
           </div>
         </div>
       </aside>
