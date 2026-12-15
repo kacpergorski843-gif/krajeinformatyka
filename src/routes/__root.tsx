@@ -8,12 +8,76 @@ import {
   type ErrorComponentProps,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { APP_BUILD_ID } from "@/lib/app-version";
+
+function PwaInstallButton() {
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      toast.success("COUNTRY RP zostało zainstalowane.");
+    };
+    setIsInstalled(
+      window.matchMedia("(display-mode: standalone)").matches ||
+      ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true)
+    );
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  async function installApp() {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === "accepted") setIsInstalled(true);
+      return;
+    }
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    toast.info("Jak zainstalować COUNTRY RP?", {
+      description: isIos
+        ? "W Safari wybierz Udostępnij, a następnie Dodaj do ekranu początkowego."
+        : "Otwórz menu Chrome (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli tej opcji nie ma, Chrome jeszcze nie udostępnił instalacji dla tej strony."
+    });
+  }
+
+  if (isInstalled) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => void installApp()}
+      className="fixed bottom-4 right-4 z-[100] inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/50 bg-card px-4 py-3 text-sm font-semibold text-foreground shadow-xl transition-colors hover:bg-accent"
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      aria-label="Zainstaluj COUNTRY RP jako aplikację"
+    >
+      <Download className="size-[18px]" />
+      Zainstaluj aplikację
+    </button>
+  );
+}
 
 function NotFoundComponent() {
   return (
@@ -176,6 +240,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthSync />
       <AppVersionSync />
+      <PwaInstallButton />
       <Outlet />
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
