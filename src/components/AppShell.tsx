@@ -49,6 +49,44 @@ export function AppShell({ me, title, children }: {
   });
 
   useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      toast.success("COUNTRY RP zostało zainstalowane.");
+    };
+    setIsInstalled(
+      window.matchMedia("(display-mode: standalone)").matches ||
+      ("standalone" in navigator && (navigator as Navigator & { standalone?: boolean }).standalone === true)
+    );
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  async function installApp() {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      setInstallPrompt(null);
+      if (choice.outcome === "accepted") setIsInstalled(true);
+      return;
+    }
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    toast.info("Jak zainstalować COUNTRY RP?", {
+      description: isIos
+        ? "W Safari wybierz Udostępnij, a następnie Dodaj do ekranu początkowego."
+        : "Otwórz menu Chrome (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli tej opcji nie ma, Chrome jeszcze nie udostępnił instalacji dla tej strony."
+    });
+  }
+
+  useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileOpen(false);
@@ -118,7 +156,8 @@ export function AppShell({ me, title, children }: {
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
           <div className="mt-auto space-y-2">
-            {!isInstalled ? <button type="button" onClick={() => void installApp()} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}\n            <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
+            {!isInstalled ? <button type="button" onClick={() => void installApp()} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}
+            <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
           </div>
         </div>
       </aside>
@@ -139,6 +178,7 @@ export function AppShell({ me, title, children }: {
           {nav(true)}
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
+          {!isInstalled ? <button type="button" onClick={() => { setMobileOpen(false); void installApp(); }} className="nav-item w-full"><Download className="size-[18px]" /> Zainstaluj aplikację</button> : null}
           <button type="button" onClick={() => { setMobileOpen(false); setConfirmOut(true); }} className="nav-item w-full">
             <LogOut className="size-[18px]" /> Wyloguj
           </button>
