@@ -71,16 +71,42 @@ function AuthenticatedLayout() {
         "postgres_changes",
         { event: "*", schema: "public", table },
         () => {
-          // Views such as country_stats are refreshed when their source tables change.
-          void queryClient.invalidateQueries();
+          // Refresh only data that depends on the changed table. A global
+          // invalidation caused every visible page query to hit Supabase.
+          const keysByTable: Record<string, readonly (readonly unknown[])[]> = {
+            admin_actions: [["admin_actions"]],
+            app_maintenance_mode: [["maintenance_mode"]],
+            bilateral_agreement_runs: [["bilateral_agreements"], ["admin_actions"]],
+            bilateral_agreements: [["bilateral_agreements"], ["admin_actions"]],
+            countries: [["country_stats"], ["public_countries"], ["public_country"], ["public_ranking"]],
+            country_suggestions: [["my_country_suggestions"], ["admin_country_suggestions"]],
+            economy_bonuses: [["economy_bonus"], ["active_income_bonuses"]],
+            economy_runs: [["country_stats"], ["public_countries"], ["public_country"], ["public_ranking"]],
+            market_negotiations: [["market"]],
+            market_offers: [["market"]],
+            market_sales: [["market"]],
+            missile_strikes: [["missile_strikes"], ["country_stats"]],
+            profiles: [["me"], ["admin_users"]],
+            region_occupations: [["region_occupations"], ["admin_active_region_occupations"], ["country_stats"], ["public_countries"]],
+            region_slots: [["regions"], ["region_aa"], ["transfer_regions"], ["country_stats"], ["public_countries"]],
+            regions: [["regions"], ["region_aa"], ["transfer_regions"], ["region_occupations"], ["country_stats"], ["public_countries"]],
+            shop_items: [["shop_items"], ["admin_shop_items"]],
+            transactions: [["transactions"]],
+            user_roles: [["me"], ["admin_users"]],
+          };
+
+          for (const queryKey of keysByTable[table] ?? []) {
+            void queryClient.invalidateQueries({ queryKey });
+          }
         },
       );
     }
 
     channel = channel.subscribe((status) => {
       if (status === "SUBSCRIBED") {
-        // Reconcile changes that may have happened while the socket connected.
-        void queryClient.invalidateQueries();
+        // Mark cached data stale without triggering a burst of simultaneous
+        // requests; normal route queries will refresh data when needed.
+        void queryClient.invalidateQueries({ refetchType: "none" });
       }
     });
 
