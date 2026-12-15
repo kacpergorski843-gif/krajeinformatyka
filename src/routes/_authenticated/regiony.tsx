@@ -69,6 +69,13 @@ function slotBlockReason(region: RegionWithSlots, item: ShopItem): string | null
           ? "fort_2"
           : null;
   const isUpgrade = !!requiredUpgrade && region.slots.some((slot) => slot.building === requiredUpgrade);
+  const isFortification = b.startsWith("fort_");
+  if (isFortification && b === "fort_1" && region.slots.some((slot) => slot.slot_index === 9)) {
+    return "Slot 9 jest już zajęty";
+  }
+  if (!isFortification && !isUpgrade && region.slots.filter((slot) => slot.slot_index <= 8).length >= 8) {
+    return "Sloty 1–8 są pełne. Slot 9 jest zarezerwowany na fortyfikację";
+  }
   if (b.startsWith("factory_")) {
     const level = Number(b.split("_")[1]);
     if (level > 1 && !region.slots.some((slot) => slot.building === `factory_${level - 1}`)) {
@@ -93,7 +100,7 @@ function slotBlockReason(region: RegionWithSlots, item: ShopItem): string | null
   if (b === "fort_1" && region.slots.some((s) => s.building.startsWith("fort_"))) {
     return "W regionie może stać tylko jedna fortyfikacja";
   }
-  if (region.slots.length >= 9 && !isUpgrade) return "Brak wolnych slotów";
+  if (region.slots.filter((slot) => slot.slot_index <= 8).length >= 8 && !isUpgrade && !isFortification) return "Brak wolnych slotów budowlanych";
   return null;
 }
 
@@ -187,7 +194,7 @@ function Regions() {
   const buildings = (shop ?? []).filter((i) => i.building);
 
   function firstFreeSlot(region: RegionWithSlots): number | null {
-    for (let i = 1; i <= 9; i++) {
+    for (let i = 1; i <= 8; i++) {
       if (!region.slots.some((s) => s.slot_index === i)) return i;
     }
     return null;
@@ -283,7 +290,7 @@ function Regions() {
           })
           .map((r) => {
           const open = expanded === r.id;
-          const free = 9 - r.slots.length;
+          const free = 8 - r.slots.filter((slot) => slot.slot_index <= 8).length;
           return (
             <Panel key={r.id} className="p-0">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-2 sm:p-3">
@@ -303,7 +310,7 @@ function Regions() {
                     </p>
                     {free > 0 ? (
                       <p className="text-inactive text-[11px] tracking-[0.12em] uppercase">
-                        {free} wolnych slotów
+                        {free} wolnych slotów budowlanych · slot 9 na fortyfikację
                       </p>
                     ) : null}
                   </div>
@@ -360,6 +367,12 @@ function Regions() {
                         </button>
                       </div>
                     ))}
+                    {!r.slots.some((slot) => slot.slot_index === 9) ? (
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 text-muted-foreground">
+                        <span className="num text-xs">9</span>
+                        <p className="text-xs">Zarezerwowany slot — wyłącznie fortyfikacja</p>
+                      </div>
+                    ) : null}
                     {r.slots.length === 0 ? (
                       <p className="text-inactive py-2 text-xs">Region jest pusty.</p>
                     ) : null}
@@ -417,7 +430,7 @@ function Regions() {
                     const upgradeSlot = required
                       ? buildFor.slots.find((slot) => slot.building === required)
                       : null;
-                    const index = upgradeSlot?.slot_index ?? firstFreeSlot(buildFor);
+                    const index = upgradeSlot?.slot_index ?? (building.startsWith("fort_") ? 9 : firstFreeSlot(buildFor));
                     if (!index) {
                       return;
                     }
