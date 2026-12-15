@@ -4,6 +4,7 @@ import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { supabase } from "@/integrations/supabase/client";
 import type { Me } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
@@ -109,6 +110,7 @@ export function AppShell({ me, title, children }: {
       <aside className="sidebar hidden w-[17rem] shrink-0 lg:flex">
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
+          <div className="mt-3"><PwaInstallButton /></div>
           <div className="mt-auto space-y-2">
             <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
           </div>
@@ -129,6 +131,7 @@ export function AppShell({ me, title, children }: {
         <button className="ml-auto mb-4 block" onClick={() => setMobileOpen(false)} aria-label="Zamknij menu"><X className="size-5"/></button>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {nav(true)}
+          <div className="mt-3"><PwaInstallButton /></div>
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
           <button type="button" onClick={() => { setMobileOpen(false); setConfirmOut(true); }} className="nav-item w-full">
