@@ -39,9 +39,9 @@ function formatVisibleError(error: unknown): string {
     ? [error.name + ": " + error.message, error.stack].filter(Boolean).join("\n")
     : String(error ?? "Nieznany błąd");
   return raw
-    .replace(/Bearer\\s+[^\\s]+/gi, "Bearer [UKRYTO]")
+    .replace(/Bearer\s+[^\s]+/gi, "Bearer [UKRYTO]")
     .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_]+/g, "[KLUCZ SUPABASE UKRYTY]")
-    .replace(/([?&](?:access_token|refresh_token|apikey|api_key|token|code)=)[^&\\s]+/gi, "$1[UKRYTO]")
+    .replace(/([?&](?:access_token|refresh_token|apikey|api_key|token|code)=)[^&\s]+/gi, "$1[UKRYTO]")
     .slice(0, 12000);
 }
 
