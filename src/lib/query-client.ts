@@ -11,11 +11,11 @@ export function createAppQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 5_000,
+        staleTime: 30_000,
         gcTime: 10 * 60_000,
         refetchOnWindowFocus: true,
         refetchInterval: 60_000,
-        refetchIntervalInBackground: true,
+        refetchIntervalInBackground: false,
         retry: 1,
       },
     },
