@@ -138,21 +138,31 @@ export type Me = {
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: async (): Promise<Me | null> => {
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError) throw new Error(authError.message);
-    const user = auth.user;
+    // The authenticated route validates the user with getUser(). Reading the
+    // already-restored session here avoids a second Auth network round-trip.
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw new Error(sessionError.message);
+    const user = sessionData.session?.user;
     if (!user) return null;
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("display_name, country_id")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (profileError) throw new Error(profileError.message);
-    const roles = await unwrap(supabase.from("user_roles").select("role").eq("user_id", user.id));
-    const { data: mainAdminExists, error: mainAdminError } = await supabase.rpc("main_admin_exists");
-    if (mainAdminError) throw new Error(mainAdminError.message);
 
+    // These independent reads used to run sequentially, delaying the first
+    // render by two extra network round-trips.
+    const [profileResult, rolesResult, mainAdminResult] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("display_name, country_id")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+      supabase.rpc("main_admin_exists"),
+    ]);
+    if (profileResult.error) throw new Error(profileResult.error.message);
+    if (rolesResult.error) throw new Error(rolesResult.error.message);
+    if (mainAdminResult.error) throw new Error(mainAdminResult.error.message);
 
+    const profile = profileResult.data;
+    const roles = rolesResult.data;
+    const mainAdminExists = mainAdminResult.data;
     const list = (roles ?? []).map((r) => r.role as Me["role"]);
     const role: Me["role"] = list.includes("MAIN_ADMIN")
       ? "MAIN_ADMIN"
