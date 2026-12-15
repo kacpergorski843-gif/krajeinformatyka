@@ -119,8 +119,6 @@ function Shop() {
   const region = (regions ?? []).find((r) => r.id === regionId) ?? null;
 
   function itemName(i: ShopItem) {
-    if (i.code === "soldiers") return "Żołnierz";
-    if (i.code === "tanks") return "Czołg";
     return i.name;
   }
 
@@ -327,6 +325,9 @@ function Shop() {
         <div className="flex flex-col items-start gap-3">
           <p className="text-lg font-semibold">{itemName(i)}</p>
           <p className="num text-primary text-xl">{fmtKR(i.cost_kr)}</p>
+          {i.description ? (
+            <p className="text-sm leading-relaxed text-muted-foreground">{i.description}</p>
+          ) : null}
         </div>
         {levelLock(i) ? <p className="mt-3 text-xs font-semibold text-destructive">{levelLock(i)}</p> : null}
         <div className="mt-5 flex-1 space-y-2 border-t border-border pt-4 text-sm">
@@ -404,7 +405,7 @@ function Shop() {
         ))}
       </div>
 
-      <SectionTitle>Wojsko i obrona</SectionTitle>
+      <SectionTitle>Rakiety, OPL i wojsko</SectionTitle>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {units_.map((i) => (
           <ItemCard key={i.code} i={i} />
