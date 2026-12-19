@@ -44,8 +44,8 @@ function Transfers() {
 
   const mine = countries?.find((c) => c.country_id === me?.countryId);
   const recipient = countries?.find((c) => c.country_id === target);
-  const { data: sourceRegions } = useQuery(transferRegionsQuery(me?.countryId));
-  const { data: targetRegions } = useQuery(transferRegionsQuery(target || null));
+  const { data: sourceRegions } = useQuery({ ...transferRegionsQuery(me?.countryId), enabled: resource === "aa_defense" && !!me?.countryId });
+  const { data: targetRegions } = useQuery({ ...transferRegionsQuery(target || null), enabled: resource === "aa_defense" && !!target });
   const sourceRegionData = sourceRegions?.find((r) => r.id === sourceRegion);
   const targetRegionData = targetRegions?.find((r) => r.id === targetRegion);
   const amountIsInteger = /^\d+$/.test(amount.trim());
