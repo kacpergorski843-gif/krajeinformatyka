@@ -1758,8 +1758,8 @@
 }
 
 .content-area {
-  /* Do not hide or animate the main page content on every navigation. */
-  animation: none;
+  animation: content-enter .2s cubic-bezier(.2,.7,.25,1) both;
+  transform-origin: top center;
 }
 .panel,
 .stat-card,
