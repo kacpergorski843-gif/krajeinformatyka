@@ -1511,7 +1511,7 @@
   animation: motion-header-enter 240ms cubic-bezier(.2, .75, .25, 1) both;
 }
 .app-shell .content-area > * {
-  animation: motion-page-enter 260ms cubic-bezier(.2, .75, .25, 1) both;
+  animation: none;
 }
 .app-shell .nav-item,
 .app-shell .mobile-menu-button,
@@ -1758,8 +1758,7 @@
 }
 
 .content-area {
-  animation: content-enter .2s cubic-bezier(.2,.7,.25,1) both;
-  transform-origin: top center;
+  animation: none;
 }
 .panel,
 .stat-card,
