@@ -37,23 +37,23 @@ function AuthenticatedLayout() {
     const warmSections = async () => {
       const id = player.countryId;
       const batches = [
-        [
+        () => Promise.all([
           queryClient.prefetchQuery(countriesQuery),
           queryClient.prefetchQuery(economyBonusQuery(id)),
           queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
           queryClient.prefetchQuery(regionOccupationsQuery(id)),
           queryClient.prefetchQuery(publicCountriesQuery),
-        ],
-        [
+        ]),
+        () => Promise.all([
           queryClient.prefetchQuery(shopQuery),
           queryClient.prefetchQuery(regionsQuery(id)),
           queryClient.prefetchQuery(occupiedRegionsQuery(id)),
-        ],
-        [queryClient.prefetchQuery(marketOffersQuery)],
+        ]),
+        () => queryClient.prefetchQuery(marketOffersQuery),
       ];
-      for (const batch of batches) {
+      for (const loadBatch of batches) {
         if (cancelled) return;
-        await Promise.allSettled(batch);
+        await loadBatch().catch(() => undefined);
         await new Promise((resolve) => window.setTimeout(resolve, 120));
       }
     };
