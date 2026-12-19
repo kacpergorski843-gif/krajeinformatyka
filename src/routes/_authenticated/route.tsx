@@ -1,9 +1,9 @@
 import { createFileRoute, Outlet, redirect, useLocation, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, meQuery } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, agreementsQuery, transferRegionsQuery, meQuery } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,38 +27,55 @@ function AuthenticatedLayout() {
   const queryClient = useQueryClient();
   const getMode = useServerFn(getMaintenanceMode);
 
-  // This authenticated layout stays mounted across page changes. Warm each
-  // section once per session, in small batches, so startup requests do not
-  // compete with the page currently being displayed.
+  const [startupProgress, setStartupProgress] = useState(0);
+  const [startupReady, setStartupReady] = useState(false);
+
+  // Keep the startup screen visible until the initial data set has settled.
+  // Requests are deliberately grouped so the first screen is not competing
+  // with every secondary section at once.
   useEffect(() => {
     const player = me.data;
-    if (!player) return;
+    if (!player) {
+      setStartupReady(false);
+      setStartupProgress(0);
+      return;
+    }
     let cancelled = false;
-    const warmSections = async () => {
-      const id = player.countryId;
-      const batches = [
-        () => Promise.all([
-          queryClient.prefetchQuery(countriesQuery),
-          queryClient.prefetchQuery(economyBonusQuery(id)),
-          queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
-          queryClient.prefetchQuery(regionOccupationsQuery(id)),
-          queryClient.prefetchQuery(publicCountriesQuery),
-          ...(id ? [queryClient.prefetchQuery(publicCountryQuery(id)), queryClient.prefetchQuery(regionsQuery(id))] : []),
-        ]),
-        () => Promise.all([
-          queryClient.prefetchQuery(shopQuery),
-          queryClient.prefetchQuery(regionsQuery(id)),
-          queryClient.prefetchQuery(occupiedRegionsQuery(id)),
-        ]),
-        () => queryClient.prefetchQuery(marketOffersQuery),
-      ];
-      for (const loadBatch of batches) {
+    const id = player.countryId;
+    const batches = [
+      [
+        () => queryClient.prefetchQuery(countriesQuery),
+        () => queryClient.prefetchQuery(economyBonusQuery(id)),
+        () => queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
+        () => queryClient.prefetchQuery(regionOccupationsQuery(id)),
+        () => queryClient.prefetchQuery(publicCountriesQuery),
+        ...(id ? [
+          () => queryClient.prefetchQuery(publicCountryQuery(id)),
+          () => queryClient.prefetchQuery(regionsQuery(id)),
+        ] : []),
+      ],
+      [
+        () => queryClient.prefetchQuery(shopQuery),
+        () => queryClient.prefetchQuery(occupiedRegionsQuery(id)),
+        () => queryClient.prefetchQuery(agreementsQuery),
+        ...(id ? [() => queryClient.prefetchQuery(transferRegionsQuery(id))] : []),
+      ],
+      [() => queryClient.prefetchQuery(marketOffersQuery)],
+    ];
+    setStartupReady(false);
+    setStartupProgress(0);
+    const load = async () => {
+      let completed = 0;
+      const total = batches.reduce((sum, batch) => sum + batch.length, 0);
+      for (const batch of batches) {
         if (cancelled) return;
-        await loadBatch().catch(() => undefined);
-        await new Promise((resolve) => window.setTimeout(resolve, 120));
+        await Promise.allSettled(batch.map((request) => request()));
+        completed += batch.length;
+        if (!cancelled) setStartupProgress(Math.round((completed / total) * 100));
       }
+      if (!cancelled) setStartupReady(true);
     };
-    void warmSections();
+    void load();
     return () => { cancelled = true; };
   }, [me.data?.userId, me.data?.countryId, queryClient]);
   const mode = useQuery({
@@ -165,6 +182,33 @@ function AuthenticatedLayout() {
     ? "/swiat/$id"
     : location.pathname;
   const pageDisabled = mode.data?.pages.includes(maintenancePath) === true;
+  if (me.isPending || (me.data && (!startupReady || mode.isPending))) {
+    return (
+      <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10">
+        <section className="w-full max-w-sm text-center" role="status" aria-live="polite">
+          <div className="mx-auto mb-7 grid size-16 place-items-center rounded-2xl border border-primary/30 bg-primary/10">
+            <div className="size-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+          </div>
+          <p className="font-display text-xl font-semibold tracking-tight">Przygotowywanie aplikacji</p>
+          <p className="mt-2 text-sm text-muted-foreground">Ładowanie danych i przygotowywanie widoków…</p>
+          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-secondary" aria-label={`Załadowano ${startupProgress}%`}>
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${startupProgress}%` }} />
+          </div>
+          <p className="mt-2 text-xs tabular-nums text-muted-foreground">{startupProgress}%</p>
+        </section>
+      </main>
+    );
+  }
+  if (me.isError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
+        <section className="text-center">
+          <p className="font-semibold">Nie udało się przygotować aplikacji.</p>
+          <Button className="mt-4" onClick={() => { void me.refetch(); }}>Spróbuj ponownie</Button>
+        </section>
+      </main>
+    );
+  }
   if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return <Outlet />;
 
   return (
