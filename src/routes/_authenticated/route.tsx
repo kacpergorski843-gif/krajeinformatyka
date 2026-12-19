@@ -24,6 +24,19 @@ function AuthenticatedLayout() {
   const me = useQuery(meQuery);
   const location = useLocation();
   const router = useRouter();
+  const [routeTransition, setRouteTransition] = useState(false);
+
+  useEffect(() => {
+    const beginTransition = () => setRouteTransition(true);
+    window.addEventListener("app-route-transition", beginTransition);
+    return () => window.removeEventListener("app-route-transition", beginTransition);
+  }, []);
+
+  useEffect(() => {
+    if (!routeTransition) return;
+    const timer = window.setTimeout(() => setRouteTransition(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
   const queryClient = useQueryClient();
   const getMode = useServerFn(getMaintenanceMode);
 
@@ -228,7 +241,12 @@ function AuthenticatedLayout() {
       </main>
     );
   }
-  if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return <Outlet />;
+  if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return (
+    <>
+      <Outlet />
+      <div className={`route-transition-cover${routeTransition ? " is-active" : ""}`} aria-hidden="true" />
+    </>
+  );
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
