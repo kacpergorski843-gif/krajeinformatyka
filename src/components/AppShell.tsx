@@ -27,7 +27,8 @@ const NAV = [
 export function AppShell({ me, title, children }: {
   me: Me | null; title: string; subtitle?: string; children: ReactNode;
 }) {
-  const router = useRouter();\n  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const queryClient = useQueryClient();
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,7 +122,7 @@ export function AppShell({ me, title, children }: {
             <h1 className="page-title truncate">{title}</h1>
           </div>
         </header>
-        <div key={pathname} className="content-area" aria-live="polite">{children}</div>
+        <div className="content-area">{children}</div>
       </main>
     </div>
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
