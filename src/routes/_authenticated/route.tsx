@@ -1,40 +1,10 @@
 import { createFileRoute, Outlet, redirect, useLocation, useRouter } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  activeIncomeBonusesQuery,
-  adminActionsQuery,
-  adminActiveRegionOccupationsQuery,
-  adminShopQuery,
-  adminStrikesQuery,
-  adminUsersQuery,
-  agreementsQuery,
-  allRegionOptionsQuery,
-  allRegionsQuery,
-  countriesQuery,
-  economyBonusQuery,
-  economyRunsQuery,
-  marketAuditEventsQuery,
-  marketNegotiationsQuery,
-  marketOffersQuery,
-  marketPriceHistoryQuery,
-  marketSalesQuery,
-  marketMyOffersQuery,
-  meQuery,
-  occupiedRegionsQuery,
-  publicCountriesQuery,
-  publicCountryQuery,
-  publicRankingQuery,
-  regionAaQuery,
-  regionOccupationsQuery,
-  regionsQuery,
-  shopQuery,
-  strikesQuery,
-  transactionsQuery,
-  transferRegionsQuery,
-} from "@/lib/api";
+import { meQuery } from "@/lib/api";
+
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,10 +23,10 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
   const me = useQuery(meQuery);
+  const queryClient = useQueryClient();
   const location = useLocation();
   const router = useRouter();
   const [routeTransition, setRouteTransition] = useState(false);
-  const [startupReady, setStartupReady] = useState(false);
 
   useEffect(() => {
     const beginTransition = () => setRouteTransition(true);
@@ -185,7 +155,7 @@ function AuthenticatedLayout() {
           <p className="font-display text-xl font-semibold tracking-tight">Przygotowywanie aplikacji</p>
           <p className="mt-2 text-sm text-muted-foreground">Wczytywanie konta…</p>
           <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-secondary" aria-label="Pobieranie danych wszystkich sekcji">
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: startupReady ? "100%" : "72%" }} />
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: "72%" }} />
           </div>
           <p className="mt-2 text-xs tabular-nums text-muted-foreground">Przygotowujemy dane przed otwarciem aplikacji</p>
         </section>
