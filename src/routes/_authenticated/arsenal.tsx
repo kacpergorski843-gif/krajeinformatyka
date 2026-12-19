@@ -102,7 +102,7 @@ function Arsenal() {
     enabled: step >= 3 && !!targetCountry,
   });
   const { data: myRegions } = useQuery(regionsQuery(me?.countryId));
-  const { data: strikes } = useQuery(strikesQuery(me?.countryId));
+  const { data: strikes } = useQuery({ ...strikesQuery(me?.countryId), enabled: step >= 1 && phase === "result" });
   const queryClient = useQueryClient();
 
   const country = countries?.find((c) => c.country_id === me?.countryId);
