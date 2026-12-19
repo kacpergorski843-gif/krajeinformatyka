@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { supabase } from "@/integrations/supabase/client";
-import type { Me } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, type Me } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -66,7 +66,7 @@ export function AppShell({ me, title, children }: {
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
   const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
   const items = me?.isAdmin ? [...visibleNav, { to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : visibleNav;
-  const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
+  const prefetchSection = (path: string) => {\n    const countryId = me?.countryId;\n    const tasks = path === "/panstwo" ? [queryClient.prefetchQuery(countriesQuery), queryClient.prefetchQuery(economyBonusQuery(countryId)), queryClient.prefetchQuery(transactionsQuery(countryId ?? null, 50)), queryClient.prefetchQuery(regionOccupationsQuery(countryId))]\n      : path === "/swiat" ? [queryClient.prefetchQuery(publicCountriesQuery)]\n      : path === "/regiony" ? [queryClient.prefetchQuery(shopQuery), queryClient.prefetchQuery(regionsQuery(countryId)), queryClient.prefetchQuery(occupiedRegionsQuery(countryId)), ...(me?.isAdmin ? [queryClient.prefetchQuery(countriesQuery)] : [])]\n      : path === "/arsenal" || path === "/ranking" || path === "/transfer" ? [queryClient.prefetchQuery(countriesQuery)]\n      : path === "/sklep" ? [queryClient.prefetchQuery(countriesQuery), queryClient.prefetchQuery(shopQuery)]\n      : path === "/rynek" ? [queryClient.prefetchQuery(marketOffersQuery)]\n      : [];\n    void Promise.all(tasks);\n  };\n  const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
     maintenanceMode.data?.pages.includes(path) === true ||
     (path === "/swiat" && maintenanceMode.data?.pages.includes("/swiat/$id") === true)
@@ -94,7 +94,7 @@ export function AppShell({ me, title, children }: {
           <Link
             key={item.to}
             to={item.to}
-            onClick={() => mobile && setMobileOpen(false)}
+            onPointerEnter={() => prefetchSection(item.to)}\n            onFocus={() => prefetchSection(item.to)}\n            onClick={() => mobile && setMobileOpen(false)}
             activeProps={{ className: "nav-active" }}
             className="nav-item"
           >
