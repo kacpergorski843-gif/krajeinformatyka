@@ -1485,7 +1485,7 @@
 
 /* Reversible motion layer — isolated in one block for easy rollback. */
 @keyframes motion-page-enter {
-  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.995); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes motion-drawer-enter {
@@ -1551,7 +1551,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .page-header,
-  .app-shell .content-area > *,
+  .app-shell .content-area,
   .app-shell .mobile-drawer-backdrop,
   .app-shell .mobile-drawer,
   [data-radix-dialog-overlay][data-state="open"],
