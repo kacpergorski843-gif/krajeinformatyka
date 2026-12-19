@@ -1,12 +1,12 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
 import { supabase } from "@/integrations/supabase/client";
-import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, type Me } from "@/lib/api";
+import { type Me } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -66,37 +66,7 @@ export function AppShell({ me, title, children }: {
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
   const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
   const items = me?.isAdmin ? [...visibleNav, { to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : visibleNav;
-  const prefetchSection = useCallback((path: string) => {
-    const countryId = me?.countryId;
-    const tasks = path === "/panstwo"
-      ? [
-          queryClient.prefetchQuery(countriesQuery),
-          queryClient.prefetchQuery(economyBonusQuery(countryId)),
-          queryClient.prefetchQuery(transactionsQuery(countryId ?? null, 50)),
-          queryClient.prefetchQuery(regionOccupationsQuery(countryId)),
-        ]
-      : path === "/swiat"
-        ? [queryClient.prefetchQuery(publicCountriesQuery)]
-        : path === "/regiony"
-          ? [
-              queryClient.prefetchQuery(shopQuery),
-              queryClient.prefetchQuery(regionsQuery(countryId)),
-              queryClient.prefetchQuery(occupiedRegionsQuery(countryId)),
-              ...(me?.isAdmin ? [queryClient.prefetchQuery(countriesQuery)] : []),
-            ]
-          : path === "/arsenal" || path === "/ranking" || path === "/transfer"
-            ? [queryClient.prefetchQuery(countriesQuery)]
-            : path === "/sklep"
-              ? [
-                  queryClient.prefetchQuery(countriesQuery),
-                  queryClient.prefetchQuery(shopQuery),
-                  ...(countryId ? [queryClient.prefetchQuery(regionsQuery(countryId))] : []),
-                ]
-              : path === "/rynek"
-                ? [queryClient.prefetchQuery(marketOffersQuery)]
-                : [];
-    return Promise.allSettled(tasks);
-  }, [me?.countryId, me?.isAdmin, queryClient]);
+
 
   const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
@@ -126,8 +96,6 @@ export function AppShell({ me, title, children }: {
           <Link
             key={item.to}
             to={item.to}
-            onPointerEnter={() => prefetchSection(item.to)}
-            onFocus={() => prefetchSection(item.to)}
             onClick={() => { window.dispatchEvent(new Event("app-route-transition")); if (mobile) setMobileOpen(false); }}
             activeProps={{ className: "nav-active" }}
             className="nav-item"
