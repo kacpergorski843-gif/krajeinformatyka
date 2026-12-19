@@ -98,14 +98,6 @@ export function AppShell({ me, title, children }: {
     return Promise.allSettled(tasks);
   }, [me?.countryId, me?.isAdmin, queryClient]);
 
-  useEffect(() => {
-    if (!me) return;
-    // Przygotuj dane startowe wszystkich głównych widoków po ustaleniu konta.
-    // QueryClient współdzieli cache, więc kolejne wejścia nie powielają pobrań.
-    void Promise.all(
-      NAV.map((item) => prefetchSection(item.to)),
-    );
-  }, [me?.userId, prefetchSection]);
   const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
     maintenanceMode.data?.pages.includes(path) === true ||
