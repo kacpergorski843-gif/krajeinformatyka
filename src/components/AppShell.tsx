@@ -126,7 +126,9 @@ export function AppShell({ me, title, children }: {
           <Link
             key={item.to}
             to={item.to}
-            onPointerEnter={() => prefetchSection(item.to)}\n            onFocus={() => prefetchSection(item.to)}\n            onClick={() => mobile && setMobileOpen(false)}
+            onPointerEnter={() => prefetchSection(item.to)}
+            onFocus={() => prefetchSection(item.to)}
+            onClick={() => mobile && setMobileOpen(false)}
             activeProps={{ className: "nav-active" }}
             className="nav-item"
           >
