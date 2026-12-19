@@ -66,7 +66,47 @@ export function AppShell({ me, title, children }: {
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
   const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
   const items = me?.isAdmin ? [...visibleNav, { to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : visibleNav;
-  const prefetchSection = (path: string) => {\n    const countryId = me?.countryId;\n    const tasks = path === "/panstwo" ? [queryClient.prefetchQuery(countriesQuery), queryClient.prefetchQuery(economyBonusQuery(countryId)), queryClient.prefetchQuery(transactionsQuery(countryId ?? null, 50)), queryClient.prefetchQuery(regionOccupationsQuery(countryId))]\n      : path === "/swiat" ? [queryClient.prefetchQuery(publicCountriesQuery)]\n      : path === "/regiony" ? [queryClient.prefetchQuery(shopQuery), queryClient.prefetchQuery(regionsQuery(countryId)), queryClient.prefetchQuery(occupiedRegionsQuery(countryId)), ...(me?.isAdmin ? [queryClient.prefetchQuery(countriesQuery)] : [])]\n      : path === "/arsenal" || path === "/ranking" || path === "/transfer" ? [queryClient.prefetchQuery(countriesQuery)]\n      : path === "/sklep" ? [queryClient.prefetchQuery(countriesQuery), queryClient.prefetchQuery(shopQuery)]\n      : path === "/rynek" ? [queryClient.prefetchQuery(marketOffersQuery)]\n      : [];\n    void Promise.all(tasks);\n  };\n  const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
+  const prefetchSection = (path: string) => {
+    const countryId = me?.countryId;
+    const tasks = path === "/panstwo"
+      ? [
+          queryClient.prefetchQuery(countriesQuery),
+          queryClient.prefetchQuery(economyBonusQuery(countryId)),
+          queryClient.prefetchQuery(transactionsQuery(countryId ?? null, 50)),
+          queryClient.prefetchQuery(regionOccupationsQuery(countryId)),
+        ]
+      : path === "/swiat"
+        ? [queryClient.prefetchQuery(publicCountriesQuery)]
+        : path === "/regiony"
+          ? [
+              queryClient.prefetchQuery(shopQuery),
+              queryClient.prefetchQuery(regionsQuery(countryId)),
+              queryClient.prefetchQuery(occupiedRegionsQuery(countryId)),
+              ...(me?.isAdmin ? [queryClient.prefetchQuery(countriesQuery)] : []),
+            ]
+          : path === "/arsenal" || path === "/ranking" || path === "/transfer"
+            ? [queryClient.prefetchQuery(countriesQuery)]
+            : path === "/sklep"
+              ? [
+                  queryClient.prefetchQuery(countriesQuery),
+                  queryClient.prefetchQuery(shopQuery),
+                  ...(countryId ? [queryClient.prefetchQuery(regionsQuery(countryId))] : []),
+                ]
+              : path === "/rynek"
+                ? [queryClient.prefetchQuery(marketOffersQuery)]
+                : [];
+    return Promise.allSettled(tasks);
+  };
+
+  useEffect(() => {
+    if (!me) return;
+    // Przygotuj dane startowe wszystkich głównych widoków po ustaleniu konta.
+    // QueryClient współdzieli cache, więc kolejne wejścia nie powielają pobrań.
+    void Promise.all(
+      NAV.map((item) => prefetchSection(item.to)),
+    );
+  }, [me?.countryId, me?.isAdmin, queryClient]);
+  const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
     maintenanceMode.data?.pages.includes(path) === true ||
     (path === "/swiat" && maintenanceMode.data?.pages.includes("/swiat/$id") === true)
