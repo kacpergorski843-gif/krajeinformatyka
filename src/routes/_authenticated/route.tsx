@@ -3,7 +3,38 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery } from "@/lib/api";
+import {
+  activeIncomeBonusesQuery,
+  adminActionsQuery,
+  adminActiveRegionOccupationsQuery,
+  adminShopQuery,
+  adminStrikesQuery,
+  adminUsersQuery,
+  agreementsQuery,
+  allRegionOptionsQuery,
+  allRegionsQuery,
+  countriesQuery,
+  economyBonusQuery,
+  economyRunsQuery,
+  marketAuditEventsQuery,
+  marketNegotiationsQuery,
+  marketOffersQuery,
+  marketPriceHistoryQuery,
+  marketSalesQuery,
+  marketMyOffersQuery,
+  meQuery,
+  occupiedRegionsQuery,
+  publicCountriesQuery,
+  publicCountryQuery,
+  publicRankingQuery,
+  regionAaQuery,
+  regionOccupationsQuery,
+  regionsQuery,
+  shopQuery,
+  strikesQuery,
+  transactionsQuery,
+  transferRegionsQuery,
+} from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +56,7 @@ function AuthenticatedLayout() {
   const location = useLocation();
   const router = useRouter();
   const [routeTransition, setRouteTransition] = useState(false);
+  const [startupReady, setStartupReady] = useState(false);
 
   useEffect(() => {
     const beginTransition = () => setRouteTransition(true);
@@ -40,6 +72,66 @@ function AuthenticatedLayout() {
     return () => window.clearTimeout(timer);
   }, [routeTransition]);
   const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!me.data) return;
+    let cancelled = false;
+    setStartupReady(false);
+
+    const countryId = me.data.countryId;
+    const queries = [
+      countriesQuery,
+      publicCountriesQuery,
+      publicRankingQuery,
+      shopQuery,
+      agreementsQuery,
+      marketOffersQuery,
+      marketNegotiationsQuery,
+      marketSalesQuery,
+      marketAuditEventsQuery,
+      marketPriceHistoryQuery,
+      allRegionOptionsQuery,
+      allRegionsQuery,
+    ];
+
+    const countryQueries = countryId ? [
+      economyBonusQuery(countryId),
+      transactionsQuery(countryId, 50),
+      transactionsQuery(countryId, 100),
+      regionOccupationsQuery(countryId),
+      publicCountryQuery(countryId),
+      regionsQuery(countryId),
+      occupiedRegionsQuery(countryId),
+      transferRegionsQuery(countryId),
+      strikesQuery(countryId),
+      regionAaQuery(countryId),
+    ] : [];
+
+    const adminQueries = me.data.isAdmin ? [
+      adminActiveRegionOccupationsQuery(),
+      adminStrikesQuery,
+      adminUsersQuery,
+      activeIncomeBonusesQuery,
+      adminActionsQuery,
+      economyRunsQuery,
+      adminShopQuery,
+      transactionsQuery(null, 100),
+    ] : [];
+
+    const playerQueries = countryId ? [
+      marketMyOffersQuery(countryId),
+    ] : [];
+
+    void Promise.allSettled(
+      [...queries, ...countryQueries, ...adminQueries, ...playerQueries].map((query) =>
+        queryClient.prefetchQuery(query),
+      ),
+    ).then(() => {
+      if (!cancelled) setStartupReady(true);
+    });
+
+    return () => { cancelled = true; };
+  }, [me.data?.userId, me.data?.countryId, me.data?.isAdmin, queryClient]);
+
   const getMode = useServerFn(getMaintenanceMode);
 
   const mode = useQuery({
@@ -143,7 +235,7 @@ function AuthenticatedLayout() {
     ? "/swiat/$id"
     : location.pathname;
   const pageDisabled = mode.data?.pages.includes(maintenancePath) === true;
-  if (me.isPending || (me.data && !me.data.isMainAdmin && mode.isPending)) {
+  if (me.isPending || (me.data && !me.data.isMainAdmin && mode.isPending) || (me.data && !startupReady)) {
     return (
       <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10">
         <section className="w-full max-w-sm text-center" role="status" aria-live="polite">
@@ -151,11 +243,11 @@ function AuthenticatedLayout() {
             <div className="size-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
           </div>
           <p className="font-display text-xl font-semibold tracking-tight">Przygotowywanie aplikacji</p>
-          <p className="mt-2 text-sm text-muted-foreground">Sprawdzanie sesji…</p>
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-secondary" aria-label="Sprawdzanie sesji">
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: "45%" }} />
+          <p className="mt-2 text-sm text-muted-foreground">Pobieranie danych wszystkich sekcji…</p>
+          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-secondary" aria-label="Pobieranie danych wszystkich sekcji">
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: startupReady ? "100%" : "72%" }} />
           </div>
-          <p className="mt-2 text-xs tabular-nums text-muted-foreground"> </p>
+          <p className="mt-2 text-xs tabular-nums text-muted-foreground">Przygotowujemy dane przed otwarciem aplikacji</p>
         </section>
       </main>
     );
