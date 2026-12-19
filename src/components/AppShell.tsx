@@ -74,6 +74,7 @@ export function AppShell({ me, title, children }: {
   );
   const nav = (mobile = false) => (
     <div className={mobile ? "grid gap-1" : "space-y-1"}>
+      <div className="winter-fest-label mb-3" aria-label="Winter Fest">Winter Fest</div>
       {items.map((item) => {
         const disabled = isInMaintenance(item.to);
         const content = (
