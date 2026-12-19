@@ -182,7 +182,7 @@ function AuthenticatedLayout() {
     ? "/swiat/$id"
     : location.pathname;
   const pageDisabled = mode.data?.pages.includes(maintenancePath) === true;
-  if (me.isPending || (me.data && (!startupReady || mode.isPending))) {
+  if (me.isPending || (me.data && (!startupReady || (!me.data.isMainAdmin && mode.isPending)))) {
     return (
       <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10">
         <section className="w-full max-w-sm text-center" role="status" aria-live="polite">
