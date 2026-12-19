@@ -37,6 +37,12 @@ function AuthenticatedLayout() {
     const timer = window.setTimeout(() => setRouteTransition(false), 180);
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!routeTransition) return;
+    const fallback = window.setTimeout(() => setRouteTransition(false), 1800);
+    return () => window.clearTimeout(fallback);
+  }, [routeTransition]);
   const queryClient = useQueryClient();
   const getMode = useServerFn(getMaintenanceMode);
 
