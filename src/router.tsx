@@ -9,7 +9,7 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    defaultPreload: "render",
+    defaultPreload: "intent",
     defaultPreloadDelay: 80,
     defaultPreloadStaleTime: 60_000,
   });
