@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { countriesQuery, economyBonusQuery, marketOffersQuery, marketMyOffersQuery, marketNegotiationsQuery, marketSalesQuery, marketAuditEventsQuery, marketPriceHistoryQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, publicRankingQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, agreementsQuery, transferRegionsQuery, allRegionOptionsQuery, allRegionsQuery, adminStrikesQuery, adminActiveRegionOccupationsQuery, adminUsersQuery, activeIncomeBonusesQuery, adminActionsQuery, economyRunsQuery, adminShopQuery, strikesQuery, meQuery } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, marketMyOffersQuery, marketNegotiationsQuery, marketSalesQuery, marketAuditEventsQuery, marketPriceHistoryQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, publicRankingQuery, regionAaQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, agreementsQuery, transferRegionsQuery, allRegionOptionsQuery, allRegionsQuery, adminStrikesQuery, adminActiveRegionOccupationsQuery, adminUsersQuery, activeIncomeBonusesQuery, adminActionsQuery, economyRunsQuery, adminShopQuery, strikesQuery, meQuery } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,7 @@ function AuthenticatedLayout() {
           () => queryClient.prefetchQuery(regionOccupationsQuery(id)),
           () => queryClient.prefetchQuery(publicCountryQuery(id)),
           () => queryClient.prefetchQuery(regionsQuery(id)),
+          () => queryClient.prefetchQuery(regionAaQuery(id)),
           () => queryClient.prefetchQuery(occupiedRegionsQuery(id)),
           () => queryClient.prefetchQuery(transferRegionsQuery(id)),
           () => queryClient.prefetchQuery(strikesQuery(id)),
