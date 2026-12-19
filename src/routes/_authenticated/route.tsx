@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, meQuery } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,40 @@ function AuthenticatedLayout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const getMode = useServerFn(getMaintenanceMode);
+
+  // This authenticated layout stays mounted across page changes. Warm each
+  // section once per session, in small batches, so startup requests do not
+  // compete with the page currently being displayed.
+  useEffect(() => {
+    const player = me.data;
+    if (!player) return;
+    let cancelled = false;
+    const warmSections = async () => {
+      const id = player.countryId;
+      const batches = [
+        [
+          queryClient.prefetchQuery(countriesQuery),
+          queryClient.prefetchQuery(economyBonusQuery(id)),
+          queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
+          queryClient.prefetchQuery(regionOccupationsQuery(id)),
+          queryClient.prefetchQuery(publicCountriesQuery),
+        ],
+        [
+          queryClient.prefetchQuery(shopQuery),
+          queryClient.prefetchQuery(regionsQuery(id)),
+          queryClient.prefetchQuery(occupiedRegionsQuery(id)),
+        ],
+        [queryClient.prefetchQuery(marketOffersQuery)],
+      ];
+      for (const batch of batches) {
+        if (cancelled) return;
+        await Promise.allSettled(batch);
+        await new Promise((resolve) => window.setTimeout(resolve, 120));
+      }
+    };
+    void warmSections();
+    return () => { cancelled = true; };
+  }, [me.data?.userId, me.data?.countryId, queryClient]);
   const mode = useQuery({
     queryKey: ["maintenance_mode"],
     queryFn: () => getMode(),
