@@ -106,14 +106,14 @@ function slotBlockReason(region: RegionWithSlots, item: ShopItem): string | null
 
 function Regions() {
   const { data: me } = useQuery(meQuery);
-  const { data: countries } = useQuery(countriesQuery);
+  const { data: countries } = useQuery({ ...countriesQuery, enabled: !!me?.isAdmin });
   const { data: shop } = useQuery(shopQuery);
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<string | null>(null);
   const countryId = selected ?? me?.countryId ?? null;
   const { data: regions } = useQuery(regionsQuery(countryId));
   const { data: occupiedRegions } = useQuery(occupiedRegionsQuery(me?.countryId));
-  const { data: activeOccupations } = useQuery(adminActiveRegionOccupationsQuery());
+  const { data: activeOccupations } = useQuery({ ...adminActiveRegionOccupationsQuery(), enabled: !!me?.isAdmin });
   const country = countries?.find((c) => c.country_id === countryId);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [buildFor, setBuildFor] = useState<RegionWithSlots | null>(null);
