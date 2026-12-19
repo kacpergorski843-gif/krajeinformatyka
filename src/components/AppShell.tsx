@@ -1,7 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PwaInstallButton } from "@/components/PwaInstallButton";
@@ -66,7 +66,7 @@ export function AppShell({ me, title, children }: {
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
   const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
   const items = me?.isAdmin ? [...visibleNav, { to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : visibleNav;
-  const prefetchSection = (path: string) => {
+  const prefetchSection = useCallback((path: string) => {
     const countryId = me?.countryId;
     const tasks = path === "/panstwo"
       ? [
@@ -96,7 +96,7 @@ export function AppShell({ me, title, children }: {
                 ? [queryClient.prefetchQuery(marketOffersQuery)]
                 : [];
     return Promise.allSettled(tasks);
-  };
+  }, [me?.countryId, me?.isAdmin, queryClient]);
 
   useEffect(() => {
     if (!me) return;
@@ -105,7 +105,7 @@ export function AppShell({ me, title, children }: {
     void Promise.all(
       NAV.map((item) => prefetchSection(item.to)),
     );
-  }, [me?.countryId, me?.isAdmin, queryClient]);
+  }, [me?.userId, prefetchSection]);
   const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
     maintenanceMode.data?.pages.includes(path) === true ||
