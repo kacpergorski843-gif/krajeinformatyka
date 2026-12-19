@@ -34,14 +34,10 @@ function AuthenticatedLayout() {
 
   useEffect(() => {
     if (!routeTransition) return;
-    const timer = window.setTimeout(() => setRouteTransition(false), 180);
+    // Keep the visual handoff brief even when a route's data takes longer.
+    // The cover must never remain on screen while waiting for navigation.
+    const timer = window.setTimeout(() => setRouteTransition(false), 240);
     return () => window.clearTimeout(timer);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!routeTransition) return;
-    const fallback = window.setTimeout(() => setRouteTransition(false), 1800);
-    return () => window.clearTimeout(fallback);
   }, [routeTransition]);
   const queryClient = useQueryClient();
   const getMode = useServerFn(getMaintenanceMode);
