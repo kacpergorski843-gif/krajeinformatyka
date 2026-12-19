@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -29,6 +29,7 @@ export function AppShell({ me, title, children }: {
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const isSectionLoading = useIsFetching() > 0;
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const getMode = useServerFn(getMaintenanceMode);
@@ -155,7 +156,17 @@ export function AppShell({ me, title, children }: {
             <h1 className="page-title truncate">{title}</h1>
           </div>
         </header>
-        <div className="content-area">{children}</div>
+        <div className="content-area relative">
+          {isSectionLoading ? (
+            <div className="absolute inset-0 z-30 flex min-h-48 items-start justify-center rounded-2xl bg-background/75 pt-16 backdrop-blur-[2px]" role="status" aria-live="polite">
+              <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card/95 px-4 py-3 shadow-sm">
+                <span className="size-5 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+                <span className="text-sm text-muted-foreground">Ładowanie sekcji…</span>
+              </div>
+            </div>
+          ) : null}
+          {children}
+        </div>
       </main>
     </div>
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
