@@ -1826,3 +1826,24 @@ button:active:not(:disabled),
 @media (prefers-reduced-motion: reduce) {
   .nav-item, .route-transition-cover { transition-duration: .01ms !important; }
 }
+
+
+/* Navigation transition cover: conceals short route/data handoff without moving page content. */
+.route-transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  background: color-mix(in oklab, var(--color-background) 94%, transparent);
+  backdrop-filter: blur(7px);
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path .18s cubic-bezier(.76,0,.24,1), opacity .18s ease;
+}
+.route-transition-cover.is-active {
+  opacity: 1;
+  clip-path: inset(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item, .route-transition-cover { transition-duration: .01ms !important; }
+}
