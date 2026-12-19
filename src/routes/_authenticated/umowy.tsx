@@ -34,7 +34,7 @@ const amountOf = (value: string, resource: string) => resource === "balance" ? f
 function AgreementsPage() {
   const { data: me } = useQuery(meQuery);
   const agreements = useQuery(agreementsQuery);
-  const countries = useQuery(countriesQuery);
+  const countries = useQuery({ ...countriesQuery, enabled: !!me?.isAdmin });
   const queryClient = useQueryClient();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
