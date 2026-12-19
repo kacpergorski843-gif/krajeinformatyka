@@ -71,7 +71,6 @@ function AuthenticatedLayout() {
     const timer = window.setTimeout(() => setRouteTransition(false), 240);
     return () => window.clearTimeout(timer);
   }, [routeTransition]);
-  const [startupReady] = useState(true);
 
   const getMode = useServerFn(getMaintenanceMode);
 
