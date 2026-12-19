@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, agreementsQuery, transferRegionsQuery, meQuery } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, marketMyOffersQuery, marketNegotiationsQuery, marketSalesQuery, marketAuditEventsQuery, marketPriceHistoryQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, publicRankingQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, agreementsQuery, transferRegionsQuery, allRegionOptionsQuery, allRegionsQuery, adminStrikesQuery, adminActiveRegionOccupationsQuery, adminUsersQuery, activeIncomeBonusesQuery, adminActionsQuery, economyRunsQuery, adminShopQuery, strikesQuery, meQuery } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,22 +45,40 @@ function AuthenticatedLayout() {
     const batches = [
       [
         () => queryClient.prefetchQuery(countriesQuery),
-        () => queryClient.prefetchQuery(economyBonusQuery(id)),
-        () => queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
-        () => queryClient.prefetchQuery(regionOccupationsQuery(id)),
         () => queryClient.prefetchQuery(publicCountriesQuery),
-        ...(id ? [
-          () => queryClient.prefetchQuery(publicCountryQuery(id)),
-          () => queryClient.prefetchQuery(regionsQuery(id)),
-        ] : []),
+        () => queryClient.prefetchQuery(publicRankingQuery),
+        () => queryClient.prefetchQuery(shopQuery),
+        () => queryClient.prefetchQuery(agreementsQuery),
+        () => queryClient.prefetchQuery(marketOffersQuery),
+        () => queryClient.prefetchQuery(marketNegotiationsQuery),
+        () => queryClient.prefetchQuery(marketSalesQuery),
+        () => queryClient.prefetchQuery(marketAuditEventsQuery),
+        () => queryClient.prefetchQuery(marketPriceHistoryQuery),
+        () => queryClient.prefetchQuery(allRegionOptionsQuery),
+        () => queryClient.prefetchQuery(allRegionsQuery),
       ],
       [
-        () => queryClient.prefetchQuery(shopQuery),
-        () => queryClient.prefetchQuery(occupiedRegionsQuery(id)),
-        () => queryClient.prefetchQuery(agreementsQuery),
-        ...(id ? [() => queryClient.prefetchQuery(transferRegionsQuery(id))] : []),
+        ...(id ? [
+          () => queryClient.prefetchQuery(economyBonusQuery(id)),
+          () => queryClient.prefetchQuery(transactionsQuery(id, 50)),
+          () => queryClient.prefetchQuery(regionOccupationsQuery(id)),
+          () => queryClient.prefetchQuery(publicCountryQuery(id)),
+          () => queryClient.prefetchQuery(regionsQuery(id)),
+          () => queryClient.prefetchQuery(occupiedRegionsQuery(id)),
+          () => queryClient.prefetchQuery(transferRegionsQuery(id)),
+          () => queryClient.prefetchQuery(strikesQuery(id)),
+          () => queryClient.prefetchQuery(marketMyOffersQuery(id)),
+        ] : []),
       ],
-      [() => queryClient.prefetchQuery(marketOffersQuery)],
+      ...(player.isAdmin ? [[
+        () => queryClient.prefetchQuery(adminActiveRegionOccupationsQuery()),
+        () => queryClient.prefetchQuery(adminStrikesQuery),
+        () => queryClient.prefetchQuery(adminUsersQuery),
+        () => queryClient.prefetchQuery(activeIncomeBonusesQuery),
+        () => queryClient.prefetchQuery(adminActionsQuery),
+        () => queryClient.prefetchQuery(economyRunsQuery),
+        () => queryClient.prefetchQuery(adminShopQuery),
+      ]] : []),
     ];
     setStartupReady(false);
     setStartupProgress(0);
