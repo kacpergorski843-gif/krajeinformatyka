@@ -192,13 +192,10 @@ function AuthenticatedLayout() {
       );
     }
 
-    channel = channel.subscribe((status) => {
-      if (status === "SUBSCRIBED") {
-        // Mark cached data stale without triggering a burst of simultaneous
-        // requests; normal route queries will refresh data when needed.
-        void queryClient.invalidateQueries({ refetchType: "none" });
-      }
-    });
+    // Do not invalidate the entire cache when Realtime connects.
+    // Startup warmup already populated these queries; table-specific events
+    // above invalidate only the data that actually changed.
+    channel = channel.subscribe();
 
     return () => {
       void supabase.removeChannel(channel);
