@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, meQuery } from "@/lib/api";
+import { countriesQuery, economyBonusQuery, marketOffersQuery, occupiedRegionsQuery, publicCountriesQuery, publicCountryQuery, regionOccupationsQuery, regionsQuery, shopQuery, transactionsQuery, meQuery } from "@/lib/api";
 import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,7 @@ function AuthenticatedLayout() {
           queryClient.prefetchQuery(transactionsQuery(id ?? null, 50)),
           queryClient.prefetchQuery(regionOccupationsQuery(id)),
           queryClient.prefetchQuery(publicCountriesQuery),
+          ...(id ? [queryClient.prefetchQuery(publicCountryQuery(id)), queryClient.prefetchQuery(regionsQuery(id))] : []),
         ]),
         () => Promise.all([
           queryClient.prefetchQuery(shopQuery),
