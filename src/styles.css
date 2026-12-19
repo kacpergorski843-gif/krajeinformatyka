@@ -1823,3 +1823,20 @@ button:active:not(:disabled),
   transition-duration: .3s;
   transition-timing-function: ease-in-out;
 }
+
+
+/* Frosted Winter Fest section label in the navigation. */
+.winter-fest-label {
+  width: fit-content;
+  padding: .35rem .7rem;
+  border: 1px solid rgba(186, 220, 247, .28);
+  border-radius: .75rem;
+  background: linear-gradient(135deg, rgba(125, 185, 225, .13), rgba(226, 243, 255, .035));
+  color: #d9efff;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(147, 205, 245, .7), 0 0 18px rgba(147, 205, 245, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 14px rgba(125, 185, 225, .1);
+}
