@@ -127,7 +127,7 @@ export function AppShell({ me, title, children }: {
             to={item.to}
             onPointerEnter={() => prefetchSection(item.to)}
             onFocus={() => prefetchSection(item.to)}
-            onClick={() => mobile && setMobileOpen(false)}
+            onClick={() => { window.dispatchEvent(new Event("app-route-transition")); if (mobile) setMobileOpen(false); }}
             activeProps={{ className: "nav-active" }}
             className="nav-item"
           >
