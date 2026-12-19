@@ -94,12 +94,13 @@ function MarketPage() {
   const [priceResource, setPriceResource] = useState<MarketResource>("oil");
   const [activePricePoint, setActivePricePoint] = useState<number | null>(null);
 
-  const offers = useQuery(marketOffersQuery);
-  const mine = useQuery(marketMyOffersQuery(me?.countryId));
-  const negotiations = useQuery(marketNegotiationsQuery);
-  const sales = useQuery(marketSalesQuery);
-  const priceHistory = useQuery(marketPriceHistoryQuery);
-  const auditEvents = useQuery(marketAuditEventsQuery);
+  // Każda sekcja rynku pobiera własne dane dopiero po otwarciu.
+  const offers = useQuery({ ...marketOffersQuery, enabled: tab === "market" || tab === "messages" });
+  const mine = useQuery({ ...marketMyOffersQuery(me?.countryId), enabled: !!me?.countryId && (tab === "add" || tab === "messages") });
+  const negotiations = useQuery({ ...marketNegotiationsQuery, enabled: tab === "messages" });
+  const sales = useQuery({ ...marketSalesQuery, enabled: tab === "messages" });
+  const priceHistory = useQuery({ ...marketPriceHistoryQuery, enabled: tab === "prices" });
+  const auditEvents = useQuery({ ...marketAuditEventsQuery, enabled: tab === "messages" });
   const refresh = async () => {
     await Promise.all([
       client.invalidateQueries({ queryKey: ["market"] }),
