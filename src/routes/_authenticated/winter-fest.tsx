@@ -247,7 +247,7 @@ function WinterFest() {
               <label className="space-y-1 text-sm"><span>Nagroda – laski cukrowe</span><input type="number" min="0" max="1000000" value={missionDraft.candy_reward} onChange={(e) => setMissionDraft(d => ({...d,candy_reward:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={missionDraft.active} onChange={(e) => setMissionDraft(d => ({...d,active:e.target.checked}))} />Misja aktywna</label>
-            <div className="flex flex-wrap gap-2"><Button onClick={() => saveMission.mutate()} disabled={saveMission.isPending || !missionDraft.id.trim() || !missionDraft.title.trim() || !/^\\d+$/.test(missionDraft.snowflakes_reward) || !/^\\d+$/.test(missionDraft.candy_reward)}>{saveMission.isPending ? "Zapisywanie…" : "Zapisz misję"}</Button><Button variant="outline" onClick={() => {setEditingMissionId(null);setMissionDraft(emptyMissionDraft);}}>Anuluj</Button></div>
+            <div className="flex flex-wrap gap-2"><Button onClick={() => saveMission.mutate()} disabled={saveMission.isPending || !missionDraft.id.trim() || !missionDraft.title.trim() || !/^\d+$/.test(missionDraft.snowflakes_reward) || !/^\d+$/.test(missionDraft.candy_reward)}>{saveMission.isPending ? "Zapisywanie…" : "Zapisz misję"}</Button><Button variant="outline" onClick={() => {setEditingMissionId(null);setMissionDraft(emptyMissionDraft);}}>Anuluj</Button></div>
           </div> : null}
         </div>
       </div> : null}
