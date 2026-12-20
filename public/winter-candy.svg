@@ -1,9 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <path id="cane" d="M22 57V25C22 14 29 7 39 7c10 0 17 8 17 18 0 10-8 17-19 17h-3"/>
+    <path id="cane-shape" d="M42 57V25C42 15.6 35.1 8.5 25.8 8.5C16.9 8.5 10.5 14.8 10.5 23.2C10.5 29.1 14.5 33.2 20.5 33.2"/>
+    <clipPath id="cane-clip">
+      <use href="#cane-shape" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    </clipPath>
+    <pattern id="candy-stripes" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="16" height="16" fill="#fff"/>
+      <rect width="8" height="16" fill="#e32636"/>
+    </pattern>
   </defs>
-  <use href="#cane" fill="none" stroke="#dce8f0" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <use href="#cane" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <use href="#cane" fill="none" stroke="#e32636" stroke-width="12" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="8 8"/>
-  <path d="M22 49v8" stroke="#e32636" stroke-width="12" stroke-linecap="butt"/>
+  <use href="#cane-shape" stroke="#d7e0e8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <g clip-path="url(#cane-clip)">
+    <rect x="0" y="0" width="64" height="64" fill="url(#candy-stripes)"/>
+  </g>
+  <use href="#cane-shape" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
