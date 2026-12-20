@@ -128,7 +128,7 @@ function WinterFest() {
           <p className="text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Wydarzenie świąteczne</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Winter Fest</h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">Zbieraj świąteczne waluty, wykonuj misje i zdobywaj wyjątkowe przedmioty. Event trwa do 31 grudnia 2026.</p>
-          <div className="mt-5 flex flex-wrap gap-2"><Button onClick={() => document.getElementById("winter-daily-mission")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Dzisiejsza misja</Button><Button variant="outline" onClick={() => setTab("shop")}>Otwórz sklep</Button></div>
+          
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
@@ -137,10 +137,6 @@ function WinterFest() {
         <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div><h3 className="font-semibold">Dzienna nagroda</h3><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 lasek cukrowych za codzienne logowanie.</p></div>
           <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Odbierz Daily"}</Button>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={() => document.getElementById("winter-daily-mission")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-2xl border border-border/70 bg-card p-4 text-left hover:bg-muted/50"><span className="text-sm text-muted-foreground">Zadania</span><p className="mt-1 font-semibold">Dzisiejsza misja ↓</p></button>
-          <button type="button" onClick={() => setTab("ranking")} className="rounded-2xl border border-border/70 bg-card p-4 text-left hover:bg-muted/50"><span className="text-sm text-muted-foreground">Rywalizacja</span><p className="mt-1 font-semibold">Ranking uczestników →</p></button>
         </div>
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
           <div><h3 className="text-lg font-semibold">Misja dnia</h3><p className="text-sm text-muted-foreground">Jedna wspólna misja dla wszystkich graczy z Twojego kraju. Zmienia się codziennie.</p></div>
