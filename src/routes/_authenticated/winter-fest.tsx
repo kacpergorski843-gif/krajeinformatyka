@@ -148,7 +148,8 @@ function WinterFest() {
   };
   const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily" && m.active !== false);
   const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent");
-  const warsawDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const warsawParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const warsawDate = `${warsawParts.find((p) => p.type === "year")?.value}-${warsawParts.find((p) => p.type === "month")?.value}-${warsawParts.find((p) => p.type === "day")?.value}`;
   const dailyMission = me?.countryId && dailyMissions.length
     ? dailyMissions[[...(me.countryId + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
     : undefined;
@@ -202,6 +203,7 @@ function WinterFest() {
 
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
         </div>
+        <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
 
       </div> : null}
 
