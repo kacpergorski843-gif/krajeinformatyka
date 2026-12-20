@@ -67,9 +67,7 @@ begin
  from jsonb_array_elements(p_answers) a(value) join public.winter_fest_quiz_questions q on q.id=(a.value->>'question_id')::uuid and q.id=any(s.question_ids);
  if (select count(distinct value->>'question_id') from jsonb_array_elements(p_answers))<>5 or correct_count is null then raise exception 'Nieprawidłowe odpowiedzi'; end if;
  update public.winter_fest_quiz_sessions set submitted_at=now(),score=correct_count where id=s.id;
- if correct_count=5 then
-  insert into public.winter_fest_mission_completions(user_id,mission_id,completion_key) values(u,'permanent_country_quiz','permanent_country_quiz:'||(now() at time zone 'Europe/Warsaw')::date) on conflict do nothing;
- end if;
+ insert into public.winter_fest_mission_completions(user_id,mission_id,completion_key) values(u,'permanent_country_quiz','permanent_country_quiz:'||(now() at time zone 'Europe/Warsaw')::date) on conflict do nothing;
  return jsonb_build_object('score',correct_count,'total',5,'passed',correct_count=5);
 end $$;
 create or replace function public.winter_fest_check_all_regions_named()
