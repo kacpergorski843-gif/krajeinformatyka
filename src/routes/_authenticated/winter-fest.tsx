@@ -180,7 +180,7 @@ function WinterFest() {
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at,metadata").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).filter((entry: any) => Number(entry.quantity) > 0);
     },
   });
   const lootPool = useQuery({queryKey:["winter_loot_pool"],enabled:tab==="shop" || (!!me?.isAdmin && tab==="admin"),queryFn:async()=>{const {data,error}=await (supabase as any).from("winter_fest_loot_rewards").select("id,name,reward_type,weight,payload,active").eq("event_id","winter_fest_2026").order("id");if(error)throw error;return data??[];}});
