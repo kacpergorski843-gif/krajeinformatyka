@@ -420,7 +420,7 @@ function WinterFest() {
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
-          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) && rocketAttackOpen ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
+          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) && rocketAttackOpen ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
             <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">Atak rakietą renifer</h3><p className="text-sm text-muted-foreground">Wybierz jeden region przeciwnika i dokładnie 3 budynki. Odbudowa zajętych slotów będzie zablokowana przez 24 godziny.</p></div><Button size="sm" variant="ghost" onClick={() => setRocketAttackOpen(false)}>Zamknij</Button></div>
             <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedRocketRegionId} onChange={(e) => {setSelectedRocketRegionId(e.target.value);setSelectedRocketSlots([]);}}>
               <option value="">Wybierz region przeciwnika</option>
