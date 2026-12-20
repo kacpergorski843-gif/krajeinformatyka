@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/winter-fest")({ component: WinterFest });
 
-type Tab = "home" | "missions" | "shop" | "ranking" | "admin";
+type Tab = "home" | "shop" | "ranking" | "admin";
 type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number };
 type Submission = { id: string; user_id: string; mission_id: string; mission_date: string | null; proof: string; status: string; created_at: string; review_note: string };
 
@@ -93,6 +93,12 @@ function WinterFest() {
   });
 
   const ownSubmissions = submissions.data ?? [];
+  const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily");
+  const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent");
+  const warsawDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dailyMission = me?.countryId && dailyMissions.length
+    ? dailyMissions[[...(me.countryId + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
+    : undefined;
   const hasSubmitted = (mission: Mission) => ownSubmissions.some((s) => s.user_id === me?.userId && s.mission_id === mission.id && (mission.mission_type === "permanent" || s.mission_date === new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Warsaw" })));
   const missionCard = (m: Mission) => (
     <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
@@ -125,7 +131,7 @@ function WinterFest() {
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "home", label: "Start" }, { id: "missions", label: "Misje" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
+    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
 
@@ -140,7 +146,7 @@ function WinterFest() {
           <p className="text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Wydarzenie świąteczne</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Winter Fest</h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">Zbieraj świąteczne waluty, wykonuj misje i zdobywaj wyjątkowe przedmioty. Event trwa do 31 grudnia 2026.</p>
-          <div className="mt-5 flex flex-wrap gap-2"><Button onClick={() => setTab("missions")}>Przejdź do misji</Button><Button variant="outline" onClick={() => setTab("shop")}>Otwórz sklep</Button></div>
+          <div className="mt-5 flex flex-wrap gap-2"><Button onClick={() => document.getElementById("winter-daily-mission")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Dzisiejsza misja</Button><Button variant="outline" onClick={() => setTab("shop")}>Otwórz sklep</Button></div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
@@ -151,15 +157,14 @@ function WinterFest() {
           <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Odbierz Daily"}</Button>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={() => setTab("missions")} className="rounded-2xl border border-border/70 bg-card p-4 text-left hover:bg-muted/50"><span className="text-sm text-muted-foreground">Zadania</span><p className="mt-1 font-semibold">Misje Winter Fest →</p></button>
+          <button type="button" onClick={() => document.getElementById("winter-daily-mission")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-2xl border border-border/70 bg-card p-4 text-left hover:bg-muted/50"><span className="text-sm text-muted-foreground">Zadania</span><p className="mt-1 font-semibold">Dzisiejsza misja ↓</p></button>
           <button type="button" onClick={() => setTab("ranking")} className="rounded-2xl border border-border/70 bg-card p-4 text-left hover:bg-muted/50"><span className="text-sm text-muted-foreground">Rywalizacja</span><p className="mt-1 font-semibold">Ranking uczestników →</p></button>
         </div>
-      </div> : null}
-
-      {tab === "missions" ? <div className="space-y-6">
-        <div><h2 className="text-xl font-semibold">Misje</h2><p className="mt-1 text-sm text-muted-foreground">Wykonuj zadania i odbieraj świąteczne nagrody.</p></div>
-        <div><h3 className="mb-3 font-semibold">Misje dzienne</h3><div className="grid gap-3 md:grid-cols-2">{(missions.data ?? []).filter((m) => m.mission_type === "daily").map(missionCard)}</div></div>
-        <div><h3 className="mb-3 font-semibold">Misje stałe</h3><div className="grid gap-3 md:grid-cols-2">{(missions.data ?? []).filter((m) => m.mission_type === "permanent").map(missionCard)}</div></div>
+        <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
+          <div><h3 className="text-lg font-semibold">Misja dnia</h3><p className="text-sm text-muted-foreground">Jedna wspólna misja dla wszystkich graczy z Twojego kraju. Zmienia się codziennie.</p></div>
+          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
+        </div>
+        <div className="space-y-3"><div><h3 className="text-lg font-semibold">Misje stałe</h3><p className="text-sm text-muted-foreground">Wszystkie dostępne misje, do wykonania jednorazowo.</p></div><div className="grid gap-3 md:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
         <div><h3 className="mb-3 font-semibold">{me?.isAdmin ? "Zgłoszenia do akceptacji" : "Moje zgłoszenia"}</h3>{submissionList(!!me?.isAdmin)}</div>
       </div> : null}
 
