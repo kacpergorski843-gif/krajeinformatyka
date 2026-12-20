@@ -267,24 +267,19 @@ function Arsenal() {
                 ))}
               </div>
               <div className="max-w-xs space-y-2">
-                <label htmlFor="salvo" className="label-hud">
-                  Ilość rakiet
-                </label>
-                <Input
-                  id="salvo"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={100}
-                  value={countText}
-                  onChange={(e) => setCountText(e.target.value)}
-                  onBlur={() => setCountText(String(count))}
-                  className="num"
-                />
-                <p className={`text-xs ${stock < count ? "text-destructive" : "text-inactive"}`}>
+                {missile === "reindeer_rocket" ? (
+                  <p className="text-muted-foreground text-xs">Jedna rakieta niszczy dokładnie 3 budynki. Odbudowa tych slotów będzie zablokowana przez 24 godziny.</p>
+                ) : (
+                  <>
+                    <label htmlFor="salvo" className="label-hud">Ilość rakiet</label>
+                    <Input id="salvo" type="number" inputMode="numeric" min={1} max={100} value={countText}
+                      onChange={(e) => setCountText(e.target.value)} onBlur={() => setCountText(String(count))} className="num" />
+                  </>
+                )}
+                <p className={stock < BigInt(count) ? "text-xs text-destructive" : "text-xs text-inactive"}>
                   W arsenale: {units(stock.toString())} / potrzeba {units(count)}
                 </p>
-              </div>
+              </div>>
             </>
           ) : null}
 
