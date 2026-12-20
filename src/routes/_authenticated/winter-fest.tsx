@@ -28,6 +28,7 @@ function WinterFest() {
   const [tab, setTab] = useState<Tab>("home");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
+  const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const wallet = useQuery({
@@ -46,6 +47,10 @@ function WinterFest() {
       if (error) throw error;
       return (data ?? []) as Mission[];
     },
+  });
+  const dailyClaim = useQuery({
+    queryKey: ["winter_daily_claim", me?.userId], enabled: !!me,
+    queryFn: async () => { const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); const { data, error } = await (supabase as any).from("winter_fest_claims").select("id").eq("user_id", me!.userId).eq("claim_type", "daily_login").eq("claim_key", day).maybeSingle(); if (error) throw error; return !!data; },
   });
   const completedClaims = useQuery({
     queryKey: ["winter_mission_claims", me?.userId],
@@ -69,6 +74,7 @@ function WinterFest() {
   const refresh = async () => Promise.all([
     qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
     qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
+    qc.invalidateQueries({ queryKey: ["winter_daily_claim"] }),
   ]);
   const daily = useMutation({
     mutationFn: async () => {
@@ -78,6 +84,7 @@ function WinterFest() {
     onSuccess: async () => { toast.success("Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); },
     onError: (e) => toast.error(e.message),
   });
+  const restoreDaily = useMutation({ mutationFn: async () => { const { error } = await (supabase as any).rpc("winter_fest_admin_restore_daily", { p_user_id: dailyRestorePlayerId }); if (error) throw error; }, onSuccess: async () => { toast.success("Przywrócono możliwość odebrania nagrody dziennej"); await qc.invalidateQueries({ queryKey: ["winter_daily_claim"] }); }, onError: (e) => toast.error(e.message) });
   const adminComplete = useMutation({
     mutationFn: async () => {
       const { error } = await (supabase as any).rpc("winter_fest_admin_complete_mission", { p_user_id: selectedPlayerId, p_mission_id: selectedMissionId });
@@ -164,7 +171,7 @@ function WinterFest() {
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
 
-          <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Odbierz Daily"}</Button>
+          {!dailyClaim.data ? <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div> : null}
         </div>
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
 
@@ -192,6 +199,7 @@ function WinterFest() {
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-4">
+          <div className="rounded-xl border border-border/70 p-3 space-y-3"><h3 className="font-semibold">Przywróć nagrodę dzienną</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={dailyRestorePlayerId} onChange={(e) => setDailyRestorePlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><Button variant="outline" onClick={() => restoreDaily.mutate()} disabled={!dailyRestorePlayerId || restoreDaily.isPending}>{restoreDaily.isPending ? "Przywracanie…" : "Przywróć możliwość odbioru"}</Button></div>
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Zarządzanie misjami</h3><Button size="sm" onClick={() => { setEditingMissionId("new"); setMissionDraft(emptyMissionDraft); }}>Nowa misja</Button></div>
           <div className="space-y-2">
             {(missions.data ?? []).map((m) => <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
