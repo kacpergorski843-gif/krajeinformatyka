@@ -48,6 +48,40 @@ function WinterFest() {
       return (data ?? []) as Mission[];
     },
   });
+  const shopCatalog = useQuery({
+    queryKey: ["winter_shop_catalog"],
+    enabled: tab === "shop",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_shop_items").select("id,name,description,price,currency,active").eq("active", true).eq("event_id", "winter_fest_2026").order("price");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const inventory = useQuery({
+    queryKey: ["winter_inventory", me?.userId],
+    enabled: !!me && tab === "shop",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_inventory").select("item_id,quantity,expires_at").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const purchaseItem = useMutation({
+    mutationFn: async (itemId: string) => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_purchase", { p_item_id: itemId, p_idempotency_key: crypto.randomUUID() });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Zakupiono przedmiot");
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
+        qc.invalidateQueries({ queryKey: ["winter_inventory"] }),
+        qc.invalidateQueries({ queryKey: ["winter_transactions"] }),
+      ]);
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const dailyClaim = useQuery({
     queryKey: ["winter_daily_claim", me?.userId], enabled: !!me,
     queryFn: async () => { const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const day = `${parts.find((p) => p.type === "year")?.value}-${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`; const { data, error } = await (supabase as any).from("winter_fest_claims").select("id").eq("user_id", me!.userId).eq("claim_type", "daily_login").eq("claim_key", day).maybeSingle(); if (error) throw error; return !!data; },
@@ -207,9 +241,20 @@ function WinterFest() {
       </div> : null}
 
       {tab === "shop" ? <div className="space-y-4">
-
         <div className="grid gap-3 sm:grid-cols-2">
-          {shopItems.map((item) => <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4"><div className="flex items-start justify-between gap-3"><h3 className="font-semibold">{item.name}</h3><span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs">Wkrótce</span></div><p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p><div className="mt-4 border-t border-border/70 pt-3"><p className="font-semibold tabular-nums">{item.price} <span className="text-xs font-normal text-muted-foreground">{item.currency}</span></p></div></article>)}
+          {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string}) => {
+            const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
+            return <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4">
+              <h3 className="font-semibold">{item.name}</h3>
+              <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
+                <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️" : "laski cukrowe"}</span></p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
+                <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
+              </div>
+            </article>;
+          })}
+          {shopCatalog.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie sklepu…</p> : null}
+          {!shopCatalog.isLoading && !(shopCatalog.data?.length) ? <p className="text-sm text-muted-foreground">Sklep jest obecnie pusty.</p> : null}
         </div>
       </div> : null}
 
