@@ -1,4 +1,4 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -27,8 +27,18 @@ export function AppShell({ me, title, children }: {
   me: Me | null; title: string; subtitle?: string; children: ReactNode;
 }) {
   const router = useRouter();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const isSectionLoading = useIsFetching() > 0;
+  const uiSettings = useQuery({
+    queryKey: ["app_ui_settings"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("app_ui_settings").select("setting_key,settings");
+      if (error) throw error;
+      return Object.fromEntries((data ?? []).map((row: { setting_key: string; settings: Record<string, unknown> }) => [row.setting_key, row.settings]));
+    },
+    staleTime: 60_000,
+  });
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const getMode = useServerFn(getMaintenanceMode);
@@ -63,7 +73,14 @@ export function AppShell({ me, title, children }: {
   }
 
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
-  const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
+  const visibleNav = NAV
+    .map((item) => {
+      const key = `nav.${item.to.slice(1)}`;
+      const setting = uiSettings.data?.[key];
+      return { ...item, label: typeof setting?.label === "string" ? setting.label : item.label, visible: setting?.visible !== false, sortOrder: typeof setting?.sort_order === "number" ? setting.sort_order : NAV.indexOf(item) * 10 };
+    })
+    .filter((item) => item.visible && !hiddenApps.includes(item.to))
+    .sort((a, b) => a.sortOrder - b.sortOrder);
   const items = [
     ...visibleNav,
     ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
@@ -71,6 +88,10 @@ export function AppShell({ me, title, children }: {
   ];
 
 
+  const pageKeyByPath: Record<string, string> = { "/panstwo": "panstwo", "/swiat": "swiat", "/regiony": "regiony", "/arsenal": "arsenal", "/sklep": "sklep", "/rynek": "rynek", "/ranking": "ranking", "/transfer": "transfer" };
+  const pageSetting = uiSettings.data?.[`page.${pageKeyByPath[location.pathname] ?? ""}`];
+  const displayTitle = typeof pageSetting?.title === "string" ? pageSetting.title : title;
+  const displaySubtitle = typeof pageSetting?.subtitle === "string" ? pageSetting.subtitle : subtitle;
   const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
     maintenanceMode.data?.enabled === true ||
     maintenanceMode.data?.pages.includes(path) === true ||
@@ -124,7 +145,8 @@ export function AppShell({ me, title, children }: {
       <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-10 lg:py-8">
         <header className="page-header command-header">
           <div className="min-w-0 flex-1">
-            <h1 className="page-title truncate">{title}</h1>
+            <h1 className="page-title truncate">{displayTitle}</h1>
+            {displaySubtitle ? <p className="mt-1 truncate text-xs text-muted-foreground">{displaySubtitle}</p> : null}
           </div>
         </header>
         <div className="content-area relative">
