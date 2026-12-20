@@ -70,10 +70,22 @@ function WinterFest() {
     queryKey: ["winter_inventory", me?.userId],
     enabled: !!me && tab === "shop",
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_inventory").select("item_id,quantity,expires_at").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
+      const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
       return data ?? [];
     },
+  });
+  const useItem = useMutation({
+    mutationFn: async (inventoryId: string) => {
+      const { error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: inventoryId, p_target: {}, p_idempotency_key: crypto.randomUUID() });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Użyto przedmiotu");
+      await qc.invalidateQueries({ queryKey: ["winter_inventory"] });
+      await qc.invalidateQueries({ queryKey: ["winter_effects"] });
+    },
+    onError: (e) => toast.error(e.message),
   });
   const purchaseItem = useMutation({
     mutationFn: async (itemId: string) => {
@@ -256,6 +268,7 @@ function WinterFest() {
             return <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4">
               <h3 className="font-semibold">{item.name}</h3>
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
+              {(() => { const ownedEntry = (inventory.data ?? []).find((entry: {id:string;item_id:string;quantity:number}) => entry.item_id === item.id && entry.quantity > 0); return ownedEntry ? <Button className="mt-3 w-full" variant="outline" size="sm" onClick={() => useItem.mutate(ownedEntry.id)} disabled={useItem.isPending || item.id === "gift"}>{item.id === "gift" ? "Pula nagród nieaktywna" : useItem.isPending ? "Używanie…" : "Użyj z ekwipunku"}</Button> : null; })()}
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
                 <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️" : "laski cukrowe"}</span></p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
                 <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
