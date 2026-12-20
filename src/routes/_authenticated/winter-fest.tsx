@@ -54,7 +54,7 @@ function WinterFest() {
       const { error } = await (supabase as any).rpc("winter_fest_claim_daily");
       if (error) throw error;
     },
-    onSuccess: async () => { toast.success("Odebrano dzienną nagrodę: 50 ❄️ i 10 🍭"); await refresh(); },
+    onSuccess: async () => { toast.success("Odebrano dzienną nagrodę: 50 ❄️ i 10 lasek cukrowych"); await refresh(); },
     onError: (e) => toast.error(e.message),
   });
   const submit = useMutation({
@@ -91,7 +91,7 @@ function WinterFest() {
         <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
         <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs">{m.verification === "automatic" ? "Automatyczna" : "Akceptacja admina"}</span>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} 🍭</p>
+      <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
       {m.verification === "automatic" ? (
         <Button className="mt-3" size="sm" onClick={() => automatic.mutate()} disabled={automatic.isPending}>Sprawdź i odbierz</Button>
       ) : hasSubmitted(m) ? (
@@ -108,10 +108,10 @@ function WinterFest() {
     <section aria-label="Winter Fest" className="space-y-6">
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-sky-300/20 bg-sky-300/5 p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
-        <div className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} 🍭</p></div>
+        <div className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
       </div>
       <div className="rounded-2xl border border-border/70 bg-card/70 p-4 sm:flex sm:items-center sm:justify-between">
-        <div><h2 className="font-semibold">Dzienna nagroda</h2><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 🍭 za logowanie każdego dnia.</p></div>
+        <div><h2 className="font-semibold">Dzienna nagroda</h2><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /> za logowanie każdego dnia.</p></div>
         <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>Odbierz Daily</Button>
       </div>
       <div><h2 className="mb-3 text-lg font-semibold">Misje dzienne</h2><div className="grid gap-3 md:grid-cols-2">{dailyMissions.map(missionCard)}</div></div>
