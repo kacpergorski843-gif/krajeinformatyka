@@ -118,7 +118,7 @@ function Arsenal() {
     },
   });
 
-  const count = Math.min(100, Math.max(1, Math.floor(Number(countText) || 0) || 1));
+  const count = missile === "reindeer_rocket" ? 1 : Math.min(100, Math.max(1, Math.floor(Number(countText) || 0) || 1));
   const spec = MISSILES.find((m) => m.code === missile) ?? null;
   const region = (allRegions ?? []).find((r) => r.id === regionId) ?? null;
   const enemyCountries = (countries ?? []).filter((c) => c.country_id !== me?.countryId);
@@ -241,7 +241,7 @@ function Arsenal() {
                     className={`missile-select-card missile-select-${m.code} p-4 text-left ${missile === m.code ? "missile-select-active" : ""}`}
                   >
                     <div className="missile-card-top">
-                      <span className="label-hud">RAKIETA / {m.code.slice(-1)}</span>
+                      <span className="label-hud">{m.code === "reindeer_rocket" ? "WINTER FEST" : `RAKIETA / ${m.code.slice(-1)}`}</span>
                       <span className="missile-card-status">{missile === m.code ? "WYBRANA" : "DOSTĘPNA"}</span>
                     </div>
                     <div className="missile-card-art">
@@ -250,12 +250,12 @@ function Arsenal() {
                     </div>
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                       <p className="truncate text-sm font-semibold">{m.code === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[m.code]}</p>
-                      <span className="missile-level">POZIOM {m.code.slice(-1)}</span>
+                      <span className="missile-level">{m.code === "reindeer_rocket" ? "SPECJALNA" : `POZIOM ${m.code.slice(-1)}`}</span>
                     </div>
                     <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
                       {m.effect}
                     </p>
-                    <p className="text-info mt-2 text-xs">Przechwycenie od {m.requiredAa} OPL</p>
+                    <p className="text-info mt-2 text-xs">{m.code === "reindeer_rocket" ? "Blokada odbudowy: 24 godziny" : `Przechwycenie od ${m.requiredAa} OPL`}</p>
                     <p
                       className={`num mt-2 text-xs ${
                         big(country?.[m.code] ?? 0) === 0n ? "text-inactive" : "text-primary"
