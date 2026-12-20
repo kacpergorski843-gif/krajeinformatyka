@@ -15,6 +15,10 @@ type Mission = { id: string; title: string; description: string; mission_type: "
 type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean };
 const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true };
 
+type QuizQuestion = { id: string; question: string; options: string[]; correct_option?: number; active?: boolean };
+const blankQuiz = { question: "", options: ["", "", "", ""], correct: "0" };
+
+
 const shopItems = [
   { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Wybór trzech budynków przeciwnika. Szczegóły użycia do dopracowania." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
@@ -40,6 +44,12 @@ function WinterFest() {
   const [adminReason, setAdminReason] = useState("");
   const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
+  const [quizDraft, setQuizDraft] = useState(blankQuiz);
+  const [quizSession, setQuizSession] = useState<{session_id:string;expires_at:string;questions:QuizQuestion[]}|null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string,number>>({});
+  const [quizNow, setQuizNow] = useState(Date.now());
+  const [quizMessage, setQuizMessage] = useState("");
+
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
     enabled: !!me,
@@ -49,6 +59,61 @@ function WinterFest() {
       return data ?? { snowflakes: 0, candy_canes: 0 };
     },
   });
+  const quizQuestions = useQuery({
+    queryKey: ["winter_quiz_admin_questions"],
+    enabled: !!me?.isAdmin && tab === "admin",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_quiz_questions").select("id,question,options,correct_option,active").eq("event_id","winter_fest_2026").order("created_at",{ascending:false});
+      if (error) throw error;
+      return (data ?? []) as QuizQuestion[];
+    },
+  });
+  const startQuiz = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_start_country_quiz");
+      if (error) throw error;
+      return data as {session_id:string;expires_at:string;questions:QuizQuestion[]};
+    },
+    onSuccess: (data) => { setQuizSession(data); setQuizAnswers({}); setQuizMessage(""); setQuizNow(Date.now()); },
+    onError: (e) => toast.error(e.message),
+  });
+  const submitQuiz = useMutation({
+    mutationFn: async () => {
+      if (!quizSession) throw new Error("Brak aktywnego quizu");
+      const answers = quizSession.questions.map(q => ({question_id:q.id,answer:quizAnswers[q.id]}));
+      const { data, error } = await (supabase as any).rpc("winter_fest_submit_country_quiz",{p_session_id:quizSession.session_id,p_answers:answers});
+      if (error) throw error;
+      return data as {score:number;total:number;passed:boolean};
+    },
+    onSuccess: async (data) => {
+      setQuizMessage(data.passed ? "5/5 — misja zaliczona! Możesz odebrać nagrodę." : data.score+"/5 — tym razem bez zaliczenia. Spróbuj jutro.");
+      setQuizSession(null);
+      await qc.invalidateQueries({queryKey:["winter_mission_completions"]});
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const saveQuizQuestion = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_save_quiz_question",{
+        p_id:null,p_question:quizDraft.question,p_options:quizDraft.options,p_correct_option:Number(quizDraft.correct),p_active:true
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => { toast.success("Dodano pytanie"); setQuizDraft(blankQuiz); await qc.invalidateQueries({queryKey:["winter_quiz_admin_questions"]}); },
+    onError: (e) => toast.error(e.message),
+  });
+  useEffect(() => {
+    if (!quizSession) return;
+    const timer = window.setInterval(() => setQuizNow(Date.now()),250);
+    return () => window.clearInterval(timer);
+  },[quizSession]);
+  const quizSecondsLeft = quizSession ? Math.max(0,Math.ceil((new Date(quizSession.expires_at).getTime()-quizNow)/1000)) : 0;
+  useEffect(() => {
+    if (quizSession && quizSecondsLeft === 0) {
+      setQuizMessage("Czas minął. Quiz nie został zaliczony.");
+      setQuizSession(null);
+    }
+  },[quizSession,quizSecondsLeft]);
   const missions = useQuery({
     queryKey: ["winter_missions"],
     queryFn: async () => {
@@ -258,9 +323,7 @@ function WinterFest() {
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
       <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
-      <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>
-        {claimed ? "Odebrano" : "Odbierz"}
-      </Button>
+      {m.id === "permanent_country_quiz" && !claimed && !approved ? <Button className="mt-3 w-full" disabled={startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>{startQuiz.isPending ? "Przygotowanie…" : "Wykonaj"}</Button> : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
     </article>;
   };
 
@@ -382,6 +445,15 @@ function WinterFest() {
             {adminCountries.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie krajów…</p> : null}
           </div>
         </div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
+          <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
+          <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
+          {quizDraft.options.map((option,i)=><input key={i} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder={`Odpowiedź ${i+1}`} value={option} onChange={e=>setQuizDraft(d=>({...d,options:d.options.map((v,j)=>j===i?e.target.value:v)}))}/>)}
+          <label className="block text-sm">Poprawna odpowiedź<select className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3" value={quizDraft.correct} onChange={e=>setQuizDraft(d=>({...d,correct:e.target.value}))}>{quizDraft.options.map((o,i)=><option key={i} value={i}>{o.trim()||`Odpowiedź ${i+1}`}</option>)}</select></label>
+          <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
+          <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="rounded-xl border border-border/60 p-3 text-sm"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div>)}</div>
+        </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-4">
           <div className="rounded-xl border border-border/70 p-3 space-y-3"><h3 className="font-semibold">Przywróć nagrodę dzienną</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={dailyRestorePlayerId} onChange={(e) => setDailyRestorePlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><Button variant="outline" onClick={() => restoreDaily.mutate()} disabled={!dailyRestorePlayerId || restoreDaily.isPending}>{restoreDaily.isPending ? "Przywracanie…" : "Przywróć możliwość odbioru"}</Button></div>
@@ -410,6 +482,8 @@ function WinterFest() {
           </div> : null}
         </div>
       </div> : null}
+      {quizSession ? <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background p-4"><div className="w-full max-w-xl space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Quiz krajów</h2><span className="rounded-full border px-3 py-1 font-mono text-lg">{quizSecondsLeft}s</span></div><p className="text-sm text-muted-foreground">Odpowiedz na 5 pytań przed upływem czasu.</p>{quizSession.questions.map((q,i)=><div key={q.id} className="rounded-2xl border border-border/70 p-4"><p className="mb-3 font-semibold">{i+1}. {q.question}</p><div className="grid gap-2">{q.options.map((o,j)=><button key={j} type="button" onClick={()=>setQuizAnswers(a=>({...a,[q.id]:j}))} className={`rounded-xl border p-3 text-left text-sm ${quizAnswers[q.id]===j?"border-primary bg-primary/10":"border-border"}`}>{o}</button>)}</div></div>)}<Button className="w-full" disabled={Object.keys(quizAnswers).length!==5 || submitQuiz.isPending || quizSecondsLeft===0} onClick={()=>submitQuiz.mutate()}>{submitQuiz.isPending?"Sprawdzanie…":"Zakończ quiz"}</Button></div></div> : null}
+      {quizMessage ? <div className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-md rounded-2xl border bg-background p-4 shadow-xl"><p className="text-sm">{quizMessage}</p><Button className="mt-3 w-full" onClick={()=>setQuizMessage("")}>Zamknij</Button></div> : null}
       {giftOddsOpen ? <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{["1 BLN KR|29%","2 BLN KR|20%","5 BLN KR|10%","10 BLN KR|5%","5 OPL|10%","10 OPL|5%","Rakieta poziomu I|8%","Rakieta poziomu II|5%","Rakieta poziomu III|3%","Fabryka prezentów|2%","Świąteczna wytwórnia węgla|2%","Władca Zimy|1%"].map((x) => <div key={x} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{x.split("|")[0]}</span><b>{x.split("|")[1]}</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
       {giftResult.length > 0 ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-background p-5"><div className="w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <div className="rounded-3xl border bg-card p-8"><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{giftResult[giftStep]?.name}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p></div>}<Button className="mt-5 w-full" disabled={giftStep < 0} onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}>{giftStep < 2 ? "Następna nagroda" : "Zakończ"}</Button></div></div> : null}
     </section>
