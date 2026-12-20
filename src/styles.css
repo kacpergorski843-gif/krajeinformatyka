@@ -1849,41 +1849,89 @@ button:active:not(:disabled),
 }
 
 
-/* Winter Fest — lodowy błękit, śnieżna biel, stalowy granat i chłodny szary. */
+/* Winter Fest — Winter Wonderland design system (scoped only to this page). */
 .winter-fest-theme {
-  --wf-ice: #a9dff5;
-  --wf-snow: #f7fcff;
-  --wf-navy: #263d56;
-  --wf-gray: #aebdca;
-  color: var(--wf-snow);
+  --wf-primary: #647D91;
+  --wf-primary-hover: #526C80;
+  --wf-primary-pressed: #405A6D;
+  --wf-primary-disabled: #D5DDE3;
+  --wf-ice: #A8C7D8;
+  --wf-frost: #DCEAF2;
+  --wf-snow: #FFFFFF;
+  --wf-bg-secondary: #F5F9FC;
+  --wf-bg-selected: #EAF3F8;
+  --wf-navy: #243746;
+  --wf-text-secondary: #647D91;
+  --wf-text-tertiary: #526C80;
+  --wf-border: #DCE5EB;
+  --wf-success: #287A50;
+  --wf-error: #C43D43;
+  --wf-warning: #B7791F;
+  color: var(--wf-navy);
+  background: var(--wf-snow);
+  color-scheme: light;
 }
 .winter-fest-theme h2,
-.winter-fest-theme h3 { color: var(--wf-snow); }
+.winter-fest-theme h3 { color: var(--wf-navy); }
 .winter-fest-theme article,
 .winter-fest-theme > div > .rounded-2xl,
 .winter-fest-theme .rounded-xl {
-  border-color: color-mix(in srgb, var(--wf-gray) 34%, transparent);
-  background: color-mix(in srgb, var(--wf-navy) 78%, #101d2b);
+  color: var(--wf-navy);
+  border-color: var(--wf-border);
+  background: var(--wf-bg-secondary);
 }
-.winter-fest-theme .text-muted-foreground { color: var(--wf-gray); }
-.winter-fest-theme .bg-secondary { background: color-mix(in srgb, var(--wf-navy) 82%, white 18%); color: var(--wf-snow); }
+.winter-fest-theme .text-muted-foreground { color: var(--wf-text-secondary); }
+.winter-fest-theme .bg-secondary {
+  background: var(--wf-bg-selected);
+  color: var(--wf-navy);
+}
 .winter-fest-theme .winter-fest-snow {
-  border: 1px solid color-mix(in srgb, var(--wf-ice) 48%, transparent);
-  background: color-mix(in srgb, var(--wf-ice) 13%, var(--wf-navy));
+  border: 1px solid var(--wf-ice);
+  background: var(--wf-frost);
+  color: var(--wf-navy);
 }
 .winter-fest-theme .winter-fest-candy {
-  border: 1px solid color-mix(in srgb, var(--wf-gray) 48%, transparent);
-  background: color-mix(in srgb, var(--wf-gray) 13%, var(--wf-navy));
+  border: 1px solid var(--wf-border);
+  background: var(--wf-bg-secondary);
+  color: var(--wf-navy);
 }
-.winter-fest-theme button {
-  border-color: color-mix(in srgb, var(--wf-ice) 35%, var(--wf-navy));
-}
+.winter-fest-theme button { border-color: var(--wf-primary); }
 .winter-fest-theme button:not([data-variant="outline"]) {
-  background: var(--wf-ice);
-  color: #172b3e;
-}
-.winter-fest-theme input {
-  border-color: color-mix(in srgb, var(--wf-gray) 50%, transparent);
-  background: #172b3e;
+  background: var(--wf-primary);
   color: var(--wf-snow);
 }
+.winter-fest-theme button:not([data-variant="outline"]):hover:not(:disabled) {
+  background: var(--wf-primary-hover);
+}
+.winter-fest-theme button:not([data-variant="outline"]):active:not(:disabled) {
+  background: var(--wf-primary-pressed);
+}
+.winter-fest-theme button:disabled {
+  border-color: var(--wf-primary-disabled);
+  background: var(--wf-primary-disabled);
+  color: var(--wf-navy);
+}
+.winter-fest-theme button[data-variant="outline"] {
+  border-color: var(--wf-border);
+  background: var(--wf-snow);
+  color: var(--wf-navy);
+}
+.winter-fest-theme button[data-variant="outline"]:hover:not(:disabled) {
+  background: var(--wf-bg-selected);
+}
+.winter-fest-theme input {
+  border-color: var(--wf-border);
+  background: var(--wf-snow);
+  color: var(--wf-navy);
+}
+.winter-fest-theme input::placeholder { color: var(--wf-text-tertiary); }
+.winter-fest-theme :focus-visible {
+  outline: 2px solid var(--wf-primary);
+  outline-offset: 2px;
+}
+.winter-fest-theme .text-green-500,
+.winter-fest-theme .text-green-600 { color: var(--wf-success); }
+.winter-fest-theme .text-red-500,
+.winter-fest-theme .text-red-600 { color: var(--wf-error); }
+.winter-fest-theme .text-amber-500,
+.winter-fest-theme .text-amber-600 { color: var(--wf-warning); }
