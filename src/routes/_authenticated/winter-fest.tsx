@@ -31,6 +31,10 @@ function WinterFest() {
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
+  const [adminCountryId, setAdminCountryId] = useState("");
+  const [adminCurrency, setAdminCurrency] = useState<"snowflakes" | "candy_canes">("snowflakes");
+  const [adminAmount, setAdminAmount] = useState("50");
+  const [adminReason, setAdminReason] = useState("");
   const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const wallet = useQuery({
@@ -143,12 +147,36 @@ function WinterFest() {
     queryKey: ["winter_admin_players"],
     enabled: !!me?.isAdmin,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("profiles").select("id,display_name,username,country_id").order("display_name").limit(1000);
+      const { data, error } = await (supabase as any).from("profiles").select("id,display_name,username,country_id,created_at").order("created_at", { ascending: true }).limit(5000);
       if (error) throw error;
-      return (data ?? []) as Array<{ id: string; display_name: string | null; username: string | null; country_id: string | null }>;
+      return (data ?? []) as Array<{ id: string; display_name: string | null; username: string | null; country_id: string | null; created_at: string }>;
     },
   });
 
+  const adminCountries = useQuery({
+    queryKey: ["winter_admin_countries"],
+    enabled: !!me?.isAdmin && tab === "admin",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("countries").select("id,name,flag").order("name");
+      if (error) throw error;
+      return (data ?? []) as Array<{id:string;name:string;flag:string|null}>;
+    },
+  });
+  const countryWalletAdjust = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_adjust_country_wallet", {
+        p_country_id: adminCountryId, p_currency: adminCurrency, p_amount: Number(adminAmount),
+        p_reason: adminReason.trim(), p_idempotency_key: crypto.randomUUID(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Waluta przyznana pierwszemu władcy kraju");
+      setAdminAmount("50"); setAdminReason("");
+      await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const refresh = async () => Promise.all([
     qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
     qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
@@ -308,8 +336,36 @@ function WinterFest() {
 
       {tab === "admin" && me?.isAdmin ? <div className="space-y-5">
         <AdminContentStudio scopeType="event" eventId="winter_fest_2026" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p></div>)}
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">Przyznaj walutę krajowi</h3>
+          <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
+          <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminCountryId} onChange={(e) => setAdminCountryId(e.target.value)}>
+            <option value="">Wybierz kraj</option>
+            {(adminCountries.data ?? []).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}
+          </select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminCurrency} onChange={(e) => setAdminCurrency(e.target.value as "snowflakes" | "candy_canes")}><option value="snowflakes">Płatki śniegu ❄️</option><option value="candy_canes">Laski cukrowe</option></select>
+            <input type="number" min="1" max="1000000" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder="Ilość" />
+          </div>
+          <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminReason} onChange={(e) => setAdminReason(e.target.value)} placeholder="Powód przyznania" maxLength={300} />
+          <Button onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || !adminReason.trim() || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
+        </div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">Misja dzienna przypisana do kraju</h3>
+          <div className="space-y-2">
+            {(adminCountries.data ?? []).map((country) => {
+              const ruler = (adminPlayers.data ?? []).find((player) => player.country_id === country.id);
+              const hash = [...(country.id + ":" + warsawDate)].reduce((value, char) => (Math.imul(value ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261);
+              const mission = dailyMissions[hash % Math.max(dailyMissions.length, 1)];
+              return <div key={country.id} className="rounded-xl border border-border/60 p-3">
+                <p className="font-medium">{country.flag ? country.flag + " " : ""}{country.name}</p>
+                <p className="text-xs text-muted-foreground">Pierwszy władca: {ruler ? (ruler.display_name || ruler.username || ruler.id) : "Brak przypisanego gracza"}</p>
+                <p className="mt-1 text-sm">{mission?.title ?? "Brak aktywnej misji dziennej"}</p>
+                {mission ? <p className="text-xs text-muted-foreground">{mission.snowflakes_reward} ❄️ · {mission.candy_reward} lasek · {mission.verification === "admin" ? "Weryfikacja administracji" : "Automatyczna"}</p> : null}
+              </div>;
+            })}
+            {adminCountries.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie krajów…</p> : null}
+          </div>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-4">
