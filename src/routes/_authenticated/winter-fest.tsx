@@ -420,7 +420,7 @@ function WinterFest() {
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
-          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) && rocketAttackOpen ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) && rocketAttackOpen ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
             <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">Atak rakietą renifer</h3><p className="text-sm text-muted-foreground">Wybierz jeden region przeciwnika i dokładnie 3 budynki. Odbudowa zajętych slotów będzie zablokowana przez 24 godziny.</p></div><Button size="sm" variant="ghost" onClick={() => setRocketAttackOpen(false)}>Zamknij</Button></div>
             <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedRocketRegionId} onChange={(e) => {setSelectedRocketRegionId(e.target.value);setSelectedRocketSlots([]);}}>
               <option value="">Wybierz region przeciwnika</option>
@@ -509,7 +509,7 @@ function WinterFest() {
           </div>
         </div>
 
-        <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+        <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Przyznaj walutę krajowi</h3>
           <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
           <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminCountryId} onChange={(e) => setAdminCountryId(e.target.value)}>
@@ -527,7 +527,7 @@ function WinterFest() {
             <Button type="button" variant="outline" onClick={() => grantHolidayTitle.mutate()} disabled={!adminCountryId || grantHolidayTitle.isPending}>{grantHolidayTitle.isPending ? "Przyznawanie…" : "Przyznaj tytuł wybranemu krajowi"}</Button>
           </div>
         </div>
-        <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+        <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Misja dzienna przypisana do kraju</h3>
           <div className="space-y-2">
             {(adminCountries.data ?? []).map((country) => {
@@ -544,7 +544,7 @@ function WinterFest() {
             {adminCountries.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie krajów…</p> : null}
           </div>
         </div>
-        <div className={`${winterAdminSection === "shop" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+        <div className={`${winterAdminSection === "shop" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Sklep — przedmioty</h3>
           <div className="grid gap-2 sm:grid-cols-2">
             <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="ID przedmiotu" value={shopDraft.id} onChange={e=>setShopDraft(d=>({...d,id:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,"_")}))}/>
@@ -561,7 +561,7 @@ function WinterFest() {
           <Button onClick={()=>saveShopItem.mutate()} disabled={saveShopItem.isPending||!shopDraft.id||!shopDraft.name.trim()||Number(shopDraft.price)<0||Number(shopDraft.secondaryPrice)<0}>Dodaj / zapisz przedmiot</Button>
           <div className="space-y-2">{(shopCatalog.data??[]).map((item:any)=><div key={item.id} className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm"><div><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.id} · {item.price} {item.currency}{item.secondary_price ? " + "+item.secondary_price+" "+item.secondary_currency : ""}</p></div><Button size="sm" variant="outline" onClick={()=>setShopDraft({id:item.id,name:item.name,description:item.description||"",price:String(item.price),currency:item.currency,secondaryPrice:String(item.secondary_price||0),secondaryCurrency:item.secondary_currency||"snowflakes",active:item.active})}>Edytuj</Button></div>)}</div>
         </div>
-        <div className={`${winterAdminSection === "shop" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+        <div className={`${winterAdminSection === "shop" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Worki prezentów — nagrody i szanse</h3>
           <div className="grid gap-2 sm:grid-cols-2">
             <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="ID nagrody" value={lootDraft.id} onChange={e=>setLootDraft(d=>({...d,id:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,"_")}))}/>
@@ -575,7 +575,7 @@ function WinterFest() {
           <p className="text-xs text-muted-foreground">Suma aktywnych szans nie może przekroczyć 100%. Przed otwieraniem worka musi wynosić dokładnie 100%.</p>
           <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm"><div><p className="font-medium">{r.name} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
         </div>
-        <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+        <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
@@ -587,7 +587,7 @@ function WinterFest() {
           <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.length<2 || quizDraft.options.length>4 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
           <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="rounded-xl border border-border/60 p-3 text-sm"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div>)}</div>
         </div>
-        <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
+        <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-4`}>
           <div className="rounded-xl border border-border/70 p-3 space-y-3"><h3 className="font-semibold">Przywróć nagrodę dzienną</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={dailyRestorePlayerId} onChange={(e) => setDailyRestorePlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><Button variant="outline" onClick={() => restoreDaily.mutate()} disabled={!dailyRestorePlayerId || restoreDaily.isPending}>{restoreDaily.isPending ? "Przywracanie…" : "Przywróć możliwość odbioru"}</Button></div>
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Zarządzanie misjami</h3><Button size="sm" onClick={() => { setEditingMissionId("new"); setMissionDraft(emptyMissionDraft); }}>Nowa misja</Button></div>
