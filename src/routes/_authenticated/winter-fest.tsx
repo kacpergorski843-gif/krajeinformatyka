@@ -30,7 +30,7 @@ function WinterFest() {
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [giftResult, setGiftResult] = useState<any[]>([]);
   const [giftStep, setGiftStep] = useState(-1);
-  const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "total">("snowflakes");
+  const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "activity">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
@@ -327,13 +327,13 @@ function WinterFest() {
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
           <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}>Laski cukrowe</Button>
-          <Button size="sm" variant={rankingType === "total" ? "default" : "outline"} onClick={() => setRankingType("total")}>Łączny</Button>
+          <Button size="sm" variant={rankingType === "activity" ? "default" : "outline"} onClick={() => setRankingType("activity")}>Aktywność</Button>
         </div>
         {(() => {
           const group = {
             snowflakes: { title: "Ranking płatków śniegu", currency: "❄️", field: "snowflakes" },
             candy_canes: { title: "Ranking lasek cukrowych", currency: "lasek", field: "candy_canes" },
-            total: { title: "Ranking łączny", currency: "pkt", field: "score" },
+            activity: { title: "Najaktywniejsi gracze", currency: "akcji", field: "score" },
           }[rankingType];
           const players = (ranking.data ?? []).filter((player: { ranking_type: string }) => player.ranking_type === rankingType);
           return <section className="space-y-2" aria-live="polite">
