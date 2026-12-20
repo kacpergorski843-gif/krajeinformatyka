@@ -1935,3 +1935,174 @@ button:active:not(:disabled),
 .winter-fest-theme .text-red-600 { color: var(--wf-error); }
 .winter-fest-theme .text-amber-500,
 .winter-fest-theme .text-amber-600 { color: var(--wf-warning); }
+
+
+/* Winter Wonderland — immersive atmosphere, isolated to the Winter Fest route. */
+.winter-wonderland {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(14px, 2.5vw, 28px);
+  border: 1px solid #DCE5EB;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(168,199,216,.34), transparent 42%),
+    radial-gradient(ellipse at 0% 48%, rgba(220,234,242,.5), transparent 38%),
+    linear-gradient(180deg, #FFFFFF 0%, #F5F9FC 54%, #FFFFFF 100%);
+  box-shadow: 0 18px 60px rgba(36,55,70,.09), inset 0 1px 0 #fff;
+}
+.winter-wonderland::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .46;
+  background-image:
+    radial-gradient(circle, #A8C7D8 1px, transparent 1.8px),
+    radial-gradient(circle, #DCEAF2 1.3px, transparent 2px),
+    radial-gradient(circle, rgba(100,125,145,.45) .8px, transparent 1.6px);
+  background-size: 73px 91px, 113px 137px, 167px 149px;
+  background-position: 8px 14px, 47px 61px, 91px 27px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+.winter-wonderland::after {
+  content: "✧";
+  position: absolute;
+  top: 310px;
+  right: 3%;
+  z-index: -1;
+  color: rgba(168,199,216,.24);
+  font-size: clamp(100px, 18vw, 230px);
+  line-height: 1;
+  pointer-events: none;
+}
+.winter-wonderland .ww-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(34px, 7vw, 76px) 18px;
+  border: 1px solid rgba(168,199,216,.65);
+  border-radius: 20px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 115%, rgba(220,234,242,.95), transparent 58%),
+    linear-gradient(145deg, #FFFFFF 4%, #F5F9FC 52%, #EAF3F8 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 12px 36px rgba(36,55,70,.07);
+}
+.winter-wonderland .ww-hero::before,
+.winter-wonderland .ww-hero::after {
+  content: "❄";
+  position: absolute;
+  color: rgba(100,125,145,.18);
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 300;
+}
+.winter-wonderland .ww-hero::before { left: 7%; top: 17%; }
+.winter-wonderland .ww-hero::after { right: 7%; bottom: 13%; }
+.winter-wonderland .ww-hero-stars {
+  margin-bottom: 18px;
+  color: #A8C7D8;
+  font-size: 18px;
+  letter-spacing: .22em;
+}
+.winter-wonderland .ww-eyebrow,
+.winter-wonderland .ww-hero-caption {
+  color: #647D91;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+.winter-wonderland .ww-hero h2 {
+  margin: 12px 0;
+  color: #243746;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 5.5vw, 54px);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+  text-shadow: 0 3px 22px rgba(168,199,216,.35);
+}
+.winter-wonderland .ww-tagline {
+  max-width: 470px;
+  margin: 0 auto;
+  color: #526C80;
+  font-size: clamp(13px, 1.7vw, 16px);
+}
+.winter-wonderland .ww-hero-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(220px, 60%);
+  margin: 24px auto 15px;
+  color: #647D91;
+}
+.winter-wonderland .ww-hero-rule::before,
+.winter-wonderland .ww-hero-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #A8C7D8);
+}
+.winter-wonderland .ww-hero-rule::after { transform: rotate(180deg); }
+.winter-wonderland .ww-section-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 14px;
+  margin: 8px 2px 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #DCE5EB;
+}
+.winter-wonderland .ww-section-intro span {
+  color: #647D91;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.winter-wonderland .ww-section-intro i {
+  color: #8799A7;
+  font-size: 11px;
+  font-style: normal;
+}
+.winter-wonderland article,
+.winter-wonderland .rounded-xl {
+  border-color: #DCE5EB;
+  background: rgba(255,255,255,.86);
+  box-shadow: 0 5px 18px rgba(36,55,70,.045);
+  backdrop-filter: blur(8px);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.winter-wonderland article:hover,
+.winter-wonderland .rounded-xl:hover {
+  transform: translateY(-2px);
+  border-color: #A8C7D8;
+  box-shadow: 0 10px 26px rgba(36,55,70,.09);
+}
+.winter-wonderland .ww-daily {
+  border-color: #A8C7D8;
+  background: linear-gradient(115deg, #FFFFFF, #EAF3F8);
+  box-shadow: 0 8px 24px rgba(100,125,145,.1);
+}
+.winter-wonderland h2,
+.winter-wonderland h3 { color: #243746; }
+.winter-wonderland p { text-wrap: pretty; }
+.winter-wonderland button {
+  box-shadow: 0 3px 10px rgba(36,55,70,.08);
+}
+.winter-wonderland button:focus-visible,
+.winter-wonderland input:focus-visible {
+  outline: 2px solid #647D91;
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .winter-wonderland { padding: 10px; border-radius: 18px; }
+  .winter-wonderland .ww-hero { border-radius: 15px; }
+  .winter-wonderland .ww-section-intro { display: block; }
+  .winter-wonderland .ww-section-intro i { display: block; margin-top: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-wonderland article,
+  .winter-wonderland .rounded-xl { transition: none; }
+}
