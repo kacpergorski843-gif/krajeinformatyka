@@ -243,10 +243,6 @@ function WinterFest() {
       </nav>
 
       {tab === "home" ? <div className="space-y-5">
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card p-5 sm:p-7">
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Winter Fest</h2>
-          
-        </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
