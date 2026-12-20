@@ -29,7 +29,12 @@ const shopItems = [
 function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
-  const warsawHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  const [warsawHour, setWarsawHour] = useState(() => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date())));
+  useEffect(() => {
+    const updateHour = () => setWarsawHour(Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date())));
+    const timer = window.setInterval(updateHour, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [tab, setTab] = useState<Tab>("home");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [giftResult, setGiftResult] = useState<any[]>([]);
