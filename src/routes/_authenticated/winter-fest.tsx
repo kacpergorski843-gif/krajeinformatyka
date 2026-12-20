@@ -56,7 +56,7 @@ function WinterFest() {
     queryKey: ["winter_mission_claims", me?.userId],
     enabled: !!me,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_claims").select("claim_key,created_at").eq("user_id", me!.userId).eq("claim_type", "mission");
+      const { data, error } = await (supabase as any).from("winter_fest_claims").select("claim_key,created_at").eq("user_id", me!.userId).in("claim_type", ["mission", "mission_auto"]);
       if (error) throw error;
       return (data ?? []) as Array<{ claim_key: string; created_at: string }>;
     },
