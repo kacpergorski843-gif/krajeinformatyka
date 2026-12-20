@@ -19,7 +19,7 @@ const blankQuiz = { question: "", options: ["", ""], correct: "0" };
 
 
 const shopItems = [
-  { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Codziennie o 12:00 czasu polskiego wystrzel rakietę w Mikołaja i odbierz 2 worki prezentów. Limit zakupu: 2 dziennie." },
+  { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Atakuj rakietą dokładnie 3 budynki w jednym regionie przeciwnika. Odbudowa zniszczonych budynków jest zablokowana na 24 godziny. Limit zakupu: 2 dziennie." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
   { id: "elf", name: "Elf", price: "500", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 na wojnę." },
   { id: "gift", name: "Worek prezentów", price: "1500", currency: "Laski cukrowe", description: "Losowy przedmiot. Szanse zostaną ustalone przez administratora." },
@@ -29,12 +29,6 @@ const shopItems = [
 function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
-  const [warsawHour, setWarsawHour] = useState(() => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date())));
-  useEffect(() => {
-    const updateHour = () => setWarsawHour(Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date())));
-    const timer = window.setInterval(updateHour, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
   const [tab, setTab] = useState<Tab>("home");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [giftResult, setGiftResult] = useState<any[]>([]);
@@ -194,7 +188,7 @@ function WinterFest() {
       return data;
     },
     onSuccess: async (data: any) => {
-      toast.success(data?.gift_bags_awarded ? "Mikołaj trafiony! Otrzymujesz 2 worki prezentów." : data?.destroyed?.length ? "Zniszczono 3 budynki. Odbudowa zablokowana na 24 godziny." : "Przedmiot został użyty.");
+      toast.success(data?.destroyed?.length ? "Zniszczono 3 budynki. Odbudowa zablokowana na 24 godziny." : "Przedmiot został użyty.");
       setSelectedRocketSlots([]);
       setSelectedRocketRegionId("");
       setRocketAttackOpen(false);
@@ -420,10 +414,7 @@ function WinterFest() {
               const displayName = (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id.replaceAll("_"," "));
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
-                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : entry.item_id === "rocket" ? <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id,target:{action:"shoot_santa"}})} disabled={useItem.isPending || warsawHour !== 12}>{warsawHour === 12 ? "Wystrzel Mikołaja" : "Mikołaj o 12:00"}</Button>
-                  <Button size="sm" onClick={() => { setSelectedRocketRegionId(""); setSelectedRocketSlots([]); setRocketAttackOpen(true); }} disabled={useItem.isPending}>Atakuj budynki</Button>
-                </div> : <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id})} disabled={useItem.isPending}>Użyj</Button>}
+                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : entry.item_id === "rocket" ? <Button size="sm" onClick={() => { setSelectedRocketRegionId(""); setSelectedRocketSlots([]); setRocketAttackOpen(true); }} disabled={useItem.isPending}>Atakuj budynki</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id})} disabled={useItem.isPending}>Użyj</Button>}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
