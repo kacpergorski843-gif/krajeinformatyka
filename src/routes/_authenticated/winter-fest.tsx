@@ -279,7 +279,7 @@ function WinterFest() {
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
         </div> : null}
-        <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
+        <div id="winter-daily-mission" className="scroll-mt-24 space-y-3"><h3 className="text-lg font-semibold">Misja dzienna</h3>
 
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
         </div>
