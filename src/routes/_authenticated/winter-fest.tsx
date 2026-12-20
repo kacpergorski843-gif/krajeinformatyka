@@ -166,14 +166,14 @@ function WinterFest() {
     mutationFn: async () => {
       const { error } = await (supabase as any).rpc("winter_fest_admin_adjust_country_wallet", {
         p_country_id: adminCountryId, p_currency: adminCurrency, p_amount: Number(adminAmount),
-        p_reason: adminReason.trim() || "Przyznanie waluty krajowi przez administratora", p_idempotency_key: crypto.randomUUID(),
+        p_reason: "Przyznanie waluty krajowi przez administratora", p_idempotency_key: crypto.randomUUID(),
       });
       if (error) throw error;
     },
     onSuccess: async () => {
       toast.success("Waluta przyznana pierwszemu władcy kraju");
-      setAdminAmount("50"); setAdminReason("");
-      await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
+      setAdminAmount("50");
+      await qc.invalidateQueries({ queryKey: ["winter_admin_players"] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -341,7 +341,7 @@ function WinterFest() {
           <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
           <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminCountryId} onChange={(e) => setAdminCountryId(e.target.value)}>
             <option value="">Wybierz kraj</option>
-            {(adminCountries.data ?? []).map((country) => <option key={country.id} value={country.id}>{country.name}</option>)}
+            {(adminCountries.data ?? []).map((country) => { const hasRuler = (adminPlayers.data ?? []).some((player) => player.country_id === country.id); return <option key={country.id} value={country.id} disabled={!hasRuler}>{country.name}{hasRuler ? "" : " — brak przypisanego gracza"}</option>; })}
           </select>
           <div className="grid gap-3 sm:grid-cols-2">
             <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminCurrency} onChange={(e) => setAdminCurrency(e.target.value as "snowflakes" | "candy_canes")}><option value="snowflakes">Płatki śniegu ❄️</option><option value="candy_canes">Laski cukrowe</option></select>
