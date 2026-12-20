@@ -29,4 +29,25 @@ begin
   execute v_new;
 end;
 $body$;
+-- Backfill gift bags already opened before this history entry existed.
+insert into public.transactions(country_id,kind,label,amount_kr,actor_id,details,created_at)
+select
+  p.country_id,
+  'WINTER_FEST_REWARD',
+  'Nagrody z worka prezentów',
+  0,
+  g.user_id,
+  jsonb_build_object('source','winter_fest_gift_bag','opening_id',g.id,'rewards',g.rewards),
+  g.created_at
+from public.winter_fest_gift_openings g
+join public.profiles p on p.id=g.user_id
+where g.event_id='winter_fest_2026'
+  and p.country_id is not null
+  and not exists (
+    select 1 from public.transactions t
+    where t.country_id=p.country_id
+      and t.kind='WINTER_FEST_REWARD'
+      and t.details->>'opening_id'=g.id::text
+  );
+
 notify pgrst,'reload schema';
