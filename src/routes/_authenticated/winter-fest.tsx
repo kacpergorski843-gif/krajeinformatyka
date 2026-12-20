@@ -51,7 +51,7 @@ function WinterFest() {
   ]);
   const daily = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("winter_fest_claim_daily");
+      const { error } = await (supabase as any).rpc("winter_fest_claim_daily");
       if (error) throw error;
     },
     onSuccess: async () => { toast.success("Odebrano dzienną nagrodę: 50 ❄️ i 10 🍭"); await refresh(); },
@@ -59,7 +59,7 @@ function WinterFest() {
   });
   const submit = useMutation({
     mutationFn: async (mission: Mission) => {
-      const { error } = await supabase.rpc("winter_fest_submit_mission", { p_mission_id: mission.id, p_proof: proofs[mission.id] ?? "" });
+      const { error } = await (supabase as any).rpc("winter_fest_submit_mission", { p_mission_id: mission.id, p_proof: proofs[mission.id] ?? "" });
       if (error) throw error;
     },
     onSuccess: async (_, mission) => { toast.success("Zgłoszenie wysłane do administracji"); setProofs((p) => ({ ...p, [mission.id]: "" })); await refresh(); },
@@ -67,7 +67,7 @@ function WinterFest() {
   });
   const automatic = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("winter_fest_complete_fortification_mission");
+      const { error } = await (supabase as any).rpc("winter_fest_complete_fortification_mission");
       if (error) throw error;
     },
     onSuccess: async () => { toast.success("Misja zaliczona — nagroda przyznana"); await refresh(); },
@@ -75,7 +75,7 @@ function WinterFest() {
   });
   const review = useMutation({
     mutationFn: async ({ id, approve }: { id: string; approve: boolean }) => {
-      const { error } = await supabase.rpc("winter_fest_review_submission", { p_submission_id: id, p_approve: approve, p_note: "" });
+      const { error } = await (supabase as any).rpc("winter_fest_review_submission", { p_submission_id: id, p_approve: approve, p_note: "" });
       if (error) throw error;
     },
     onSuccess: async (_, v) => { toast.success(v.approve ? "Zgłoszenie zaakceptowane" : "Zgłoszenie odrzucone"); await refresh(); },
