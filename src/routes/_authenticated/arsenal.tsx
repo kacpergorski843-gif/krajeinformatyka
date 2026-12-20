@@ -112,7 +112,7 @@ function Arsenal() {
     queryKey: ["reindeer_rocket_stock", me?.countryId],
     enabled: !!me?.countryId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("winter_fest_country_rockets").select("quantity").eq("country_id", me!.countryId!).maybeSingle();
+      const { data, error } = await (supabase as any).from("winter_fest_country_rockets").select("quantity").eq("country_id", me!.countryId!).maybeSingle();
       if (error) throw new Error(error.message);
       return data?.quantity ?? 0;
     },
@@ -123,7 +123,7 @@ function Arsenal() {
   const region = (allRegions ?? []).find((r) => r.id === regionId) ?? null;
   const enemyCountries = (countries ?? []).filter((c) => c.country_id !== me?.countryId);
   const enemyRegions = (allRegions ?? []).filter((r) => r.country_id === targetCountry);
-  const stock = missile === "reindeer_rocket" ? BigInt(reindeerRocketStock) : missile && country ? big(country[missile]) : 0n;
+  const stock = missile === "reindeer_rocket" ? BigInt(reindeerRocketStock) : missile && country ? big(country[missile as "missile_1" | "missile_2" | "missile_3"]) : 0n;
   const hasMixedResult = (result?.impacts ?? 0) > 0 && (result?.intercepted ?? 0) > 0;
   const isPartialSalvo = missile !== "reindeer_rocket" && (result?.launched ?? count) < count;
   const targetCountryName =
@@ -258,10 +258,10 @@ function Arsenal() {
                     <p className="text-info mt-2 text-xs">{m.code === "reindeer_rocket" ? "Blokada odbudowy: 24 godziny" : `Przechwycenie od ${m.requiredAa} OPL`}</p>
                     <p
                       className={`num mt-2 text-xs ${
-                        big(country?.[m.code] ?? 0) === 0n ? "text-inactive" : "text-primary"
+                        big(m.code === "reindeer_rocket" ? reindeerRocketStock : country?.[m.code as "missile_1" | "missile_2" | "missile_3"] ?? 0) === 0n ? "text-inactive" : "text-primary"
                       }`}
                     >
-                      W arsenale: {units(country?.[m.code] ?? 0)}
+                      W arsenale: {units(m.code === "reindeer_rocket" ? reindeerRocketStock : country?.[m.code as "missile_1" | "missile_2" | "missile_3"] ?? 0)}
                     </p>
                   </Button>
                 ))}
