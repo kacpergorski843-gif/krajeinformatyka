@@ -135,9 +135,11 @@ function WinterFest() {
   });
   const shopCatalog = useQuery({
     queryKey: ["winter_shop_catalog"],
-    enabled: tab === "shop",
+    enabled: tab === "shop" || (!!me?.isAdmin && tab === "admin"),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_shop_items").select("id,name,description,price,currency,secondary_price,secondary_currency,active").eq("active", true).eq("event_id", "winter_fest_2026").order("price");
+      let query = (supabase as any).from("winter_fest_shop_items").select("id,name,description,price,currency,secondary_price,secondary_currency,active").eq("event_id", "winter_fest_2026");
+      if (!(me as any)?.isAdmin) query = query.eq("active", true);
+      const { data, error } = await query.order("price");
       if (error) throw error;
       return data ?? [];
     },
