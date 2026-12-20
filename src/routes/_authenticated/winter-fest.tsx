@@ -49,6 +49,8 @@ function WinterFest() {
   const [quizAnswers, setQuizAnswers] = useState<Record<string,number>>({});
   const [quizNow, setQuizNow] = useState(Date.now());
   const [quizMessage, setQuizMessage] = useState("");
+  const [shopDraft,setShopDraft]=useState({id:"",name:"",description:"",price:"0",currency:"candy_canes",secondaryPrice:"0",secondaryCurrency:"snowflakes",active:true});
+  const [lootDraft,setLootDraft]=useState({id:"",name:"",type:"item",weight:"1",payload:"{}",active:true});
 
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
@@ -135,7 +137,7 @@ function WinterFest() {
     queryKey: ["winter_shop_catalog"],
     enabled: tab === "shop",
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_shop_items").select("id,name,description,price,currency,active").eq("active", true).eq("event_id", "winter_fest_2026").order("price");
+      const { data, error } = await (supabase as any).from("winter_fest_shop_items").select("id,name,description,price,currency,secondary_price,secondary_currency,active").eq("active", true).eq("event_id", "winter_fest_2026").order("price");
       if (error) throw error;
       return data ?? [];
     },
@@ -144,11 +146,14 @@ function WinterFest() {
     queryKey: ["winter_inventory", me?.userId],
     enabled: !!me && (tab === "shop" || tab === "home"),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
+      const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at,metadata").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
       return data ?? [];
     },
   });
+  const lootPool = useQuery({queryKey:["winter_loot_pool"],enabled:tab==="shop" || (!!me?.isAdmin && tab==="admin"),queryFn:async()=>{const {data,error}=await (supabase as any).from("winter_fest_loot_rewards").select("id,name,reward_type,weight,payload,active").eq("event_id","winter_fest_2026").order("id");if(error)throw error;return data??[];}});
+  const saveShopItem = useMutation({mutationFn:async()=>{const {error}=await (supabase as any).rpc("winter_fest_admin_save_shop_item",{p_id:shopDraft.id,p_name:shopDraft.name,p_description:shopDraft.description,p_price:Number(shopDraft.price),p_currency:shopDraft.currency,p_secondary_price:Number(shopDraft.secondaryPrice),p_secondary_currency:shopDraft.secondaryPrice==="0"?"":shopDraft.secondaryCurrency,p_item_type:"item",p_active:shopDraft.active,p_metadata:{}});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano przedmiot");await qc.invalidateQueries({queryKey:["winter_shop_catalog"]});},onError:e=>toast.error(e.message)});
+  const saveLootReward = useMutation({mutationFn:async()=>{let payload:any;try{payload=JSON.parse(lootDraft.payload);}catch{throw new Error("Nieprawidłowy JSON nagrody");}const {error}=await (supabase as any).rpc("winter_fest_admin_save_loot_reward",{p_id:lootDraft.id,p_name:lootDraft.name,p_reward_type:lootDraft.type,p_weight:Number(lootDraft.weight),p_payload:payload,p_active:lootDraft.active});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano nagrodę");await qc.invalidateQueries({queryKey:["winter_loot_pool"]});},onError:e=>toast.error(e.message)});
   const openGift = useMutation({ mutationFn: async (id: string) => { const {data,error}=await (supabase as any).rpc("winter_fest_open_gift_bag",{p_inventory_id:id,p_idempotency_key:crypto.randomUUID()}); if(error) throw error; return data; }, onSuccess: async (data:any) => { setGiftResult(data.rewards || []); setGiftStep(-1); await qc.invalidateQueries({queryKey:["winter_inventory"]}); await qc.invalidateQueries({queryKey:["winter_wallet"]}); }, onError:(e)=>toast.error(e.message) });
   const useItem = useMutation({
     mutationFn: async (inventoryId: string) => {
@@ -356,8 +361,9 @@ function WinterFest() {
           {(inventory.data ?? []).filter((entry: {quantity:number}) => entry.quantity > 0).length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
             {(inventory.data ?? []).filter((entry: {quantity:number}) => entry.quantity > 0).map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
               const item = shopItems.find((candidate) => candidate.id === entry.item_id);
+              const displayName = (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id.replaceAll("_"," "));
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
-                <div><p className="font-medium">{item?.name ?? entry.item_id}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
+                <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || entry.item_id === "rocket"}>{entry.item_id === "rocket" ? "Wybierz budynki" : "Użyj"}</Button>}
               </div>;
             })}
@@ -368,12 +374,12 @@ function WinterFest() {
 
       {tab === "shop" ? <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string}) => {
+          {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string;secondary_price?:number;secondary_currency?:string}) => {
             const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
             return <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4">
               <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} className="h-6 w-6 rounded-full border border-border text-xs">i</button> : null}</div>
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
-              {(() => { const ownedEntry = (inventory.data ?? []).find((entry: {id:string;item_id:string;quantity:number}) => entry.item_id === item.id && entry.quantity > 0); return ownedEntry ? <Button className="mt-3 w-full" variant="outline" size="sm" onClick={() => useItem.mutate(ownedEntry.id)} disabled={useItem.isPending || item.id === "gift"}>{item.id === "gift" ? "Pula nagród nieaktywna" : useItem.isPending ? "Używanie…" : "Użyj z ekwipunku"}</Button> : null; })()}
+              
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
                 <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️" : "laski cukrowe"}</span></p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
                 <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
@@ -484,7 +490,7 @@ function WinterFest() {
       </div> : null}
       {quizSession ? <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background p-4"><div className="w-full max-w-xl space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Quiz krajów</h2><span className="rounded-full border px-3 py-1 font-mono text-lg">{quizSecondsLeft}s</span></div><p className="text-sm text-muted-foreground">Odpowiedz na 5 pytań przed upływem czasu.</p>{quizSession.questions.map((q,i)=><div key={q.id} className="rounded-2xl border border-border/70 p-4"><p className="mb-3 font-semibold">{i+1}. {q.question}</p><div className="grid gap-2">{q.options.map((o,j)=><button key={j} type="button" onClick={()=>setQuizAnswers(a=>({...a,[q.id]:j}))} className={`rounded-xl border p-3 text-left text-sm ${quizAnswers[q.id]===j?"border-primary bg-primary/10":"border-border"}`}>{o}</button>)}</div></div>)}<Button className="w-full" disabled={Object.keys(quizAnswers).length!==5 || submitQuiz.isPending || quizSecondsLeft===0} onClick={()=>submitQuiz.mutate()}>{submitQuiz.isPending?"Sprawdzanie…":"Zakończ quiz"}</Button></div></div> : null}
       {quizMessage ? <div className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-md rounded-2xl border bg-background p-4 shadow-xl"><p className="text-sm">{quizMessage}</p><Button className="mt-3 w-full" onClick={()=>setQuizMessage("")}>Zamknij</Button></div> : null}
-      {giftOddsOpen ? <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{["1 BLN KR|29%","2 BLN KR|20%","5 BLN KR|10%","10 BLN KR|5%","5 OPL|10%","10 OPL|5%","Rakieta poziomu I|8%","Rakieta poziomu II|5%","Rakieta poziomu III|3%","Fabryka prezentów|2%","Świąteczna wytwórnia węgla|2%","Władca Zimy|1%"].map((x) => <div key={x} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{x.split("|")[0]}</span><b>{x.split("|")[1]}</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
+      {giftOddsOpen ? <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=><div key={r.id} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{r.name}</span><b>{r.weight}%</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
       {giftResult.length > 0 ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-background p-5"><div className="w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <div className="rounded-3xl border bg-card p-8"><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{giftResult[giftStep]?.name}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p></div>}<Button className="mt-5 w-full" disabled={giftStep < 0} onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}>{giftStep < 2 ? "Następna nagroda" : "Zakończ"}</Button></div></div> : null}
     </section>
   </AppShell>;
