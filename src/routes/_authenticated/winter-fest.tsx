@@ -74,7 +74,7 @@ function WinterFest() {
   });
   const inventory = useQuery({
     queryKey: ["winter_inventory", me?.userId],
-    enabled: !!me && tab === "shop",
+    enabled: !!me && (tab === "shop" || tab === "home"),
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
@@ -284,6 +284,18 @@ function WinterFest() {
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
         </div>
         <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold">Twój ekwipunek</h3>
+          {(inventory.data ?? []).filter((entry: {quantity:number}) => entry.quantity > 0).length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
+            {(inventory.data ?? []).filter((entry: {quantity:number}) => entry.quantity > 0).map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
+              const item = shopItems.find((candidate) => candidate.id === entry.item_id);
+              return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
+                <div><p className="font-medium">{item?.name ?? entry.item_id}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
+                <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || entry.item_id === "gift" || entry.item_id === "rocket"}>{entry.item_id === "gift" ? "Wkrótce" : entry.item_id === "rocket" ? "Wybierz budynki" : useItem.isPending ? "Używanie…" : "Użyj"}</Button>
+              </div>;
+            })}
+          </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
+        </div>
 
       </div> : null}
 
