@@ -247,14 +247,20 @@ function WinterFest() {
     queryKey: ["winter_admin_history"],
     enabled: !!me?.isAdmin && tab === "admin" && winterAdminSection === "history",
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
-        .from("winter_fest_audit_log")
-        .select("id,actor_id,target_user_id,action,entity_type,entity_id,details,created_at")
-        .eq("event_id", "winter_fest_2026")
-        .order("created_at", { ascending: false })
-        .range(0, 4999);
-      if (error) throw error;
-      return data ?? [];
+      const [audit, transactions, claims, openings] = await Promise.all([
+        (supabase as any).from("winter_fest_audit_log").select("id,actor_id,target_user_id,action,entity_type,entity_id,details,created_at").eq("event_id", "winter_fest_2026").order("created_at", { ascending: false }).range(0, 4999),
+        (supabase as any).from("winter_fest_transactions").select("id,user_id,currency,amount,balance_after,transaction_type,reference_type,reference_id,metadata,created_at").eq("event_id", "winter_fest_2026").order("created_at", { ascending: false }).range(0, 4999),
+        (supabase as any).from("winter_fest_claims").select("id,user_id,claim_type,claim_key,snowflakes,candy_canes,created_at").order("created_at", { ascending: false }).range(0, 4999),
+        (supabase as any).from("winter_fest_gift_openings").select("id,user_id,rewards,created_at").eq("event_id", "winter_fest_2026").order("created_at", { ascending: false }).range(0, 4999),
+      ]);
+      for (const result of [audit, transactions, claims, openings]) if (result.error) throw result.error;
+      const rows = [
+        ...(audit.data ?? []).map((row: any) => ({ id: "audit-" + row.id, actor_id: row.actor_id, target_user_id: row.target_user_id, action: row.action, entity_type: row.entity_type, entity_id: row.entity_id, details: row.details, created_at: row.created_at })),
+        ...(transactions.data ?? []).map((row: any) => ({ id: "transaction-" + row.id, actor_id: row.user_id, action: "wallet_" + row.transaction_type, entity_type: row.reference_type || "waluta", entity_id: row.reference_id, details: { currency: row.currency, amount: row.amount, balance_after: row.balance_after, ...(row.metadata || {}) }, created_at: row.created_at })),
+        ...(claims.data ?? []).map((row: any) => ({ id: "claim-" + row.id, actor_id: row.user_id, action: "claim_" + row.claim_type, entity_type: "nagroda", entity_id: row.claim_key, details: { snowflakes: row.snowflakes, candy_canes: row.candy_canes }, created_at: row.created_at })),
+        ...(openings.data ?? []).map((row: any) => ({ id: "gift-" + row.id, actor_id: row.user_id, action: "gift_bag_rewards", entity_type: "worek prezentów", entity_id: row.id, details: { rewards: row.rewards }, created_at: row.created_at })),
+      ];
+      return rows.sort((a: any, b: any) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 5000);
     },
   });
   const grantHolidayTitle = useMutation({
@@ -475,7 +481,7 @@ function WinterFest() {
 
         <div className={`${winterAdminSection === "history" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 className="font-semibold">Pełna historia Winter Fest</h3><p className="text-xs text-muted-foreground">Zdarzenia wszystkich graczy: zakupy, otwieranie worków, użycie przedmiotów, aktywności i operacje administracyjne.</p></div>
+            <div><h3 className="font-semibold">Pełna historia Winter Fest</h3><p className="text-xs text-muted-foreground">Zbiorczy dziennik wszystkich graczy: operacje administracyjne, transakcje walut, odbiory nagród i otwarcia worków.</p></div>
             <Button size="sm" variant="outline" onClick={() => adminHistory.refetch()} disabled={adminHistory.isFetching}>{adminHistory.isFetching ? "Odświeżanie…" : "Odśwież"}</Button>
           </div>
           {adminHistory.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Ładowanie historii…</p> : adminHistory.error ? <p className="py-4 text-sm text-destructive">{(adminHistory.error as Error).message}</p> : (adminHistory.data ?? []).length ? <div className="space-y-2">
