@@ -12,10 +12,10 @@ type ContentPage = { id: string; scope_type: "global" | "event"; scope_id: strin
 const blank = (scope: "global" | "event", eventId: string): ContentPage => ({ id: "", scope_type: scope, scope_id: scope === "global" ? "global" : eventId, slug: "", title: "", description: "", status: "draft", access_level: "authenticated", sort_order: 0, blocks: [] });
 const blockLabels: Record<BlockType, string> = { heading: "Nagłówek", text: "Tekst", notice: "Komunikat", button: "Przycisk", divider: "Separator", stat: "Wskaźnik" };
 
-export function AdminContentStudio({ eventId = "winter_fest_2026" }: { eventId?: string }) {
+export function AdminContentStudio({ scopeType = "global", eventId = "winter_fest_2026" }: { scopeType?: "global" | "event"; eventId?: string }) {
   const qc = useQueryClient();
-  const [scope, setScope] = useState<"global" | "event">("global");
-  const [draft, setDraft] = useState<ContentPage>(() => blank("global", eventId));
+  const scope = scopeType;
+  const [draft, setDraft] = useState<ContentPage>(() => blank(scopeType, eventId));
   const [preview, setPreview] = useState(true);
   const pages = useQuery({
     queryKey: ["admin_content_pages", scope, eventId],
@@ -56,7 +56,7 @@ export function AdminContentStudio({ eventId = "winter_fest_2026" }: { eventId?:
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-sm font-semibold">Studio stron i komponentów</p><p className="text-xs text-muted-foreground">Buduj strony z gotowych, bezpiecznych bloków bez kodowania.</p></div>
-      <div className="flex gap-2"><Button variant={scope === "global" ? "default" : "outline"} size="sm" onClick={() => { setScope("global"); setDraft(blank("global", eventId)); }}>Globalne</Button><Button variant={scope === "event" ? "default" : "outline"} size="sm" onClick={() => { setScope("event"); setDraft(blank("event", eventId)); }}>Winter Fest</Button></div>
+      <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{scope === "global" ? "Panel globalny" : "Panel Winter Fest"}</span>
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.4fr)]">
       <section className="min-w-0 space-y-3 rounded-2xl border border-border/70 bg-card p-3">
