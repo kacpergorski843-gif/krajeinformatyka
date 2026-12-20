@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/winter-fest")({ component: WinterFest });
 
 type Tab = "home" | "shop" | "ranking" | "admin";
-type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number };
+type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean };
+type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean };
+const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true };
 
 const shopItems = [
   { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Wybór trzech budynków przeciwnika. Szczegóły użycia do dopracowania." },
@@ -26,6 +28,8 @@ function WinterFest() {
   const [tab, setTab] = useState<Tab>("home");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
+  const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
+  const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
     enabled: !!me,
@@ -38,7 +42,7 @@ function WinterFest() {
   const missions = useQuery({
     queryKey: ["winter_missions"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_missions").select("id,title,description,mission_type,verification,snowflakes_reward,candy_reward").eq("active", true).order("mission_type").order("title");
+      const { data, error } = await (supabase as any).from("winter_fest_missions").select("id,title,description,mission_type,verification,snowflakes_reward,candy_reward,active").order("mission_type").order("title").order("mission_type").order("title");
       if (error) throw error;
       return (data ?? []) as Mission[];
     },
@@ -87,7 +91,33 @@ function WinterFest() {
     onError: (e) => toast.error(e.message),
   });
 
-  const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily");
+  const saveMission = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_save_mission", {
+        p_id: missionDraft.id.trim(), p_title: missionDraft.title.trim(),
+        p_description: missionDraft.description, p_mission_type: missionDraft.mission_type,
+        p_verification: missionDraft.verification,
+        p_snowflakes_reward: Number(missionDraft.snowflakes_reward),
+        p_candy_reward: Number(missionDraft.candy_reward), p_active: missionDraft.active,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Zapisano misję");
+      setEditingMissionId(null);
+      setMissionDraft(emptyMissionDraft);
+      await qc.invalidateQueries({ queryKey: ["winter_missions"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const editMission = (mission: Mission) => {
+    setEditingMissionId(mission.id);
+    setMissionDraft({ id: mission.id, title: mission.title, description: mission.description,
+      mission_type: mission.mission_type, verification: mission.verification,
+      snowflakes_reward: String(mission.snowflakes_reward), candy_reward: String(mission.candy_reward),
+      active: mission.active !== false });
+  };
+  const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily" && m.active !== false);
   const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent");
   const warsawDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const dailyMission = me?.countryId && dailyMissions.length
@@ -161,6 +191,31 @@ function WinterFest() {
           {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p></div>)}
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-4">
+          <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Zarządzanie misjami</h3><Button size="sm" onClick={() => { setEditingMissionId("new"); setMissionDraft(emptyMissionDraft); }}>Nowa misja</Button></div>
+          <div className="space-y-2">
+            {(missions.data ?? []).map((m) => <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
+              <div className="min-w-0"><p className="font-medium">{m.title}</p><p className="text-xs text-muted-foreground">{m.id} · {m.mission_type === "daily" ? "Dzienna" : "Stała"} · {m.active === false ? "Nieaktywna" : "Aktywna"}</p></div>
+              <Button size="sm" variant="outline" onClick={() => editMission(m)}>Edytuj</Button>
+            </div>)}
+          </div>
+          {editingMissionId !== null ? <div className="space-y-3 rounded-xl border border-border/70 p-3">
+            <h4 className="font-medium">{editingMissionId === "new" ? "Nowa misja" : "Edycja misji"}</h4>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-sm"><span>Identyfikator</span><input value={missionDraft.id} disabled={editingMissionId !== "new"} onChange={(e) => setMissionDraft(d => ({...d,id:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,"-")}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" placeholder="np. daily-chat" /></label>
+              <label className="space-y-1 text-sm"><span>Nazwa</span><input value={missionDraft.title} onChange={(e) => setMissionDraft(d => ({...d,title:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" maxLength={120} /></label>
+            </div>
+            <label className="block space-y-1 text-sm"><span>Opis</span><textarea value={missionDraft.description} onChange={(e) => setMissionDraft(d => ({...d,description:e.target.value}))} className="min-h-24 w-full rounded-lg border border-input bg-background p-3" maxLength={1000} /></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-sm"><span>Typ</span><select value={missionDraft.mission_type} onChange={(e) => setMissionDraft(d => ({...d,mission_type:e.target.value as MissionDraft["mission_type"]}))} className="h-10 w-full rounded-lg border border-input bg-background px-3"><option value="daily">Dzienna</option><option value="permanent">Stała</option></select></label>
+              <label className="space-y-1 text-sm"><span>Weryfikacja</span><select value={missionDraft.verification} onChange={(e) => setMissionDraft(d => ({...d,verification:e.target.value as MissionDraft["verification"]}))} className="h-10 w-full rounded-lg border border-input bg-background px-3"><option value="admin">Administracja</option><option value="automatic">Automatyczna</option></select></label>
+              <label className="space-y-1 text-sm"><span>Nagroda – płatki śniegu</span><input type="number" min="0" max="1000000" value={missionDraft.snowflakes_reward} onChange={(e) => setMissionDraft(d => ({...d,snowflakes_reward:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>
+              <label className="space-y-1 text-sm"><span>Nagroda – laski cukrowe</span><input type="number" min="0" max="1000000" value={missionDraft.candy_reward} onChange={(e) => setMissionDraft(d => ({...d,candy_reward:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>
+            </div>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={missionDraft.active} onChange={(e) => setMissionDraft(d => ({...d,active:e.target.checked}))} />Misja aktywna</label>
+            <div className="flex flex-wrap gap-2"><Button onClick={() => saveMission.mutate()} disabled={saveMission.isPending || !missionDraft.id.trim() || !missionDraft.title.trim() || !/^\\d+$/.test(missionDraft.snowflakes_reward) || !/^\\d+$/.test(missionDraft.candy_reward)}>{saveMission.isPending ? "Zapisywanie…" : "Zapisz misję"}</Button><Button variant="outline" onClick={() => {setEditingMissionId(null);setMissionDraft(emptyMissionDraft);}}>Anuluj</Button></div>
+          </div> : null}
+        </div>
       </div> : null}
     </section>
   </AppShell>;
