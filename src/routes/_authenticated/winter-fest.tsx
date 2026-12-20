@@ -341,7 +341,7 @@ function WinterFest() {
           <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
           <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminCountryId} onChange={(e) => setAdminCountryId(e.target.value)}>
             <option value="">Wybierz kraj</option>
-            {(adminCountries.data ?? []).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}
+            {(adminCountries.data ?? []).map((country) => <option key={country.id} value={country.id}>{country.name}</option>)}
           </select>
           <div className="grid gap-3 sm:grid-cols-2">
             <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminCurrency} onChange={(e) => setAdminCurrency(e.target.value as "snowflakes" | "candy_canes")}><option value="snowflakes">Płatki śniegu ❄️</option><option value="candy_canes">Laski cukrowe</option></select>
@@ -358,7 +358,7 @@ function WinterFest() {
               const hash = [...(country.id + ":" + warsawDate)].reduce((value, char) => (Math.imul(value ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261);
               const mission = dailyMissions[hash % Math.max(dailyMissions.length, 1)];
               return <div key={country.id} className="rounded-xl border border-border/60 p-3">
-                <p className="font-medium">{country.flag ? country.flag + " " : ""}{country.name}</p>
+                <p className="font-medium flex items-center gap-2">{country.flag?.startsWith("http") ? <img src={country.flag} alt="" className="h-5 w-7 rounded-sm object-cover" loading="lazy" /> : country.flag ? <span>{country.flag}</span> : null}{country.name}</p>
                 <p className="text-xs text-muted-foreground">Pierwszy władca: {ruler ? (ruler.display_name || ruler.username || ruler.id) : "Brak przypisanego gracza"}</p>
                 <p className="mt-1 text-sm">{mission?.title ?? "Brak aktywnej misji dziennej"}</p>
                 {mission ? <p className="text-xs text-muted-foreground">{mission.snowflakes_reward} ❄️ · {mission.candy_reward} lasek · {mission.verification === "admin" ? "Weryfikacja administracji" : "Automatyczna"}</p> : null}
