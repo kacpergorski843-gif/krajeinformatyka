@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import type { RegionWithSlots } from "@/lib/api";
 import { BUILDING_LABELS, MISSILE_LABELS, big, dateTime, units } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/arsenal")({
   head: () => ({
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/arsenal")({
   component: Arsenal,
 });
 
-type MissileCode = "missile_1" | "missile_2" | "missile_3";
+type MissileCode = "missile_1" | "missile_2" | "missile_3" | "reindeer_rocket";
 
 const MISSILES: {
   code: MissileCode;
@@ -55,6 +56,7 @@ const MISSILES: {
   effect: string;
 }[] = [
   { code: "missile_1", targets: 1, requiredAa: 1, effect: "Niszczy 1 wybrany budynek" },
+  { code: "reindeer_rocket", targets: 3, requiredAa: 0, effect: "Niszczy dokładnie 3 budynki w jednym regionie; blokuje odbudowę na 24 godziny" },
   { code: "missile_2", targets: 2, requiredAa: 2, effect: "Niszczy do 2 wybranych budynków" },
   {
     code: "missile_3",
@@ -106,15 +108,24 @@ function Arsenal() {
   const queryClient = useQueryClient();
 
   const country = countries?.find((c) => c.country_id === me?.countryId);
+  const { data: reindeerRocketStock = 0 } = useQuery({
+    queryKey: ["reindeer_rocket_stock", me?.countryId],
+    enabled: !!me?.countryId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("winter_fest_country_rockets").select("quantity").eq("country_id", me!.countryId!).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data?.quantity ?? 0;
+    },
+  });
 
   const count = Math.min(100, Math.max(1, Math.floor(Number(countText) || 0) || 1));
   const spec = MISSILES.find((m) => m.code === missile) ?? null;
   const region = (allRegions ?? []).find((r) => r.id === regionId) ?? null;
   const enemyCountries = (countries ?? []).filter((c) => c.country_id !== me?.countryId);
   const enemyRegions = (allRegions ?? []).filter((r) => r.country_id === targetCountry);
-  const stock = missile && country ? big(country[missile]) : 0n;
+  const stock = missile === "reindeer_rocket" ? BigInt(reindeerRocketStock) : missile && country ? big(country[missile]) : 0n;
   const hasMixedResult = (result?.impacts ?? 0) > 0 && (result?.intercepted ?? 0) > 0;
-  const isPartialSalvo = (result?.launched ?? count) < count;
+  const isPartialSalvo = missile !== "reindeer_rocket" && (result?.launched ?? count) < count;
   const targetCountryName =
     countries?.find((c) => c.country_id === targetCountry)?.name ?? "";
 
@@ -131,20 +142,15 @@ function Arsenal() {
 
   const launch = useMutation({
     onMutate: () => setPhase("processing"),
-    mutationFn: () =>
-      rpc<SalvoResult>("launch_salvo", {
-        p_country_id: me?.countryId,
-        p_missile_code: missile,
-        p_region_id: regionId,
-        p_slot_ids: slotIds,
-        p_mode: mode,
-        p_count: count,
-      }),
+    mutationFn: () => missile === "reindeer_rocket"
+      ? rpc<SalvoResult>("launch_reindeer_rocket", { p_country_id: me?.countryId, p_region_id: regionId, p_slot_ids: slotIds })
+      : rpc<SalvoResult>("launch_salvo", { p_country_id: me?.countryId, p_missile_code: missile, p_region_id: regionId, p_slot_ids: slotIds, p_mode: mode, p_count: count }),
     onSuccess: (data) => {
       setResult(data);
       setPhase("processing");
       window.setTimeout(() => setPhase("result"), missile === "missile_3" ? 5600 : 4200);
       void queryClient.invalidateQueries({ queryKey: ["country_stats"] });
+      void queryClient.invalidateQueries({ queryKey: ["reindeer_rocket_stock", me?.countryId] });
       void queryClient.invalidateQueries({ queryKey: ["regions"] });
       void queryClient.invalidateQueries({ queryKey: ["all_regions"] });
       void queryClient.invalidateQueries({ queryKey: ["strikes"] });
@@ -189,10 +195,11 @@ function Arsenal() {
 
   return (
     <AppShell me={me ?? null} title="Arsenał" subtitle="Rakiety i obrona OPL">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Rakiety I" value={units(country?.missile_1 ?? 0)} tone="primary" />
         <Stat label="Rakiety II" value={units(country?.missile_2 ?? 0)} tone="primary" />
         <Stat label="Rakiety III" value={units(country?.missile_3 ?? 0)} tone="primary" />
+        <Stat label="Rakiety Renifera" value={units(reindeerRocketStock)} tone="primary" />
       </div>
 
       <div className="arsenal-heading"><div><p className="label-hud">Operacje rakietowe</p><SectionTitle>Nowy wystrzał</SectionTitle></div><div className="arsenal-live"><span /> Arsenał gotowy</div></div>
@@ -242,7 +249,7 @@ function Arsenal() {
                       {m.code === "missile_3" ? <span className="missile-card-orbit" /> : null}
                     </div>
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                      <p className="truncate text-sm font-semibold">{MISSILE_LABELS[m.code]}</p>
+                      <p className="truncate text-sm font-semibold">{m.code === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[m.code]}</p>
                       <span className="missile-level">POZIOM {m.code.slice(-1)}</span>
                     </div>
                     <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
