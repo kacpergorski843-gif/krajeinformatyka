@@ -19,7 +19,7 @@ const blankQuiz = { question: "", options: ["", ""], correct: "0" };
 
 
 const shopItems = [
-  { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Wybór trzech budynków przeciwnika. Szczegóły użycia do dopracowania." },
+  { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Codziennie o 12:00 czasu polskiego wystrzel rakietę w Mikołaja i odbierz 2 worki prezentów. Limit zakupu: 2 dziennie." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
   { id: "elf", name: "Elf", price: "500", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 na wojnę." },
   { id: "gift", name: "Worek prezentów", price: "1500", currency: "Laski cukrowe", description: "Losowy przedmiot. Szanse zostaną ustalone przez administratora." },
@@ -29,6 +29,7 @@ const shopItems = [
 function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
+  const warsawHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const [tab, setTab] = useState<Tab>("home");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [giftResult, setGiftResult] = useState<any[]>([]);
@@ -158,13 +159,15 @@ function WinterFest() {
   const openGift = useMutation({ mutationFn: async (id: string) => { const {data,error}=await (supabase as any).rpc("winter_fest_open_gift_bag",{p_inventory_id:id,p_idempotency_key:crypto.randomUUID()}); if(error) throw error; return data; }, onSuccess: async (data:any) => { setGiftResult(data.rewards || []); setGiftStep(-1); await qc.invalidateQueries({queryKey:["winter_inventory"]}); await qc.invalidateQueries({queryKey:["winter_wallet"]}); }, onError:(e)=>toast.error(e.message) });
   const useItem = useMutation({
     mutationFn: async (inventoryId: string) => {
-      const { error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: inventoryId, p_target: {}, p_idempotency_key: crypto.randomUUID() });
+      const { data, error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: inventoryId, p_target: {}, p_idempotency_key: crypto.randomUUID() });
       if (error) throw error;
+      return data;
     },
-    onSuccess: async () => {
-      toast.success("Użyto przedmiotu");
+    onSuccess: async (data: any) => {
+      toast.success(data?.gift_bags_awarded ? "Mikołaj trafiony! Otrzymujesz 2 worki prezentów." : "Przedmiot został użyty.");
       await qc.invalidateQueries({ queryKey: ["winter_inventory"] });
       await qc.invalidateQueries({ queryKey: ["winter_effects"] });
+      await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -365,7 +368,7 @@ function WinterFest() {
               const displayName = (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id.replaceAll("_"," "));
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
-                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || entry.item_id === "rocket"}>{entry.item_id === "rocket" ? "Wybierz budynki" : "Użyj"}</Button>}
+                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || (entry.item_id === "rocket" && warsawHour !== 12)}>{entry.item_id === "rocket" ? (warsawHour === 12 ? "Wystrzel Mikołaja" : "Dostępne o 12:00") : "Użyj"}</Button>}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
