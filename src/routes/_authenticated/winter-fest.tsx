@@ -53,7 +53,7 @@ function WinterFest() {
     queryKey: ["winter_ranking"],
     enabled: tab === "ranking",
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("winter_fest_get_ranking", { p_limit: 50 });
+      const { data, error } = await (supabase as any).rpc("winter_fest_get_rankings", { p_limit: 50 });
       if (error) throw error;
       return data ?? [];
     },
@@ -277,16 +277,26 @@ function WinterFest() {
         </div>
       </div> : null}
 
-      {tab === "ranking" ? <div className="space-y-3">
-        <h3 className="text-lg font-semibold">Ranking Winter Fest</h3>
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-          {(ranking.data ?? []).map((player: {user_id:string;display_name:string|null;username:string|null;snowflakes:number;candy_canes:number;total_score:number}, index:number) => <div key={player.user_id} className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-0">
-            <div className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{index+1}.</span><span className="truncate text-sm font-medium">{player.display_name || player.username || "Gracz"}</span></div>
-            <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">{Number(player.snowflakes).toLocaleString("pl-PL")} ❄️</p><p className="text-xs text-muted-foreground tabular-nums">{Number(player.candy_canes).toLocaleString("pl-PL")} lasek</p></div>
-          </div>)}
-          {ranking.isLoading ? <p className="p-4 text-sm text-muted-foreground">Ładowanie rankingu…</p> : null}
-          {!ranking.isLoading && !(ranking.data?.length) ? <p className="p-4 text-sm text-muted-foreground">Ranking jest jeszcze pusty.</p> : null}
-        </div>
+      {tab === "ranking" ? <div className="space-y-5">
+        <h3 className="text-lg font-semibold">Rankingi Winter Fest</h3>
+        {([
+          { id: "snowflakes", title: "Ranking płatków śniegu", currency: "❄️", field: "snowflakes" },
+          { id: "candy_canes", title: "Ranking lasek cukrowych", currency: "lasek", field: "candy_canes" },
+          { id: "total", title: "Ranking łączny", currency: "pkt", field: "score" },
+        ] as const).map((group) => {
+          const players = (ranking.data ?? []).filter((player: { ranking_type: string }) => player.ranking_type === group.id);
+          return <section key={group.id} className="space-y-2">
+            <h4 className="text-sm font-semibold">{group.title}</h4>
+            <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+              {players.map((player: {user_id:string;display_name:string|null;username:string|null;snowflakes:number;candy_canes:number;score:number}, index:number) => <div key={player.user_id} className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-0">
+                <div className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{index+1}.</span><span className="truncate text-sm font-medium">{player.display_name || player.username || "Gracz"}</span></div>
+                <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">{Number(player[group.field]).toLocaleString("pl-PL")} {group.currency}</p></div>
+              </div>)}
+              {ranking.isLoading ? <p className="p-4 text-sm text-muted-foreground">Ładowanie rankingu…</p> : null}
+              {!ranking.isLoading && !players.length ? <p className="p-4 text-sm text-muted-foreground">Ranking jest jeszcze pusty.</p> : null}
+            </div>
+          </section>;
+        })}
       </div> : null}
 
       {tab === "admin" && me?.isAdmin ? <div className="space-y-5">
