@@ -279,7 +279,7 @@ function Arsenal() {
                 <p className={stock < BigInt(count) ? "text-xs text-destructive" : "text-xs text-inactive"}>
                   W arsenale: {units(stock.toString())} / potrzeba {units(count)}
                 </p>
-              </div>>
+              </div>
             </>
           ) : null}
 
