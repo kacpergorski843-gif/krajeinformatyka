@@ -50,7 +50,7 @@ function WinterFest() {
   });
   const dailyClaim = useQuery({
     queryKey: ["winter_daily_claim", me?.userId], enabled: !!me,
-    queryFn: async () => { const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); const { data, error } = await (supabase as any).from("winter_fest_claims").select("id").eq("user_id", me!.userId).eq("claim_type", "daily_login").eq("claim_key", day).maybeSingle(); if (error) throw error; return !!data; },
+    queryFn: async () => { const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const day = `${parts.find((p) => p.type === "year")?.value}-${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`; const { data, error } = await (supabase as any).from("winter_fest_claims").select("id").eq("user_id", me!.userId).eq("claim_type", "daily_login").eq("claim_key", day).maybeSingle(); if (error) throw error; return !!data; },
   });
   const completedClaims = useQuery({
     queryKey: ["winter_mission_claims", me?.userId],
@@ -102,7 +102,7 @@ function WinterFest() {
       const { error } = await (supabase as any).rpc("winter_fest_claim_daily");
       if (error) throw error;
     },
-    onSuccess: async () => { toast.success("Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); },
+    onSuccess: async () => { toast.success("Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); await dailyClaim.refetch(); },
     onError: (e) => toast.error(e.message),
   });
   const restoreDaily = useMutation({ mutationFn: async () => { const { error } = await (supabase as any).rpc("winter_fest_admin_restore_daily", { p_user_id: dailyRestorePlayerId }); if (error) throw error; }, onSuccess: async () => { toast.success("Przywrócono możliwość odebrania nagrody dziennej"); await qc.invalidateQueries({ queryKey: ["winter_daily_claim"] }); }, onError: (e) => toast.error(e.message) });
