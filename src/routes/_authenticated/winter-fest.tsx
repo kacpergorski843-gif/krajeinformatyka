@@ -452,6 +452,37 @@ function WinterFest() {
           </div>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">Sklep — przedmioty</h3>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="ID przedmiotu" value={shopDraft.id} onChange={e=>setShopDraft(d=>({...d,id:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,"_")}))}/>
+            <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="Nazwa" value={shopDraft.name} onChange={e=>setShopDraft(d=>({...d,name:e.target.value}))}/>
+          </div>
+          <textarea className="min-h-16 w-full rounded-lg border bg-background p-3 text-sm" placeholder="Opis" value={shopDraft.description} onChange={e=>setShopDraft(d=>({...d,description:e.target.value}))}/>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input type="number" min="0" className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="Cena" value={shopDraft.price} onChange={e=>setShopDraft(d=>({...d,price:e.target.value}))}/>
+            <select className="h-10 rounded-lg border bg-background px-3 text-sm" value={shopDraft.currency} onChange={e=>setShopDraft(d=>({...d,currency:e.target.value}))}><option value="candy_canes">Laski cukrowe</option><option value="snowflakes">Płatki śniegu</option></select>
+            <input type="number" min="0" className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="Druga cena (0 = brak)" value={shopDraft.secondaryPrice} onChange={e=>setShopDraft(d=>({...d,secondaryPrice:e.target.value}))}/>
+            <select className="h-10 rounded-lg border bg-background px-3 text-sm" value={shopDraft.secondaryCurrency} onChange={e=>setShopDraft(d=>({...d,secondaryCurrency:e.target.value}))}><option value="snowflakes">Płatki śniegu</option><option value="candy_canes">Laski cukrowe</option></select>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={shopDraft.active} onChange={e=>setShopDraft(d=>({...d,active:e.target.checked}))}/>Aktywny</label>
+          <Button onClick={()=>saveShopItem.mutate()} disabled={saveShopItem.isPending||!shopDraft.id||!shopDraft.name.trim()||Number(shopDraft.price)<0||Number(shopDraft.secondaryPrice)<0}>Dodaj / zapisz przedmiot</Button>
+          <div className="space-y-2">{(shopCatalog.data??[]).map((item:any)=><div key={item.id} className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm"><div><p className="font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.id} · {item.price} {item.currency}{item.secondary_price ? " + "+item.secondary_price+" "+item.secondary_currency : ""}</p></div><Button size="sm" variant="outline" onClick={()=>setShopDraft({id:item.id,name:item.name,description:item.description||"",price:String(item.price),currency:item.currency,secondaryPrice:String(item.secondary_price||0),secondaryCurrency:item.secondary_currency||"snowflakes",active:item.active})}>Edytuj</Button></div>)}</div>
+        </div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+          <h3 className="font-semibold">Worki prezentów — nagrody i szanse</h3>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="ID nagrody" value={lootDraft.id} onChange={e=>setLootDraft(d=>({...d,id:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,"_")}))}/>
+            <input className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="Nazwa nagrody" value={lootDraft.name} onChange={e=>setLootDraft(d=>({...d,name:e.target.value}))}/>
+            <select className="h-10 rounded-lg border bg-background px-3 text-sm" value={lootDraft.type} onChange={e=>setLootDraft(d=>({...d,type:e.target.value}))}><option value="item">Przedmiot</option><option value="currency">Waluta</option><option value="building">Budynek</option><option value="regional_title">Tytuł regionalny</option></select>
+            <input type="number" min="0" max="100" className="h-10 rounded-lg border bg-background px-3 text-sm" placeholder="Szansa %" value={lootDraft.weight} onChange={e=>setLootDraft(d=>({...d,weight:e.target.value}))}/>
+          </div>
+          <textarea className="min-h-24 w-full rounded-lg border bg-background p-3 font-mono text-xs" placeholder='Payload JSON, np. {"inventory_item_id":"winter_hat"}' value={lootDraft.payload} onChange={e=>setLootDraft(d=>({...d,payload:e.target.value}))}/>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lootDraft.active} onChange={e=>setLootDraft(d=>({...d,active:e.target.checked}))}/>Aktywna nagroda</label>
+          <Button onClick={()=>saveLootReward.mutate()} disabled={saveLootReward.isPending||!lootDraft.id||!lootDraft.name.trim()||Number(lootDraft.weight)<0||Number(lootDraft.weight)>100}>Dodaj / zapisz nagrodę</Button>
+          <p className="text-xs text-muted-foreground">Suma aktywnych szans nie może przekroczyć 100%. Przed otwieraniem worka musi wynosić dokładnie 100%.</p>
+          <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm"><div><p className="font-medium">{r.name} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
+        </div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
