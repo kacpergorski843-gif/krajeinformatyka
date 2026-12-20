@@ -86,7 +86,7 @@ function WinterFest() {
       return data as {score:number;total:number;passed:boolean};
     },
     onSuccess: async (data) => {
-      setQuizMessage(data.passed ? "5/5 — misja zaliczona! Możesz odebrać nagrodę." : data.score+"/5 — tym razem bez zaliczenia. Spróbuj jutro.");
+      setQuizMessage("Quiz zakończony: "+data.score+"/5 poprawnych odpowiedzi. Możesz odebrać nagrodę.");
       setQuizSession(null);
       await qc.invalidateQueries({queryKey:["winter_mission_completions"]});
     },
