@@ -281,9 +281,10 @@ function WinterFest() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async () => {
-      toast.success("Przyznano tytuł Znawca Świąt: +20% zwykłych zarobków do końca grudnia.");
+    onSuccess: async (data: any) => {
+      toast.success(data?.status === "already_granted" ? "Ten kraj już ma tytuł Znawca Świąt." : "Przyznano tytuł Znawca Świąt: +20% zwykłych zarobków do końca grudnia.");
       await qc.invalidateQueries({ queryKey: ["winter_admin_players"] });
+      await qc.invalidateQueries({ queryKey: ["winter_country_title"] });
     },
     onError: (e) => toast.error(e.message),
   });
