@@ -177,12 +177,14 @@ function WinterFest() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async () => {
-      toast.success("Zakupiono przedmiot");
+    onSuccess: async (_data: any, itemId: string) => {
+      toast.success(itemId === "rocket" ? "Rakieta trafiła bezpośrednio do Arsenału." : "Zakupiono przedmiot");
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
         qc.invalidateQueries({ queryKey: ["winter_inventory"] }),
         qc.invalidateQueries({ queryKey: ["winter_transactions"] }),
+        qc.invalidateQueries({ queryKey: ["country_stats"] }),
+        qc.invalidateQueries({ queryKey: ["countries"] }),
       ]);
     },
     onError: (e) => toast.error(e.message),
