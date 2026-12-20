@@ -134,7 +134,6 @@ export interface FileRoutesByFullPath {
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
   '/winter-fest': typeof AuthenticatedWinterFestRoute
-  '/winter-fest': typeof AuthenticatedWinterFestRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -153,6 +152,7 @@ export interface FileRoutesByTo {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
+  '/winter-fest': typeof AuthenticatedWinterFestRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -231,7 +231,7 @@ export interface FileRouteTypes {
     | '/_authenticated/swiat'
     | '/_authenticated/transfer'
     | '/_authenticated/umowy'
-    | '/winter-fest'
+    | '/_authenticated/winter-fest'
     | '/api/app-version'
     | '/_authenticated/swiat/$id'
   fileRoutesById: FileRoutesById
