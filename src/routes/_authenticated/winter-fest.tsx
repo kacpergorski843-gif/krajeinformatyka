@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/winter-fest")({ component: WinterFest });
 
 type Tab = "home" | "shop" | "ranking" | "admin";
-type WinterAdminSection = "rewards" | "shop" | "missions" | "quiz";
+type WinterAdminSection = "rewards" | "shop" | "missions" | "quiz" | "history";
 type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean };
 type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean };
 const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true };
@@ -243,6 +243,20 @@ function WinterFest() {
       return (data ?? []) as Array<{id:string;name:string;flag:string|null}>;
     },
   });
+  const adminHistory = useQuery({
+    queryKey: ["winter_admin_history"],
+    enabled: !!me?.isAdmin && tab === "admin" && winterAdminSection === "history",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("winter_fest_audit_log")
+        .select("id,actor_id,target_user_id,action,entity_type,entity_id,details,created_at")
+        .eq("event_id", "winter_fest_2026")
+        .order("created_at", { ascending: false })
+        .range(0, 4999);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const grantHolidayTitle = useMutation({
     mutationFn: async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_admin_grant_holiday_title", { p_country_id: adminCountryId });
@@ -449,14 +463,38 @@ function WinterFest() {
           <div className="sm:hidden">
             <label className="mb-1 block text-xs font-medium text-muted-foreground" htmlFor="winter-admin-section">Sekcja panelu</label>
             <select id="winter-admin-section" className="h-12 w-full rounded-xl border border-border/70 bg-card px-3 text-sm" value={winterAdminSection} onChange={(event) => setWinterAdminSection(event.target.value as WinterAdminSection)}>
-              <option value="rewards">Nagrody i kraje</option><option value="shop">Sklep i worki</option><option value="missions">Misje</option><option value="quiz">Quiz krajów</option>
+              <option value="rewards">Nagrody i kraje</option><option value="shop">Sklep i worki</option><option value="missions">Misje</option><option value="quiz">Quiz krajów</option><option value="history">Pełna historia</option>
             </select>
           </div>
           <div className="hidden sm:block">
             <div className="admin-scrollbar flex gap-2 overflow-x-auto rounded-xl border border-border/70 bg-card/70 p-2">
-              {([{value:"rewards",label:"Nagrody i kraje"},{value:"shop",label:"Sklep i worki"},{value:"missions",label:"Misje"},{value:"quiz",label:"Quiz krajów"}] as const).map((section) => <Button key={section.value} type="button" size="sm" variant={winterAdminSection === section.value ? "secondary" : "ghost"} className="min-h-10 shrink-0" onClick={() => setWinterAdminSection(section.value)}>{section.label}</Button>)}
+              {([{value:"rewards",label:"Nagrody i kraje"},{value:"shop",label:"Sklep i worki"},{value:"missions",label:"Misje"},{value:"quiz",label:"Quiz krajów"},{value:"history",label:"Pełna historia"}] as const).map((section) => <Button key={section.value} type="button" size="sm" variant={winterAdminSection === section.value ? "secondary" : "ghost"} className="min-h-10 shrink-0" onClick={() => setWinterAdminSection(section.value)}>{section.label}</Button>)}
             </div>
           </div>
+        </div>
+
+        <div className={`${winterAdminSection === "history" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 className="font-semibold">Pełna historia Winter Fest</h3><p className="text-xs text-muted-foreground">Zdarzenia wszystkich graczy: zakupy, otwieranie worków, użycie przedmiotów, aktywności i operacje administracyjne.</p></div>
+            <Button size="sm" variant="outline" onClick={() => adminHistory.refetch()} disabled={adminHistory.isFetching}>{adminHistory.isFetching ? "Odświeżanie…" : "Odśwież"}</Button>
+          </div>
+          {adminHistory.isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Ładowanie historii…</p> : adminHistory.error ? <p className="py-4 text-sm text-destructive">{(adminHistory.error as Error).message}</p> : (adminHistory.data ?? []).length ? <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">Łącznie: {(adminHistory.data ?? []).length}{(adminHistory.data ?? []).length === 5000 ? " · wyświetlono maksymalnie 5000 najnowszych wpisów" : " wpisów"}</p>
+            {(adminHistory.data ?? []).map((entry: any) => {
+              const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
+              const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
+              const actorName = actor?.display_name || actor?.username || entry.actor_id || "System";
+              const targetName = target?.display_name || target?.username;
+              const details = entry.details && typeof entry.details === "object" ? JSON.stringify(entry.details, null, 2) : String(entry.details ?? "");
+              return <details key={entry.id} className="min-w-0 rounded-xl border border-border/70 p-3">
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1"><span className="block break-words text-sm font-medium">{String(entry.action).replaceAll("_", " ")}</span><span className="block break-all text-xs text-muted-foreground">{actorName}{targetName ? " → " + targetName : ""} · {entry.entity_type || "zdarzenie"}{entry.entity_id ? " · " + entry.entity_id : ""}</span></span>
+                  <time className="shrink-0 text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString("pl-PL")}</time>
+                </summary>
+                {details ? <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-secondary/40 p-3 text-xs">{details}</pre> : null}
+              </details>;
+            })}
+          </div> : <p className="py-6 text-center text-sm text-muted-foreground">Brak zapisanych zdarzeń.</p>}
         </div>
 
         <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
