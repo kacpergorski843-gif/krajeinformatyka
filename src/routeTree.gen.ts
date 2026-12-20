@@ -25,6 +25,7 @@ import { Route as AuthenticatedSwiatRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedTransferRouteImport } from './routes/_authenticated/transfer'
 import { Route as AuthenticatedUmowyRouteImport } from './routes/_authenticated/umowy'
 import { Route as AuthenticatedWinterFestRouteImport } from './routes/_authenticated/winter-fest'
+import { Route as AuthenticatedStronySlugRouteImport } from './routes/_authenticated/strony.$slug'
 import { Route as ApiAppVersionRouteImport } from './routes/api.app-version'
 import { Route as AuthenticatedSwiatIdRouteImport } from './routes/_authenticated/swiat.$id'
 
@@ -107,6 +108,11 @@ const AuthenticatedWinterFestRoute = AuthenticatedWinterFestRouteImport.update({
   path: '/winter-fest',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStronySlugRoute = AuthenticatedStronySlugRouteImport.update({
+  id: '/strony/$slug',
+  path: '/strony/$slug',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiAppVersionRoute = ApiAppVersionRouteImport.update({
   id: '/api/app-version',
   path: '/api/app-version',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
   '/winter-fest': typeof AuthenticatedWinterFestRoute
+  '/strony/$slug': typeof AuthenticatedStronySlugRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -174,6 +181,7 @@ export interface FileRoutesById {
   '/_authenticated/transfer': typeof AuthenticatedTransferRoute
   '/_authenticated/umowy': typeof AuthenticatedUmowyRoute
   '/_authenticated/winter-fest': typeof AuthenticatedWinterFestRoute
+  '/_authenticated/strony/$slug': typeof AuthenticatedStronySlugRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -232,6 +240,7 @@ export interface FileRouteTypes {
     | '/_authenticated/transfer'
     | '/_authenticated/umowy'
     | '/_authenticated/winter-fest'
+    | '/_authenticated/strony/$slug'
     | '/api/app-version'
     | '/_authenticated/swiat/$id'
   fileRoutesById: FileRoutesById
@@ -358,6 +367,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWinterFestRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/strony/$slug': {
+      id: '/_authenticated/strony/$slug'
+      path: '/strony/$slug'
+      fullPath: '/strony/$slug'
+      preLoaderRoute: typeof AuthenticatedStronySlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/app-version': {
       id: '/api/app-version'
       path: '/api/app-version'
@@ -399,6 +415,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTransferRoute: typeof AuthenticatedTransferRoute
   AuthenticatedUmowyRoute: typeof AuthenticatedUmowyRoute
   AuthenticatedWinterFestRoute: typeof AuthenticatedWinterFestRoute
+  AuthenticatedStronySlugRoute: typeof AuthenticatedStronySlugRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -414,6 +431,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTransferRoute: AuthenticatedTransferRoute,
   AuthenticatedUmowyRoute: AuthenticatedUmowyRoute,
   AuthenticatedWinterFestRoute: AuthenticatedWinterFestRoute,
+  AuthenticatedStronySlugRoute: AuthenticatedStronySlugRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
