@@ -112,7 +112,7 @@ function WinterFest() {
       if (error) throw error;
     },
     onSuccess: async () => {
-      toast.success("Misja oznaczona jako ukończona. Nagrody przyznane.");
+      toast.success("Zatwierdzono wykonanie misji. Gracz może odebrać nagrodę.");
       await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_claims"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_completions"] });
