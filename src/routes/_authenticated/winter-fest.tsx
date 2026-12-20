@@ -347,7 +347,6 @@ function WinterFest() {
             <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminCurrency} onChange={(e) => setAdminCurrency(e.target.value as "snowflakes" | "candy_canes")}><option value="snowflakes">Płatki śniegu ❄️</option><option value="candy_canes">Laski cukrowe</option></select>
             <input type="number" min="1" max="1000000" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder="Ilość" />
           </div>
-          <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminReason} onChange={(e) => setAdminReason(e.target.value)} placeholder="Powód (opcjonalnie)" maxLength={300} />
           <Button onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
