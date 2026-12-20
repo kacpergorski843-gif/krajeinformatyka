@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminContentStudio } from "@/components/admin/AdminContentStudio";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +15,7 @@ type MissionDraft = { id: string; title: string; description: string; mission_ty
 const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true };
 
 type QuizQuestion = { id: string; question: string; options: string[]; correct_option?: number; active?: boolean };
-const blankQuiz = { question: "", options: ["", "", "", ""], correct: "0" };
+const blankQuiz = { question: "", options: ["", ""], correct: "0" };
 
 
 const shopItems = [
@@ -383,7 +382,7 @@ function WinterFest() {
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
               
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
-                <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️ płatki śniegu" : "🍬 laski cukrowe"}</span>{item.secondary_price ? <span className="block text-xs font-normal text-muted-foreground">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? "❄️ płatki śniegu" : "🍬 laski cukrowe"}</span> : null}</p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
+                <div><p className="flex flex-wrap items-center gap-1 font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️ płatki śniegu" : <><img src="/winter-candy.svg" alt="" aria-hidden="true" className="h-4 w-4" />Laski cukrowe</>}</span>{item.secondary_price ? <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? "❄️ płatki śniegu" : <><img src="/winter-candy.svg" alt="" aria-hidden="true" className="h-4 w-4" />Laski cukrowe</>}</span> : null}</p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
                 <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
               </div>
             </article>;
@@ -397,13 +396,13 @@ function WinterFest() {
         <h3 className="text-lg font-semibold">Rankingi Winter Fest</h3>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
-          <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}>Laski cukrowe</Button>
+          <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}><img src="/winter-candy.svg" alt="" aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-[-3px]" />Laski cukrowe</Button>
           <Button size="sm" variant={rankingType === "activity" ? "default" : "outline"} onClick={() => setRankingType("activity")}>Aktywność</Button>
         </div>
         {(() => {
           const group = {
             snowflakes: { title: "Ranking płatków śniegu", currency: "❄️", field: "snowflakes" },
-            candy_canes: { title: "Ranking lasek cukrowych", currency: "lasek", field: "candy_canes" },
+            candy_canes: { title: "Ranking lasek cukrowych", currency: "candy_canes", field: "candy_canes" },
             activity: { title: "Najaktywniejsi gracze", currency: "akcji", field: "score" },
           }[rankingType];
           const players = (ranking.data ?? []).filter((player: { ranking_type: string }) => player.ranking_type === rankingType);
@@ -412,7 +411,7 @@ function WinterFest() {
             <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
               {players.map((player: {user_id:string;display_name:string|null;username:string|null;snowflakes:number;candy_canes:number;score:number}, index:number) => <div key={player.user_id} className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-0">
                 <div className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{index+1}.</span><span className="truncate text-sm font-medium">{player.display_name || player.username || "Gracz"}</span></div>
-                <div className="shrink-0 text-right"><p className="text-sm font-semibold tabular-nums">{Number(player[group.field as "snowflakes" | "candy_canes" | "score"]).toLocaleString("pl-PL")} {group.currency}</p></div>
+                <div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-sm font-semibold tabular-nums">{Number(player[group.field as "snowflakes" | "candy_canes" | "score"]).toLocaleString("pl-PL")} {group.currency === "candy_canes" ? <img src="/winter-candy.svg" alt="laski cukrowe" className="inline-block h-4 w-4" /> : group.currency}</p></div>
               </div>)}
               {ranking.isLoading ? <p className="p-4 text-sm text-muted-foreground">Ładowanie rankingu…</p> : null}
               {!ranking.isLoading && !players.length ? <p className="p-4 text-sm text-muted-foreground">Ranking jest jeszcze pusty.</p> : null}
@@ -422,7 +421,6 @@ function WinterFest() {
       </div> : null}
 
       {tab === "admin" && me?.isAdmin ? <div className="space-y-5">
-        <AdminContentStudio scopeType="event" eventId="winter_fest_2026" />
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
           <h3 className="font-semibold">Przyznaj walutę krajowi</h3>
           <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
@@ -488,9 +486,12 @@ function WinterFest() {
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
-          {quizDraft.options.map((option,i)=><input key={i} className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder={`Odpowiedź ${i+1}`} value={option} onChange={e=>setQuizDraft(d=>({...d,options:d.options.map((v,j)=>j===i?e.target.value:v)}))}/>)}
+          <div className="space-y-2">
+            {quizDraft.options.map((option,i)=><div key={i} className="flex items-center gap-2"><input className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm" placeholder={`Odpowiedź ${i+1}`} value={option} onChange={e=>setQuizDraft(d=>({...d,options:d.options.map((v,j)=>j===i?e.target.value:v)}))}/><Button type="button" size="sm" variant="ghost" disabled={quizDraft.options.length<=2} onClick={()=>setQuizDraft(d=>{const options=d.options.filter((_,j)=>j!==i);const correct=Number(d.correct);return {...d,options,correct:String(correct===i?0:correct>i?correct-1:correct)}})}>Usuń</Button></div>)}
+            <Button type="button" size="sm" variant="outline" disabled={quizDraft.options.length>=4} onClick={()=>setQuizDraft(d=>({...d,options:[...d.options,""]}))}>Dodaj odpowiedź</Button>
+          </div>
           <label className="block text-sm">Poprawna odpowiedź<select className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3" value={quizDraft.correct} onChange={e=>setQuizDraft(d=>({...d,correct:e.target.value}))}>{quizDraft.options.map((o,i)=><option key={i} value={i}>{o.trim()||`Odpowiedź ${i+1}`}</option>)}</select></label>
-          <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
+          <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.length<2 || quizDraft.options.length>4 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
           <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="rounded-xl border border-border/60 p-3 text-sm"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div>)}</div>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
