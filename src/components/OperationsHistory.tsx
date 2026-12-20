@@ -37,12 +37,20 @@ const kindName: Record<string, string> = {
   STRIKE: "Atak rakietowy",
   DEFENSE: "Obrona",
   ADMIN: "Administracja",
+  WINTER_FEST_REWARD: "Nagroda z worka prezentów",
 };
 
 function details(t: TxRow) { return t.details ?? {}; }
 function isPayout(t: TxRow) { return t.kind === "ECONOMY"; }
 function isPurchase(t: TxRow) { return t.kind === "PURCHASE"; }
 function isTransfer(t: TxRow) { return t.kind === "TRANSFER"; }
+function isGiftReward(t: TxRow) { return t.kind === "WINTER_FEST_REWARD"; }
+function giftRewards(t: TxRow): Array<{ name: string; reward_type: string }> {
+  const rewards = details(t).rewards;
+  if (!Array.isArray(rewards)) return [];
+  return rewards.filter((reward): reward is Record<string, unknown> => !!reward && typeof reward === "object")
+    .map((reward) => ({ name: String(reward.name ?? reward.id ?? "Nagroda"), reward_type: String(reward.reward_type ?? "item") }));
+}
 
 function transferInfo(t: TxRow) {
   if (!isTransfer(t)) return null;
@@ -62,6 +70,7 @@ function readableLabel(t: TxRow) {
     return transfer.direction === "out" ? `Wysłano ${resource} do ${transfer.otherName}` : `Otrzymano ${resource} od ${transfer.otherName}`;
   }
   if (isPayout(t)) return "Wypłata dzienna";
+  if (isGiftReward(t)) return "Otworzono worek prezentów";
   if (isPurchase(t)) return t.label.replace(/^Zakup:\s*/i, "");
   return t.label;
 }
@@ -130,7 +139,7 @@ export function OperationsHistory({ rows, title = "Historia operacji" }: { rows:
       {([["all", "Wszystko"], ["payouts", "Wypłaty"], ["purchases", "Zakupy"], ["transfers", "Transfery"]] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setView(key)} className={`min-h-10 rounded-lg border px-3 py-2 text-xs font-medium transition ${view === key ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-muted-foreground hover:bg-secondary/40"}`}>{label}</button>)}
     </div>
     <Panel className="overflow-hidden p-0">
-      {visible.map((t) => { const transfer = transferInfo(t); const purchase = isPurchase(t) ? purchaseInfo(t) : null; const payout = isPayout(t); const amount = big(t.amount_kr || "0"); return <button key={t.id} type="button" onClick={() => setSelected(t)} className="flex min-h-[72px] w-full items-center gap-3 border-b border-border/70 px-3 py-3 text-left transition last:border-0 hover:bg-secondary/30"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{readableLabel(t)}</p><p className="mt-0.5 text-xs text-muted-foreground">{kindName[t.kind] ?? "Operacja"} · {dateTime(t.created_at)}</p>{purchase ? <p className="mt-1 text-xs text-muted-foreground">Ilość: {groupDigits(purchase.qty)} · cena szt.: {fmtKR(purchase.unit)}</p> : null}{transfer ? <p className="mt-1 text-xs text-muted-foreground">{transfer.direction === "out" ? "Do" : "Od"}: {transfer.otherName}</p> : null}{payout ? <p className="mt-1 text-xs text-muted-foreground">Kliknij, aby zobaczyć pełne rozliczenie</p> : null}</div><div className="flex shrink-0 items-center gap-2"><span className={`text-sm font-semibold ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : "text-muted-foreground"}`}>{displayAmount(t)}</span><ChevronRight className="size-4 text-muted-foreground" /></div></button>; })}
+      {visible.map((t) => { const transfer = transferInfo(t); const purchase = isPurchase(t) ? purchaseInfo(t) : null; const payout = isPayout(t); const amount = big(t.amount_kr || "0"); return <button key={t.id} type="button" onClick={() => setSelected(t)} className="flex min-h-[72px] w-full items-center gap-3 border-b border-border/70 px-3 py-3 text-left transition last:border-0 hover:bg-secondary/30"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{readableLabel(t)}</p><p className="mt-0.5 text-xs text-muted-foreground">{kindName[t.kind] ?? "Operacja"} · {dateTime(t.created_at)}</p>{purchase ? <p className="mt-1 text-xs text-muted-foreground">Ilość: {groupDigits(purchase.qty)} · cena szt.: {fmtKR(purchase.unit)}</p> : null}{transfer ? <p className="mt-1 text-xs text-muted-foreground">{transfer.direction === "out" ? "Do" : "Od"}: {transfer.otherName}</p> : null}{payout ? <p className="mt-1 text-xs text-muted-foreground">Kliknij, aby zobaczyć pełne rozliczenie</p> : null}{isGiftReward(t) ? <p className="mt-1 text-xs text-muted-foreground">Nagrody: {giftRewards(t).map((r) => r.name).join(", ")}</p> : null}</div><div className="flex shrink-0 items-center gap-2"><span className={`text-sm font-semibold ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : "text-muted-foreground"}`}>{displayAmount(t)}</span><ChevronRight className="size-4 text-muted-foreground" /></div></button>; })}
       {!visible.length ? <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><History className="size-4" /> Brak operacji dla wybranych filtrów.</div> : null}
     </Panel>
     {ordered.length > 5 ? <Button variant="outline" className="mt-3 w-full min-h-10" onClick={() => setFull((v) => !v)}>{full ? "Pokaż ostatnie 5" : `Pokaż pełną historię (${ordered.length})`}</Button> : null}
