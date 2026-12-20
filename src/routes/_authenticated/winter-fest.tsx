@@ -43,6 +43,7 @@ function WinterFest() {
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [selectedRocketRegionId, setSelectedRocketRegionId] = useState("");
+  const [rocketAttackOpen, setRocketAttackOpen] = useState(false);
   const [selectedRocketSlots, setSelectedRocketSlots] = useState<string[]>([]);
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [adminCountryId, setAdminCountryId] = useState("");
@@ -183,6 +184,7 @@ function WinterFest() {
       toast.success(data?.gift_bags_awarded ? "Mikołaj trafiony! Otrzymujesz 2 worki prezentów." : data?.destroyed?.length ? "Zniszczono 3 budynki. Odbudowa zablokowana na 24 godziny." : "Przedmiot został użyty.");
       setSelectedRocketSlots([]);
       setSelectedRocketRegionId("");
+      setRocketAttackOpen(false);
       await qc.invalidateQueries({ queryKey: ["winter_rocket_targets"] });
       await qc.invalidateQueries({ queryKey: ["regions"] });
       await qc.invalidateQueries({ queryKey: ["winter_inventory"] });
@@ -402,13 +404,13 @@ function WinterFest() {
                 <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : entry.item_id === "rocket" ? <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id,target:{action:"shoot_santa"}})} disabled={useItem.isPending || warsawHour !== 12}>{warsawHour === 12 ? "Wystrzel Mikołaja" : "Mikołaj o 12:00"}</Button>
-                  <Button size="sm" onClick={() => { setSelectedRocketRegionId(""); setSelectedRocketSlots([]); }} disabled={useItem.isPending}>Atakuj budynki</Button>
+                  <Button size="sm" onClick={() => { setSelectedRocketRegionId(""); setSelectedRocketSlots([]); setRocketAttackOpen(true); }} disabled={useItem.isPending}>Atakuj budynki</Button>
                 </div> : <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id})} disabled={useItem.isPending}>Użyj</Button>}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
-          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
-            <div><h3 className="font-semibold">Atak rakietą renifer</h3><p className="text-sm text-muted-foreground">Wybierz jeden region przeciwnika i dokładnie 3 budynki. Odbudowa zajętych slotów będzie zablokowana przez 24 godziny.</p></div>
+          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) && rocketAttackOpen ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">Atak rakietą renifer</h3><p className="text-sm text-muted-foreground">Wybierz jeden region przeciwnika i dokładnie 3 budynki. Odbudowa zajętych slotów będzie zablokowana przez 24 godziny.</p></div><Button size="sm" variant="ghost" onClick={() => setRocketAttackOpen(false)}>Zamknij</Button></div>
             <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedRocketRegionId} onChange={(e) => {setSelectedRocketRegionId(e.target.value);setSelectedRocketSlots([]);}}>
               <option value="">Wybierz region przeciwnika</option>
               {(rocketTargets.data ?? []).map((region) => <option key={region.region_id} value={region.region_id}>{region.country_name} — {region.region_name}</option>)}
