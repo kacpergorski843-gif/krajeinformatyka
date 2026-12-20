@@ -24,6 +24,7 @@ import { Route as AuthenticatedSklepRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSwiatRouteImport } from './routes/_authenticated/swiat'
 import { Route as AuthenticatedTransferRouteImport } from './routes/_authenticated/transfer'
 import { Route as AuthenticatedUmowyRouteImport } from './routes/_authenticated/umowy'
+import { Route as AuthenticatedWinterFestRouteImport } from './routes/_authenticated/winter-fest'
 import { Route as ApiAppVersionRouteImport } from './routes/api.app-version'
 import { Route as AuthenticatedSwiatIdRouteImport } from './routes/_authenticated/swiat.$id'
 
@@ -101,6 +102,11 @@ const AuthenticatedUmowyRoute = AuthenticatedUmowyRouteImport.update({
   path: '/umowy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWinterFestRoute = AuthenticatedWinterFestRouteImport.update({
+  id: '/winter-fest',
+  path: '/winter-fest',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiAppVersionRoute = ApiAppVersionRouteImport.update({
   id: '/api/app-version',
   path: '/api/app-version',
@@ -127,6 +133,8 @@ export interface FileRoutesByFullPath {
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
   '/umowy': typeof AuthenticatedUmowyRoute
+  '/winter-fest': typeof AuthenticatedWinterFestRoute
+  '/winter-fest': typeof AuthenticatedWinterFestRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/_authenticated/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/_authenticated/transfer': typeof AuthenticatedTransferRoute
   '/_authenticated/umowy': typeof AuthenticatedUmowyRoute
+  '/_authenticated/winter-fest': typeof AuthenticatedWinterFestRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/_authenticated/swiat/$id': typeof AuthenticatedSwiatIdRoute
 }
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/_authenticated/swiat'
     | '/_authenticated/transfer'
     | '/_authenticated/umowy'
+    | '/winter-fest'
     | '/api/app-version'
     | '/_authenticated/swiat/$id'
   fileRoutesById: FileRoutesById
@@ -381,6 +391,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSwiatRoute: typeof AuthenticatedSwiatRouteWithChildren
   AuthenticatedTransferRoute: typeof AuthenticatedTransferRoute
   AuthenticatedUmowyRoute: typeof AuthenticatedUmowyRoute
+  AuthenticatedWinterFestRoute: typeof AuthenticatedWinterFestRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -395,6 +406,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSwiatRoute: AuthenticatedSwiatRouteWithChildren,
   AuthenticatedTransferRoute: AuthenticatedTransferRoute,
   AuthenticatedUmowyRoute: AuthenticatedUmowyRoute,
+  AuthenticatedWinterFestRoute: AuthenticatedWinterFestRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
