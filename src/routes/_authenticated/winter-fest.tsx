@@ -61,6 +61,27 @@ function WinterFest() {
       return (data ?? []) as Array<{ claim_key: string; created_at: string }>;
     },
   });
+  const missionCompletions = useQuery({
+    queryKey: ["winter_mission_completions", me?.userId],
+    enabled: !!me,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_mission_completions").select("mission_id,completion_key").eq("user_id", me!.userId);
+      if (error) throw error;
+      return (data ?? []) as Array<{ mission_id: string; completion_key: string }>;
+    },
+  });
+  const claimMission = useMutation({
+    mutationFn: async (missionId: string) => {
+      const { error } = await (supabase as any).rpc("winter_fest_claim_mission", { p_mission_id: missionId });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Odebrano nagrodę za misję");
+      await refresh();
+      await qc.invalidateQueries({ queryKey: ["winter_mission_completions"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const adminPlayers = useQuery({
     queryKey: ["winter_admin_players"],
     enabled: !!me?.isAdmin,
@@ -94,6 +115,7 @@ function WinterFest() {
       toast.success("Misja oznaczona jako ukończona. Nagrody przyznane.");
       await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_claims"] });
+      await qc.invalidateQueries({ queryKey: ["winter_mission_completions"] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -135,17 +157,20 @@ function WinterFest() {
     ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
     : undefined;
   const adminMissionOptions = [...(adminDailyMission ? [adminDailyMission] : []), ...permanentMissions];
-  const isMissionCompleted = (mission: Mission) => (completedClaims.data ?? []).some((claim) =>
-    claim.claim_key === mission.id || (mission.mission_type === "daily" && claim.claim_key === mission.id + ":" + warsawDate)
+  const missionKey = (m: Mission) => m.mission_type === "daily" ? m.id + ":" + warsawDate : m.id;
+  const isMissionClaimed = (m: Mission) => (completedClaims.data ?? []).some((claim) => claim.claim_key === missionKey(m));
+  const isMissionApproved = (m: Mission) => (missionCompletions.data ?? []).some((completion) =>
+    completion.mission_id === m.id && completion.completion_key === missionKey(m)
   );
   const missionCard = (m: Mission) => {
-    const completed = isMissionCompleted(m);
+    const claimed = isMissionClaimed(m);
+    const approved = isMissionApproved(m) || claimed;
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
-        <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs">{completed ? "Ukończona" : "W trakcie"}</span>
-      </div>
+      <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
+      <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>
+        {claimed ? "Odebrano" : "Odbierz"}
+      </Button>
     </article>;
   };
 
