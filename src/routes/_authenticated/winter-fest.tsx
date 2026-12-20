@@ -61,6 +61,12 @@ function WinterFest() {
       return (data ?? []) as Array<{ id: string; display_name: string | null; username: string | null; country_id: string | null }>;
     },
   });
+  const selectedPlayer = (adminPlayers.data ?? []).find((p) => p.id === selectedPlayerId);
+  const adminDailyMission = selectedPlayer?.country_id && dailyMissions.length
+    ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
+    : undefined;
+  const adminMissionOptions = [...(adminDailyMission ? [adminDailyMission] : []), ...permanentMissions];
+
   const refresh = async () => Promise.all([
     qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
     qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
@@ -161,7 +167,7 @@ function WinterFest() {
         <div className="grid gap-3 sm:grid-cols-2">
           {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p><p className="mt-1 text-xs text-muted-foreground">Panel zarządzania — do wdrożenia.</p></div>)}
         </div>
-        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><div><h3 className="font-semibold">Zaliczenie misji graczowi</h3><p className="mt-1 text-sm text-muted-foreground">Wybierz gracza i misję. Zaliczenie oraz przyznanie nagrody nastąpią jednocześnie.</p></div><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{(missions.data ?? []).map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><div><h3 className="font-semibold">Zaliczenie misji graczowi</h3><p className="mt-1 text-sm text-muted-foreground">Wybierz gracza i misję. Zaliczenie oraz przyznanie nagrody nastąpią jednocześnie.</p></div><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
       </div> : null}
     </section>
   </AppShell>;
