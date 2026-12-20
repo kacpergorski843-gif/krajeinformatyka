@@ -42,6 +42,8 @@ function WinterFest() {
   const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "activity">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
+  const [selectedRocketRegionId, setSelectedRocketRegionId] = useState("");
+  const [selectedRocketSlots, setSelectedRocketSlots] = useState<string[]>([]);
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [adminCountryId, setAdminCountryId] = useState("");
   const [adminCurrency, setAdminCurrency] = useState<"snowflakes" | "candy_canes">("snowflakes");
@@ -149,6 +151,15 @@ function WinterFest() {
       return data ?? [];
     },
   });
+  const rocketTargets = useQuery({
+    queryKey: ["winter_rocket_targets", me?.countryId],
+    enabled: !!me?.countryId && tab === "home",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_get_rocket_targets");
+      if (error) throw error;
+      return (data ?? []) as Array<{region_id:string;region_name:string;country_id:string;country_name:string;slots:Array<{id:string;slot_index:number;building:string}>}>;
+    },
+  });
   const inventory = useQuery({
     queryKey: ["winter_inventory", me?.userId],
     enabled: !!me && (tab === "shop" || tab === "home"),
@@ -163,13 +174,17 @@ function WinterFest() {
   const saveLootReward = useMutation({mutationFn:async()=>{let payload:any;try{payload=JSON.parse(lootDraft.payload);}catch{throw new Error("Nieprawidłowy JSON nagrody");}const {error}=await (supabase as any).rpc("winter_fest_admin_save_loot_reward",{p_id:lootDraft.id,p_name:lootDraft.name,p_reward_type:lootDraft.type,p_weight:Number(lootDraft.weight),p_payload:payload,p_active:lootDraft.active});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano nagrodę");await qc.invalidateQueries({queryKey:["winter_loot_pool"]});},onError:e=>toast.error(e.message)});
   const openGift = useMutation({ mutationFn: async (id: string) => { const {data,error}=await (supabase as any).rpc("winter_fest_open_gift_bag",{p_inventory_id:id,p_idempotency_key:crypto.randomUUID()}); if(error) throw error; return data; }, onSuccess: async (data:any) => { setGiftResult(data.rewards || []); setGiftStep(-1); await qc.invalidateQueries({queryKey:["winter_inventory"]}); await qc.invalidateQueries({queryKey:["winter_wallet"]}); }, onError:(e)=>toast.error(e.message) });
   const useItem = useMutation({
-    mutationFn: async (inventoryId: string) => {
-      const { data, error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: inventoryId, p_target: {}, p_idempotency_key: crypto.randomUUID() });
+    mutationFn: async (input: {inventoryId:string;target?:Record<string,unknown>}) => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: input.inventoryId, p_target: input.target ?? {}, p_idempotency_key: crypto.randomUUID() });
       if (error) throw error;
       return data;
     },
     onSuccess: async (data: any) => {
-      toast.success(data?.gift_bags_awarded ? "Mikołaj trafiony! Otrzymujesz 2 worki prezentów." : "Przedmiot został użyty.");
+      toast.success(data?.gift_bags_awarded ? "Mikołaj trafiony! Otrzymujesz 2 worki prezentów." : data?.destroyed?.length ? "Zniszczono 3 budynki. Odbudowa zablokowana na 24 godziny." : "Przedmiot został użyty.");
+      setSelectedRocketSlots([]);
+      setSelectedRocketRegionId("");
+      await qc.invalidateQueries({ queryKey: ["winter_rocket_targets"] });
+      await qc.invalidateQueries({ queryKey: ["regions"] });
       await qc.invalidateQueries({ queryKey: ["winter_inventory"] });
       await qc.invalidateQueries({ queryKey: ["winter_effects"] });
       await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
@@ -244,6 +259,18 @@ function WinterFest() {
       if (error) throw error;
       return (data ?? []) as Array<{id:string;name:string;flag:string|null}>;
     },
+  });
+  const grantHolidayTitle = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_admin_grant_holiday_title", { p_country_id: adminCountryId });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Przyznano tytuł Znawca Świąt: +20% zwykłych zarobków do końca grudnia.");
+      await qc.invalidateQueries({ queryKey: ["winter_admin_players"] });
+    },
+    onError: (e) => toast.error(e.message),
   });
   const countryWalletAdjust = useMutation({
     mutationFn: async () => {
@@ -373,10 +400,36 @@ function WinterFest() {
               const displayName = (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id.replaceAll("_"," "));
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
-                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || (entry.item_id === "rocket" && warsawHour !== 12)}>{entry.item_id === "rocket" ? (warsawHour === 12 ? "Wystrzel Mikołaja" : "Dostępne o 12:00") : "Użyj"}</Button>}
+                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : entry.item_id === "rocket" ? <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id,target:{action:"shoot_santa"}})} disabled={useItem.isPending || warsawHour !== 12}>{warsawHour === 12 ? "Wystrzel Mikołaja" : "Mikołaj o 12:00"}</Button>
+                  <Button size="sm" onClick={() => { setSelectedRocketRegionId(""); setSelectedRocketSlots([]); }} disabled={useItem.isPending}>Atakuj budynki</Button>
+                </div> : <Button size="sm" variant="outline" onClick={() => useItem.mutate({inventoryId:entry.id})} disabled={useItem.isPending}>Użyj</Button>}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
+          {(inventory.data ?? []).some((entry:any) => entry.item_id === "rocket" && entry.quantity > 0) ? <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+            <div><h3 className="font-semibold">Atak rakietą renifer</h3><p className="text-sm text-muted-foreground">Wybierz jeden region przeciwnika i dokładnie 3 budynki. Odbudowa zajętych slotów będzie zablokowana przez 24 godziny.</p></div>
+            <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedRocketRegionId} onChange={(e) => {setSelectedRocketRegionId(e.target.value);setSelectedRocketSlots([]);}}>
+              <option value="">Wybierz region przeciwnika</option>
+              {(rocketTargets.data ?? []).map((region) => <option key={region.region_id} value={region.region_id}>{region.country_name} — {region.region_name}</option>)}
+            </select>
+            {(() => {
+              const region = (rocketTargets.data ?? []).find((r) => r.region_id === selectedRocketRegionId);
+              return region ? <div className="space-y-2">
+                {region.slots.map((slot) => <label key={slot.id} className="flex items-center gap-2 rounded-lg border border-border/60 p-2 text-sm">
+                  <input type="checkbox" checked={selectedRocketSlots.includes(slot.id)} disabled={!selectedRocketSlots.includes(slot.id) && selectedRocketSlots.length >= 3} onChange={(e) => setSelectedRocketSlots((current) => e.target.checked ? [...current,slot.id] : current.filter((id) => id !== slot.id))}/>
+                  <span>{slot.slot_index}. {slot.building.replaceAll("_"," ")}</span>
+                </label>)}
+                <p className="text-xs text-muted-foreground">Wybrane: {selectedRocketSlots.length}/3</p>
+                <Button className="w-full" disabled={selectedRocketSlots.length !== 3 || useItem.isPending} onClick={() => {
+                  const rocket = (inventory.data ?? []).find((entry:any) => entry.item_id === "rocket" && entry.quantity > 0);
+                  if (rocket) useItem.mutate({inventoryId:rocket.id,target:{action:"strike_buildings",region_id:region.region_id,building_ids:selectedRocketSlots}});
+                }}>{useItem.isPending ? "Atakowanie…" : "Wystrzel rakietę — zniszcz 3 budynki"}</Button>
+              </div> : null;
+            })()}
+            {rocketTargets.isLoading ? <p className="text-xs text-muted-foreground">Ładowanie regionów…</p> : null}
+            {!rocketTargets.isLoading && !(rocketTargets.data ?? []).length ? <p className="text-xs text-muted-foreground">Brak dostępnych regionów przeciwnika z trzema budynkami.</p> : null}
+          </div> : null}
         </div>
 
       </div> : null}
@@ -441,6 +494,11 @@ function WinterFest() {
             <input type="number" min="1" max="1000000" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder="Ilość" />
           </div>
           <Button type="button" onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
+          <div className="border-t border-border/60 pt-3 space-y-2">
+            <h4 className="text-sm font-semibold">Tytuł Znawca Świąt</h4>
+            <p className="text-xs text-muted-foreground">+20% wyłącznie do zwykłych zarobków państwa. Tytuł i bonus wygasają 1 stycznia 2027 r. o 00:00 czasu polskiego.</p>
+            <Button type="button" variant="outline" onClick={() => grantHolidayTitle.mutate()} disabled={!adminCountryId || grantHolidayTitle.isPending}>{grantHolidayTitle.isPending ? "Przyznawanie…" : "Przyznaj tytuł wybranemu krajowi"}</Button>
+          </div>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
           <h3 className="font-semibold">Misja dzienna przypisana do kraju</h3>
