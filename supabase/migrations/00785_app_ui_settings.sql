@@ -3,7 +3,7 @@ create table if not exists public.app_ui_settings (
   settings jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users(id),
-  constraint app_ui_settings_key_check check (setting_key ~ '^(nav|page)\\.[a-z0-9_-]+$'),
+  constraint app_ui_settings_key_check check (setting_key ~ '^(nav|page)\.[a-z0-9_-]+$'),
   constraint app_ui_settings_object_check check (jsonb_typeof(settings) = 'object')
 );
 alter table public.app_ui_settings enable row level security;
@@ -45,7 +45,7 @@ begin
   if not exists (select 1 from public.user_roles where user_id = v_uid and role in ('ADMIN','MAIN_ADMIN')) then
     raise exception 'Brak uprawnień administratora';
   end if;
-  if p_setting_key !~ '^(nav|page)\\.[a-z0-9_-]+$' or jsonb_typeof(p_settings) <> 'object' then
+  if p_setting_key !~ '^(nav|page)\.[a-z0-9_-]+$' or jsonb_typeof(p_settings) <> 'object' then
     raise exception 'Nieprawidłowa konfiguracja UI';
   end if;
   if p_setting_key like 'nav.%' then
