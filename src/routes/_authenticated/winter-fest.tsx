@@ -28,6 +28,8 @@ function WinterFest() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("home");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
+  const [giftResult, setGiftResult] = useState<any[]>([]);
+  const [giftStep, setGiftStep] = useState(-1);
   const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "total">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
@@ -82,6 +84,7 @@ function WinterFest() {
       return data ?? [];
     },
   });
+  const openGift = useMutation({ mutationFn: async (id: string) => { const {data,error}=await (supabase as any).rpc("winter_fest_open_gift_bag",{p_inventory_id:id,p_idempotency_key:crypto.randomUUID()}); if(error) throw error; return data; }, onSuccess: async (data:any) => { setGiftResult(data.rewards || []); setGiftStep(-1); await qc.invalidateQueries({queryKey:["winter_inventory"]}); await qc.invalidateQueries({queryKey:["winter_wallet"]}); }, onError:(e)=>toast.error(e.message) });
   const useItem = useMutation({
     mutationFn: async (inventoryId: string) => {
       const { error } = await (supabase as any).rpc("winter_fest_use_item", { p_inventory_id: inventoryId, p_target: {}, p_idempotency_key: crypto.randomUUID() });
@@ -292,7 +295,7 @@ function WinterFest() {
               const item = shopItems.find((candidate) => candidate.id === entry.item_id);
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div><p className="font-medium">{item?.name ?? entry.item_id}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
-                <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || entry.item_id === "gift" || entry.item_id === "rocket"}>{entry.item_id === "gift" ? "Wkrótce" : entry.item_id === "rocket" ? "Wybierz budynki" : useItem.isPending ? "Używanie…" : "Użyj"}</Button>
+                {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : <Button size="sm" variant="outline" onClick={() => useItem.mutate(entry.id)} disabled={useItem.isPending || entry.item_id === "rocket"}>{entry.item_id === "rocket" ? "Wybierz budynki" : "Użyj"}</Button>}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
@@ -408,6 +411,7 @@ function WinterFest() {
         </div>
       </div> : null}
       {giftOddsOpen ? <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{["1 BLN KR|29%","2 BLN KR|20%","5 BLN KR|10%","10 BLN KR|5%","5 OPL|10%","10 OPL|5%","Rakieta poziomu I|8%","Rakieta poziomu II|5%","Rakieta poziomu III|3%","Fabryka prezentów|2%","Świąteczna wytwórnia węgla|2%","Władca Zimy|1%"].map((x) => <div key={x} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{x.split("|")[0]}</span><b>{x.split("|")[1]}</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
+      {giftResult.length > 0 ? <div className="fixed inset-0 z-[90] flex items-center justify-center bg-background p-5"><div className="w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <div className="rounded-3xl border bg-card p-8"><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{giftResult[giftStep]?.name}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p></div>}<Button className="mt-5 w-full" disabled={giftStep < 0} onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}>{giftStep < 2 ? "Następna nagroda" : "Zakończ"}</Button></div></div> : null}
     </section>
   </AppShell>;
 }
