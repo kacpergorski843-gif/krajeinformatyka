@@ -1847,3 +1847,38 @@ button:active:not(:disabled),
     0 0 12px rgba(153, 213, 250, .9),
     0 0 22px rgba(133, 198, 239, .55);
 }
+
+
+/* Winter Fest country title: icy diamond glow with a restrained violet glitch shimmer. */
+.winter-holiday-title {
+  position: relative;
+  isolation: isolate;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(105deg, #8eeaff 0%, #d8c8ff 28%, #ffffff 48%, #9a8bff 68%, #78e5ff 88%);
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 0 3px rgba(110, 205, 255, .9)) drop-shadow(0 0 9px rgba(145, 105, 255, .65));
+  animation: winter-title-glow 3.2s ease-in-out infinite, winter-title-glitch 6s steps(1, end) infinite;
+}
+.winter-holiday-title span:first-child,
+.winter-holiday-title span:last-child {
+  color: #b8a7ff;
+  text-shadow: 0 0 5px rgba(150, 125, 255, .95), 0 0 12px rgba(92, 207, 255, .8);
+}
+@keyframes winter-title-glow {
+  0%, 100% { background-position: 0% 50%; filter: drop-shadow(0 0 3px rgba(110, 205, 255, .8)) drop-shadow(0 0 8px rgba(145, 105, 255, .55)); }
+  50% { background-position: 100% 50%; filter: drop-shadow(0 0 5px rgba(110, 205, 255, 1)) drop-shadow(0 0 13px rgba(145, 105, 255, .85)); }
+}
+@keyframes winter-title-glitch {
+  0%, 92%, 94%, 100% { transform: translateX(0); text-shadow: none; }
+  93% { transform: translateX(1px); text-shadow: -1px 0 rgba(83, 220, 255, .9), 1px 0 rgba(177, 108, 255, .9); }
+  95% { transform: translateX(-1px); text-shadow: 1px 0 rgba(83, 220, 255, .9), -1px 0 rgba(177, 108, 255, .9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-holiday-title { animation: none; }
+}
