@@ -424,7 +424,7 @@ function Arsenal() {
 
           {step === 5 ? (
             <div className="launch-summary space-y-3 text-sm">
-              <Row k="Rakieta" v={missile ? (MISSILE_LABELS[missile] ?? missile) : ""} />
+              <Row k="Rakieta" v={missile ? (missile === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[missile]) : ""} />
               <Row k="Ilość" v={units(count)} />
               <Row k="Państwo" v={targetCountryName} />
               <Row k="Region" v={region?.name ?? ""} />
@@ -456,7 +456,7 @@ function Arsenal() {
                 </div>
                 <div className="launch-command-details">
                   <p className="label-hud">Potwierdź rozkaz</p>
-                  <p className="launch-command-name">{missile ? MISSILE_LABELS[missile] : "Brak uzbrojenia"}</p>
+                  <p className="launch-command-name">{missile ? (missile === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[missile]) : "Brak uzbrojenia"}</p>
                   <div className="launch-command-lines">
                     <Row k="Cel" v={`${targetCountryName} / ${region?.name ?? "—"}`} />
                     <Row k="Liczba" v={`${units(count)} szt.`} />
@@ -527,7 +527,7 @@ function Arsenal() {
           <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3">
             <div className="min-w-0">
               <p className="truncate text-sm">
-                {MISSILE_LABELS[s.missile_code]} — region {s.region_name}
+                {s.missile_code === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[s.missile_code]} — region {s.region_name}
               </p>
               <p className="text-inactive text-[11px]">{dateTime(s.created_at)}</p>
             </div>
@@ -560,7 +560,7 @@ function Arsenal() {
               </DialogHeader>
               {result ? <MissileFlight heavy={missile === "missile_3"} intercepted={(result.impacts ?? 0) === 0 && (result.intercepted ?? 0) > 0} /> : <div className="launch-sending" role="status"><LoaderCircle className="size-8 animate-spin" /><span>Oczekiwanie na potwierdzenie wystrzału</span></div>}
               <div className="launch-flight-telemetry">
-                <div><span>Rakieta</span><strong>{missile ? MISSILE_LABELS[missile] : "—"}</strong></div>
+                <div><span>Rakieta</span><strong>{missile ? (missile === "reindeer_rocket" ? "Rakieta Renifera" : MISSILE_LABELS[missile]) : "—"}</strong></div>
                 <div><span>Liczba</span><strong>{units(result?.launched ?? count)} szt.</strong></div>
                 <div><span>Cel</span><strong title={region?.name}>{region?.name ?? "—"}</strong></div>
               </div>
