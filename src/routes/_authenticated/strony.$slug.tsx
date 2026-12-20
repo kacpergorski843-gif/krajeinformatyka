@@ -7,12 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/strony/$slug")({ component: CustomPage });
 type Block = { type: string; text?: string; label?: string; value?: string; href?: string };
 function CustomPage() {
-  const { slug } = Route.useParams();
+  const { slug: routeSlug } = Route.useParams();
+  const isEventPage = routeSlug.startsWith("winter-fest--");
+  const slug = isEventPage ? routeSlug.slice("winter-fest--".length) : routeSlug;
   const { data: me } = useQuery(meQuery);
   const page = useQuery({
-    queryKey: ["custom_page", slug],
+    queryKey: ["custom_page", isEventPage ? "event" : "global", slug],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("admin_content_pages").select("title,description,access_level,blocks").eq("slug", slug).eq("scope_type", "global").eq("scope_id", "global").eq("status", "published").maybeSingle();
+      const { data, error } = await (supabase as any).from("admin_content_pages").select("title,description,access_level,blocks").eq("slug", slug).eq("scope_type", isEventPage ? "event" : "global").eq("scope_id", isEventPage ? "winter_fest_2026" : "global").eq("status", "published").maybeSingle();
       if (error) throw error;
       if (!data || (data.access_level === "admin" && !me?.isAdmin)) return null;
       return data as { title: string; description: string; access_level: string; blocks: Block[] };
@@ -31,7 +33,7 @@ function CustomPage() {
         {block.type === "notice" ? <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm leading-relaxed">{block.text}</div> : null}
         {block.type === "divider" ? <hr className="border-border"/> : null}
         {block.type === "stat" ? <div className="inline-flex min-w-32 flex-col rounded-2xl border border-border p-4"><span className="text-xs text-muted-foreground">{block.label}</span><strong className="mt-1 text-2xl">{block.value}</strong></div> : null}
-        {block.type === "button" && block.href?.startsWith("/") ? <Link to={block.href as never} className="inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90">{block.label || "Otwórz"} →</Link> : null}
+        {block.type === "button" && block.href?.startsWith("/") && !block.href.startsWith("//") ? <Link to={block.href as never} className="inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90">{block.label || "Otwórz"} →</Link> : null}
       </section>)}</> : null}
     </div>
   </AppShell>;
