@@ -105,15 +105,6 @@ function MyCountry() {
           <Panel className="p-4"><p className="text-sm">Ładowanie państwa…</p></Panel>
         ) : countriesError ? (
           <Panel className="p-4"><p className="text-sm font-semibold">Nie udało się wczytać państwa</p><p className="mt-2 text-sm text-muted-foreground">{countriesError.message}</p></Panel>
-        ) : !me.isMainAdmin ? (
-          <Panel className="p-4">
-          <p className="text-sm font-semibold">Nie masz jeszcze przypisanego państwa</p>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Poproś administratora gry o przypisanie państwa do Twojego konta. Do tego czasu możesz
-            przeglądać <Link to="/swiat" className="text-primary">świat</Link> i{" "}
-            <Link to="/ranking" className="text-primary">ranking</Link>.
-          </p>
-          </Panel>
         ) : null}
         {!me.isMainAdmin ? <SuggestCountryPanel userId={me.userId} /> : null}
         {claimPanel}
