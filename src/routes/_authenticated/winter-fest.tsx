@@ -61,11 +61,6 @@ function WinterFest() {
       return (data ?? []) as Array<{ id: string; display_name: string | null; username: string | null; country_id: string | null }>;
     },
   });
-  const selectedPlayer = (adminPlayers.data ?? []).find((p) => p.id === selectedPlayerId);
-  const adminDailyMission = selectedPlayer?.country_id && dailyMissions.length
-    ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
-    : undefined;
-  const adminMissionOptions = [...(adminDailyMission ? [adminDailyMission] : []), ...permanentMissions];
 
   const refresh = async () => Promise.all([
     qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
@@ -98,6 +93,11 @@ function WinterFest() {
   const dailyMission = me?.countryId && dailyMissions.length
     ? dailyMissions[[...(me.countryId + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
     : undefined;
+  const selectedPlayer = (adminPlayers.data ?? []).find((p) => p.id === selectedPlayerId);
+  const adminDailyMission = selectedPlayer?.country_id && dailyMissions.length
+    ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
+    : undefined;
+  const adminMissionOptions = [...(adminDailyMission ? [adminDailyMission] : []), ...permanentMissions];
   const isMissionCompleted = (mission: Mission) => (completedClaims.data ?? []).some((claim) =>
     claim.claim_key === mission.id || (mission.mission_type === "daily" && claim.claim_key === mission.id + ":" + warsawDate)
   );
