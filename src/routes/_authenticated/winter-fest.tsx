@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminContentStudio } from "@/components/admin/AdminContentStudio";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -293,7 +294,7 @@ function WinterFest() {
       </div> : null}
 
       {tab === "admin" && me?.isAdmin ? <div className="space-y-5">
-
+        <AdminContentStudio eventId="winter_fest_2026" />
         <div className="grid gap-3 sm:grid-cols-2">
           {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p></div>)}
         </div>
