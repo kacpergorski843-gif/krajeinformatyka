@@ -351,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUmowyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/winter-fest': {
+      id: '/_authenticated/winter-fest'
+      path: '/winter-fest'
+      fullPath: '/winter-fest'
+      preLoaderRoute: typeof AuthenticatedWinterFestRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/app-version': {
       id: '/api/app-version'
       path: '/api/app-version'
