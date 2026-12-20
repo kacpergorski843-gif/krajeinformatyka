@@ -383,7 +383,7 @@ function WinterFest() {
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
               
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
-                <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️" : "laski cukrowe"}</span></p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
+                <div><p className="font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">{item.currency === "snowflakes" ? "❄️ płatki śniegu" : "🍬 laski cukrowe"}</span>{item.secondary_price ? <span className="block text-xs font-normal text-muted-foreground">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? "❄️ płatki śniegu" : "🍬 laski cukrowe"}</span> : null}</p><p className="text-xs text-muted-foreground">W ekwipunku: {owned}</p></div>
                 <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
               </div>
             </article>;
