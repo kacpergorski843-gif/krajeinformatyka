@@ -348,7 +348,7 @@ function WinterFest() {
             <input type="number" min="1" max="1000000" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder="Ilość" />
           </div>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminReason} onChange={(e) => setAdminReason(e.target.value)} placeholder="Powód (opcjonalnie)" maxLength={300} />
-          <Button onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || !adminReason.trim() || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
+          <Button onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
           <h3 className="font-semibold">Misja dzienna przypisana do kraju</h3>
