@@ -1847,3 +1847,43 @@ button:active:not(:disabled),
     0 0 12px rgba(153, 213, 250, .9),
     0 0 22px rgba(133, 198, 239, .55);
 }
+
+
+/* Winter Fest — lodowy błękit, śnieżna biel, stalowy granat i chłodny szary. */
+.winter-fest-theme {
+  --wf-ice: #a9dff5;
+  --wf-snow: #f7fcff;
+  --wf-navy: #263d56;
+  --wf-gray: #aebdca;
+  color: var(--wf-snow);
+}
+.winter-fest-theme h2,
+.winter-fest-theme h3 { color: var(--wf-snow); }
+.winter-fest-theme article,
+.winter-fest-theme > div > .rounded-2xl,
+.winter-fest-theme .rounded-xl {
+  border-color: color-mix(in srgb, var(--wf-gray) 34%, transparent);
+  background: color-mix(in srgb, var(--wf-navy) 78%, #101d2b);
+}
+.winter-fest-theme .text-muted-foreground { color: var(--wf-gray); }
+.winter-fest-theme .bg-secondary { background: color-mix(in srgb, var(--wf-navy) 82%, white 18%); color: var(--wf-snow); }
+.winter-fest-theme .winter-fest-snow {
+  border: 1px solid color-mix(in srgb, var(--wf-ice) 48%, transparent);
+  background: color-mix(in srgb, var(--wf-ice) 13%, var(--wf-navy));
+}
+.winter-fest-theme .winter-fest-candy {
+  border: 1px solid color-mix(in srgb, var(--wf-gray) 48%, transparent);
+  background: color-mix(in srgb, var(--wf-gray) 13%, var(--wf-navy));
+}
+.winter-fest-theme button {
+  border-color: color-mix(in srgb, var(--wf-ice) 35%, var(--wf-navy));
+}
+.winter-fest-theme button:not([data-variant="outline"]) {
+  background: var(--wf-ice);
+  color: #172b3e;
+}
+.winter-fest-theme input {
+  border-color: color-mix(in srgb, var(--wf-gray) 50%, transparent);
+  background: #172b3e;
+  color: var(--wf-snow);
+}
