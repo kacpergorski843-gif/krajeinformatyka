@@ -13,7 +13,6 @@ import { useServerFn } from "@tanstack/react-start";
 const SHOW_NAV_ICONS = false;
 
 const NAV = [
-  { to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true },
   { to: "/panstwo", label: "Państwo", icon: Landmark },
   { to: "/swiat", label: "Świat", icon: Globe2 },
   { to: "/regiony", label: "Regiony", icon: Map },
@@ -65,7 +64,11 @@ export function AppShell({ me, title, children }: {
 
   const hiddenApps = me?.isMainAdmin ? [] : (maintenanceMode.data?.hiddenApps ?? []);
   const visibleNav = NAV.filter((item) => !hiddenApps.includes(item.to));
-  const items = me?.isAdmin ? [...visibleNav, { to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : visibleNav;
+  const items = [
+    ...visibleNav,
+    ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
+    { to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true },
+  ];
 
 
   const isInMaintenance = (path: string) => me?.isMainAdmin !== true && (
