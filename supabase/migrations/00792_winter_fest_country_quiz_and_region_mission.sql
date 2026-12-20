@@ -74,14 +74,14 @@ create or replace function public.winter_fest_check_all_regions_named()
 returns trigger language plpgsql security definer set search_path='public' as $$
 declare c uuid;
 begin
- c:=coalesce(new.country_id,old.country_id);
+ c:=new.country_id;
  if c is not null and exists(select 1 from public.regions where country_id=c)
  and not exists(select 1 from public.regions where country_id=c and name ~* '^Region[[:space:]]+[0-9]+$') then
   insert into public.winter_fest_mission_completions(user_id,mission_id,completion_key)
   select p.id,'daily_regions','daily_regions:'||(now() at time zone 'Europe/Warsaw')::date from public.profiles p where p.country_id=c
   on conflict do nothing;
  end if;
- return coalesce(new,old);
+ return new;
 end $$;
 drop trigger if exists winter_fest_regions_named on public.regions;
 create trigger winter_fest_regions_named after update of name on public.regions for each row execute function public.winter_fest_check_all_regions_named();
