@@ -105,18 +105,27 @@ function WinterFest() {
     </article>
   );
   return <AppShell me={me ?? null} title="Winter Fest">
-    <section aria-label="Winter Fest" className="winter-fest-theme space-y-6">
+    <section aria-label="Winter Fest" className="winter-fest-theme winter-wonderland space-y-6">
+      <header className="ww-hero">
+        <div className="ww-hero-stars" aria-hidden="true">✦　·　❄　·　✧　·　❄　·　✦</div>
+        <p className="ww-eyebrow">20 GRUDNIA · KRAINA WIECZNEJ ZIMY</p>
+        <h2>Winter Wonderland</h2>
+        <p className="ww-tagline">Przekrocz granicę codzienności. Tu zaczyna się magia zimy.</p>
+        <div className="ww-hero-rule"><span>❄</span></div>
+        <p className="ww-hero-caption">TWOJA ŚWIĄTECZNA PODRÓŻ</p>
+      </header>
+      <div className="ww-section-intro"><span>01 / TWOJE ZASOBY</span><i>To, co udało Ci się odnaleźć w tej krainie</i></div>
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border winter-fest-snow p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
         <div className="rounded-2xl border winter-fest-candy p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
       </div>
-      <div className="rounded-2xl border border-border/70 bg-card/70 p-4 sm:flex sm:items-center sm:justify-between">
+      <div className="ww-daily rounded-2xl border p-4 sm:flex sm:items-center sm:justify-between">
         <div><h2 className="font-semibold">Dzienna nagroda</h2><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /> za logowanie każdego dnia.</p></div>
         <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>Odbierz Daily</Button>
       </div>
-      <div><h2 className="mb-3 text-lg font-semibold">Misje dzienne</h2><div className="grid gap-3 md:grid-cols-2">{dailyMissions.map(missionCard)}</div></div>
-      <div><h2 className="mb-3 text-lg font-semibold">Misje stałe</h2><div className="grid gap-3 md:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
-      <div><h2 className="mb-3 text-lg font-semibold">{me?.isAdmin ? "Zgłoszenia do akceptacji" : "Moje zgłoszenia"}</h2>
+      <div><div className="ww-section-intro"><span>02 / CODZIENNE ODKRYCIA</span><i>Nowe ślady pojawiają się każdego dnia</i></div><h2 className="mb-3 text-lg font-semibold">Misje dzienne</h2><div className="grid gap-3 md:grid-cols-2">{dailyMissions.map(missionCard)}</div></div>
+      <div><div className="ww-section-intro"><span>03 / WIELKIE WYZWANIA</span><i>Niektóre historie zapisują się na zawsze</i></div><h2 className="mb-3 text-lg font-semibold">Misje stałe</h2><div className="grid gap-3 md:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
+      <div><div className="ww-section-intro"><span>04 / DZIENNIK PODRÓŻY</span><i>Ślad Twoich dokonań w Winter Wonderland</i></div><h2 className="mb-3 text-lg font-semibold">{me?.isAdmin ? "Zgłoszenia do akceptacji" : "Moje zgłoszenia"}</h2>
         <div className="space-y-2">{ownSubmissions.filter((s) => me?.isAdmin ? s.status === "pending" : true).map((s) => {
           const mission = missions.data?.find((m) => m.id === s.mission_id);
           return <div key={s.id} className="rounded-xl border border-border/70 bg-card/60 p-3">
