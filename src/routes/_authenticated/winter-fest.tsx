@@ -195,10 +195,9 @@ function WinterFest() {
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
         </div>
-        <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
-
-          {!dailyClaim.data ? <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div> : null}
-        </div>
+        {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
+        </div> : null}
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
 
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
