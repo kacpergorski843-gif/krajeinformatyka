@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminContentStudio } from "@/components/admin/AdminContentStudio";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
@@ -731,7 +732,8 @@ function AdminPanel() {
                 <SelectItem value="history">Historia / Audyt</SelectItem>
                 <SelectItem value="update4">Przejęcie regionów</SelectItem>
                 {me?.isMainAdmin ? <SelectItem value="testEnvironment">Środowisko testowe</SelectItem> : null}
-                {me?.isMainAdmin ? <SelectItem value="maintenance">Tryb konserwacji</SelectItem> : null}
+                {me?.isMainAdmin ? <SelectItem value="maintenance">Tryb konserwacji</SelectItem>
+                <SelectItem value="content">Strony i UI</SelectItem> : null}
               </SelectContent>
             </Select>
           </div>
@@ -759,6 +761,7 @@ function AdminPanel() {
           <TabsContent value="update4"><Update4Tools /></TabsContent>
           {me?.isMainAdmin ? <TabsContent value="testEnvironment"><TestCountryEnvironmentTab /></TabsContent> : null}
           {me?.isMainAdmin ? <TabsContent value="maintenance"><MaintenanceTab /></TabsContent> : null}
+          <TabsContent value="content"><AdminContentStudio /></TabsContent>
         </Tabs>
       </div>
     </AppShell>
