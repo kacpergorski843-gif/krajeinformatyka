@@ -1,3 +1,5 @@
+alter table public.winter_fest_inventory drop constraint if exists winter_fest_inventory_item_id_fkey;
+
 create or replace function public.winter_fest_open_gift_bag(p_inventory_id uuid, p_idempotency_key text)
 returns jsonb language plpgsql security definer set search_path to 'public','auth' as $function$
 declare
