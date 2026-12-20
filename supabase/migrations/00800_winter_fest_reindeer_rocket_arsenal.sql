@@ -113,3 +113,7 @@ $$;
 revoke all on function public.launch_reindeer_rocket(uuid,uuid,uuid[]) from public,anon;
 grant execute on function public.launch_reindeer_rocket(uuid,uuid,uuid[]) to authenticated;
 notify pgrst,'reload schema';
+
+update public.winter_fest_shop_items
+set description='Osobna Rakieta Renifera. Po zakupie trafia do Arsenału, niszczy dokładnie 3 budynki w jednym wrogim regionie i blokuje odbudowę tych slotów na 24 godziny. Limit zakupu: 2 dziennie.', updated_at=now()
+where event_id='winter_fest_2026' and id='rocket';
