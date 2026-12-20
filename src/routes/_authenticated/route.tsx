@@ -81,6 +81,9 @@ function AuthenticatedLayout() {
       "shop_items",
       "transactions",
       "user_roles",
+      "winter_fest_wallets",
+      "winter_fest_missions",
+      "winter_fest_mission_submissions",
     ] as const;
 
     let channel = supabase.channel("authenticated-game-realtime");
@@ -111,6 +114,9 @@ function AuthenticatedLayout() {
             shop_items: [["shop_items"], ["admin_shop_items"]],
             transactions: [["transactions"]],
             user_roles: [["me"], ["admin_users"]],
+            winter_fest_wallets: [["winter_wallet"]],
+            winter_fest_missions: [["winter_missions"]],
+            winter_fest_mission_submissions: [["winter_submissions"]],
           };
 
           for (const queryKey of keysByTable[table] ?? []) {
