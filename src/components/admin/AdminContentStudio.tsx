@@ -5,6 +5,7 @@ import { Plus, Save, Trash2, Eye, EyeOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
+// Shared editor for global pages and event-specific content.
 type BlockType = "heading" | "text" | "notice" | "button" | "divider" | "stat";
 type ContentBlock = { id: string; type: BlockType; text?: string; label?: string; value?: string; href?: string };
 type ContentPage = { id: string; scope_type: "global" | "event"; scope_id: string; slug: string; title: string; description: string; status: "draft" | "published" | "archived"; access_level: "public" | "authenticated" | "admin"; sort_order: number; blocks: ContentBlock[] };
