@@ -105,10 +105,10 @@ function WinterFest() {
     </article>
   );
   return <AppShell me={me ?? null} title="Winter Fest">
-    <section aria-label="Winter Fest" className="space-y-6">
+    <section aria-label="Winter Fest" className="winter-fest-theme space-y-6">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-sky-300/20 bg-sky-300/5 p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
-        <div className="rounded-2xl border border-pink-300/20 bg-pink-300/5 p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
+        <div className="rounded-2xl border winter-fest-snow p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
+        <div className="rounded-2xl border winter-fest-candy p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
       </div>
       <div className="rounded-2xl border border-border/70 bg-card/70 p-4 sm:flex sm:items-center sm:justify-between">
         <div><h2 className="font-semibold">Dzienna nagroda</h2><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /> za logowanie każdego dnia.</p></div>
