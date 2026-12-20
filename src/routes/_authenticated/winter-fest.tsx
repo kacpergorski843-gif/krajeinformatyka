@@ -125,9 +125,7 @@ function WinterFest() {
 
       {tab === "home" ? <div className="space-y-5">
         <div className="overflow-hidden rounded-2xl border border-border/70 bg-card p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Wydarzenie świąteczne</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Winter Fest</h2>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">Zbieraj świąteczne waluty, wykonuj misje i zdobywaj wyjątkowe przedmioty. Event trwa do 31 grudnia 2026.</p>
           
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -135,35 +133,34 @@ function WinterFest() {
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
         </div>
         <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
-          <div><h3 className="font-semibold">Dzienna nagroda</h3><p className="mt-1 text-sm text-muted-foreground">50 ❄️ i 10 lasek cukrowych za codzienne logowanie.</p></div>
+
           <Button className="mt-3 sm:mt-0" onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Odbierz Daily"}</Button>
         </div>
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3">
-          <div><h3 className="text-lg font-semibold">Misja dnia</h3><p className="text-sm text-muted-foreground">Jedna wspólna misja dla wszystkich graczy z Twojego kraju. Zmienia się codziennie.</p></div>
+
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
         </div>
-        <div className="space-y-3"><div><h3 className="text-lg font-semibold">Misje stałe</h3><p className="text-sm text-muted-foreground">Wszystkie dostępne misje, do wykonania jednorazowo.</p></div><div className="grid gap-3 md:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
+
       </div> : null}
 
       {tab === "shop" ? <div className="space-y-4">
-        <div><h2 className="text-xl font-semibold">Sklep Winter Fest</h2><p className="mt-1 text-sm text-muted-foreground">Przedmioty kupowane za waluty eventowe.</p></div>
+
         <div className="grid gap-3 sm:grid-cols-2">
           {shopItems.map((item) => <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4"><div className="flex items-start justify-between gap-3"><h3 className="font-semibold">{item.name}</h3><span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs">Wkrótce</span></div><p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p><div className="mt-4 border-t border-border/70 pt-3"><p className="font-semibold tabular-nums">{item.price} <span className="text-xs font-normal text-muted-foreground">{item.currency}</span></p></div></article>)}
         </div>
-        <p className="text-xs text-muted-foreground">Zakupy i ekwipunek zostaną uruchomione po dopracowaniu zasad przedmiotów.</p>
       </div> : null}
 
       {tab === "ranking" ? <div className="space-y-4">
-        <div><h2 className="text-xl font-semibold">Ranking Winter Fest</h2><p className="mt-1 text-sm text-muted-foreground">Zestawienie najbardziej aktywnych uczestników.</p></div>
-        <div className="rounded-2xl border border-border/70 bg-card px-4 py-10 text-center"><p className="font-medium">Ranking w przygotowaniu</p><p className="mt-1 text-sm text-muted-foreground">Punkty aktywności będą naliczane w tle. W rankingu zobaczysz pozycje i nazwy graczy, bez liczby punktów.</p></div>
+
+
       </div> : null}
 
       {tab === "admin" && me?.isAdmin ? <div className="space-y-5">
-        <div><h2 className="text-xl font-semibold">Panel administracyjny</h2><p className="mt-1 text-sm text-muted-foreground">Zarządzanie eventem Winter Fest.</p></div>
+
         <div className="grid gap-3 sm:grid-cols-2">
-          {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p><p className="mt-1 text-xs text-muted-foreground">Panel zarządzania — do wdrożenia.</p></div>)}
+          {["Waluty graczy", "Przedmioty i ekwipunek", "Nagrody i szanse losowań", "Ranking aktywności"].map((label) => <div key={label} className="rounded-2xl border border-border/70 bg-card p-4"><p className="font-medium">{label}</p></div>)}
         </div>
-        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><div><h3 className="font-semibold">Zaliczenie misji graczowi</h3><p className="mt-1 text-sm text-muted-foreground">Wybierz gracza i misję. Zaliczenie oraz przyznanie nagrody nastąpią jednocześnie.</p></div><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
+        <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3"><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
       </div> : null}
     </section>
   </AppShell>;
