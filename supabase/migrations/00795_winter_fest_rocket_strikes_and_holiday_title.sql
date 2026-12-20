@@ -275,7 +275,7 @@ language plpgsql
 security definer
 set search_path = public, auth
 as $$
-declare v_admin uuid := auth.uid(); v_role text; v_title_end timestamptz := timestamptz '2027-01-01 00:00:00+01';
+declare v_admin uuid := auth.uid(); v_role text; v_title_end timestamptz := timestamptz '2027-01-01 00:00:00+01'; v_inserted integer;
 begin
   select role::text into v_role from public.user_roles
   where user_id = v_admin and role in ('ADMIN','MAIN_ADMIN')
@@ -287,11 +287,9 @@ begin
   insert into public.winter_fest_country_titles(country_id,title_id,title_name,bonus_percent,expires_at,granted_by)
   values(p_country_id,'holiday_expert','Znawca Świąt',20,v_title_end,v_admin)
   on conflict(country_id,title_id) do nothing;
-
-  if not exists(select 1 from public.winter_fest_country_titles where country_id=p_country_id and title_id='holiday_expert' and granted_at > now()-interval '2 seconds') then
-    if exists(select 1 from public.winter_fest_country_titles where country_id=p_country_id and title_id='holiday_expert' and granted_by=v_admin and granted_at <= now()-interval '2 seconds') then
-      return jsonb_build_object('status','already_granted','title','Znawca Świąt');
-    end if;
+  get diagnostics v_inserted = row_count;
+  if v_inserted = 0 then
+    return jsonb_build_object('status','already_granted','title','Znawca Świąt');
   end if;
 
   insert into public.economy_bonuses(percent,starts_at,ends_at,created_by,country_id)
