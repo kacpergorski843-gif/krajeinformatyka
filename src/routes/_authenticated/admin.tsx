@@ -14,6 +14,7 @@ import {
   CircleDollarSign,
   Construction,
   History,
+  LayoutDashboard,
   PackagePlus,
   Radar,
   Rocket,
