@@ -53,7 +53,8 @@ function AuthPage() {
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault(); const formData = new FormData(e.currentTarget as HTMLFormElement); const enteredUsername = String(formData.get("username") ?? username); const enteredPassword = String(formData.get("password") ?? password); setUsername(enteredUsername); setPassword(enteredPassword); const clean = normalizeUsername(enteredUsername); if (clean.length < 3) { toast.error("Nazwa użytkownika musi mieć co najmniej 3 znaki (litery, cyfry, . _ -)"); usernameRef.current?.focus(); return; }
-    if (mode === "signup" && countryName.trim().length < 2) { toast.error("Podaj nazwę proponowanego państwa (minimum 2 znaki)"); return; }\n    const email = `${clean}@${EMAIL_DOMAIN}`; const legacyEmail = `${clean}@${LEGACY_EMAIL_DOMAIN}`; setBusy(true);
+    if (mode === "signup" && countryName.trim().length < 2) { toast.error("Podaj nazwę proponowanego państwa (minimum 2 znaki)"); return; }
+    const email = `${clean}@${EMAIL_DOMAIN}`; const legacyEmail = `${clean}@${LEGACY_EMAIL_DOMAIN}`; setBusy(true);
     try {
       const { supabase } = await import("@/integrations/supabase/client");
       if (mode === "login") { let { error } = await supabase.auth.signInWithPassword({ email, password: enteredPassword }); if (error) { const legacy = await supabase.auth.signInWithPassword({ email: legacyEmail, password: enteredPassword }); error = legacy.error; } if (error) throw new Error(error.message.toLowerCase().includes("invalid login") ? "Nieprawidłowa nazwa użytkownika lub hasło" : error.message); toast.success("Zalogowano"); goNext(); }
