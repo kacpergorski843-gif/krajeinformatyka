@@ -27,6 +27,7 @@ function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("home");
+  const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "total">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
@@ -304,7 +305,7 @@ function WinterFest() {
           {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string}) => {
             const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
             return <article key={item.id} className="rounded-2xl border border-border/70 bg-card p-4">
-              <h3 className="font-semibold">{item.name}</h3>
+              <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} className="h-6 w-6 rounded-full border border-border text-xs">i</button> : null}</div>
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
               {(() => { const ownedEntry = (inventory.data ?? []).find((entry: {id:string;item_id:string;quantity:number}) => entry.item_id === item.id && entry.quantity > 0); return ownedEntry ? <Button className="mt-3 w-full" variant="outline" size="sm" onClick={() => useItem.mutate(ownedEntry.id)} disabled={useItem.isPending || item.id === "gift"}>{item.id === "gift" ? "Pula nagród nieaktywna" : useItem.isPending ? "Używanie…" : "Użyj z ekwipunku"}</Button> : null; })()}
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
@@ -406,6 +407,7 @@ function WinterFest() {
           </div> : null}
         </div>
       </div> : null}
+      {giftOddsOpen ? <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{["1 BLN KR|29%","2 BLN KR|20%","5 BLN KR|10%","10 BLN KR|5%","5 OPL|10%","10 OPL|5%","Rakieta poziomu I|8%","Rakieta poziomu II|5%","Rakieta poziomu III|3%","Fabryka prezentów|2%","Świąteczna wytwórnia węgla|2%","Władca Zimy|1%"].map((x) => <div key={x} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{x.split("|")[0]}</span><b>{x.split("|")[1]}</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
     </section>
   </AppShell>;
 }
