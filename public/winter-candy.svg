@@ -1,17 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <path id="cane-shape" d="M42 57V25C42 15.6 35.1 8.5 25.8 8.5C16.9 8.5 10.5 14.8 10.5 23.2C10.5 29.1 14.5 33.2 20.5 33.2"/>
-    <clipPath id="cane-clip">
-      <use href="#cane-shape" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-    </clipPath>
-    <pattern id="candy-stripes" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="16" height="16" fill="#fff"/>
-      <rect width="8" height="16" fill="#e32636"/>
-    </pattern>
-  </defs>
-  <use href="#cane-shape" stroke="#d7e0e8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <g clip-path="url(#cane-clip)">
-    <rect x="0" y="0" width="64" height="64" fill="url(#candy-stripes)"/>
-  </g>
-  <use href="#cane-shape" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Laska cukrowa">
+  <path d="M42 57V25C42 15.6 35.1 8.5 25.8 8.5C16.9 8.5 10.5 14.8 10.5 23.2C10.5 29.1 14.5 33.2 20.5 33.2" stroke="#D7E0E8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 57V25C42 15.6 35.1 8.5 25.8 8.5C16.9 8.5 10.5 14.8 10.5 23.2C10.5 29.1 14.5 33.2 20.5 33.2" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 57V25C42 15.6 35.1 8.5 25.8 8.5C16.9 8.5 10.5 14.8 10.5 23.2C10.5 29.1 14.5 33.2 20.5 33.2" stroke="#E32636" stroke-width="13" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="7 7"/>
 </svg>
