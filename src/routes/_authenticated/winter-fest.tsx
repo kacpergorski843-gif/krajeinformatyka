@@ -185,6 +185,7 @@ function WinterFest() {
         qc.invalidateQueries({ queryKey: ["winter_transactions"] }),
         qc.invalidateQueries({ queryKey: ["country_stats"] }),
         qc.invalidateQueries({ queryKey: ["countries"] }),
+        qc.invalidateQueries({ queryKey: ["reindeer_rocket_stock"] }),
       ]);
     },
     onError: (e) => toast.error(e.message),
