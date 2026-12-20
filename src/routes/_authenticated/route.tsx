@@ -178,7 +178,11 @@ function AuthenticatedLayout() {
       </main>
     );
   }
-  if (me.data && !me.data.countryId && !me.data.isAdmin && location.pathname !== "/panstwo") {\n    return <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10"><section className="w-full max-w-md text-center"><div className="mx-auto mb-5 size-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /><h1 className="font-display text-2xl font-semibold">Oczekiwanie na państwo</h1><p className="mt-3 text-sm text-muted-foreground">Twoje konto oczekuje na zatwierdzenie zgłoszonej nazwy państwa przez administratora. Dostęp do gry zostanie odblokowany po akceptacji.</p></section></main>;\n  }\n\n  if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return (
+  if (me.data && !me.data.countryId && !me.data.isAdmin && location.pathname !== "/panstwo") {
+    return <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10"><section className="w-full max-w-md text-center"><div className="mx-auto mb-5 size-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /><h1 className="font-display text-2xl font-semibold">Oczekiwanie na państwo</h1><p className="mt-3 text-sm text-muted-foreground">Twoje konto oczekuje na zatwierdzenie zgłoszonej nazwy państwa przez administratora. Dostęp do gry zostanie odblokowany po akceptacji.</p></section></main>;
+  }
+
+  if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return (
     <>
       <Outlet />
       <div className={`route-transition-cover${routeTransition ? " is-active" : ""}`} aria-hidden="true" />
