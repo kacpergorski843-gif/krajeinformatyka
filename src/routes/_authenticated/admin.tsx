@@ -733,8 +733,8 @@ function AdminPanel() {
                 <SelectItem value="history">Historia / Audyt</SelectItem>
                 <SelectItem value="update4">Przejęcie regionów</SelectItem>
                 {me?.isMainAdmin ? <SelectItem value="testEnvironment">Środowisko testowe</SelectItem> : null}
-                {me?.isMainAdmin ? <SelectItem value="maintenance">Tryb konserwacji</SelectItem>
-                <SelectItem value="content">Strony i UI</SelectItem> : null}
+                {me?.isMainAdmin ? <SelectItem value="maintenance">Tryb konserwacji</SelectItem> : null}
+                <SelectItem value="content">Strony i UI</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -750,6 +750,7 @@ function AdminPanel() {
                 <AdminTab value="update4" icon={<Boxes />}>Przejęcie regionów</AdminTab>
                 {me?.isMainAdmin ? <AdminTab value="testEnvironment" icon={<FlaskConical />}>Środowisko testowe</AdminTab> : null}
                 {me?.isMainAdmin ? <AdminTab value="maintenance" icon={<Construction />}>Konserwacja</AdminTab> : null}
+                <AdminTab value="content" icon={<LayoutDashboard />}>Strony i UI</AdminTab>
               </TabsList>
             </div>
           </div>
