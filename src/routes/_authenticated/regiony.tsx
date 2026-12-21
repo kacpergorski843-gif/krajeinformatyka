@@ -403,7 +403,7 @@ function Regions() {
                     {!r.slots.some((slot) => slot.slot_index === 9) ? (
                       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 text-muted-foreground">
                         <span className="num text-xs">9</span>
-                        <p className="text-xs">Slot specjalny</p>
+                        <p className="text-sm">Slot specjalny</p>
                       </div>
                     ) : null}
                     {r.slots.length === 0 && regionWinterPlacements.length === 0 ? (
