@@ -428,6 +428,7 @@ function WinterFest() {
           <p className="mt-2 text-xs text-muted-foreground">Seria logowań: {loginStreak.data?.streak_days ?? 0}/7 dni · za 7 dni +200 ❄️ i 50 lasek cukrowych.</p>
         <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
         </div> : null}
+        <p className="mb-2 text-xs text-muted-foreground">Seria logowań: {loginStreak.data?.streak_days ?? 0}/7 dni · po 7 kolejnych dniach bonus 200 ❄️ i 50 lasek cukrowych.</p>
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
         </div> : null}
