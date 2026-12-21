@@ -435,8 +435,7 @@ function WinterFest() {
               return <div key={entry.id} className="winter-inventory-item flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div className="winter-inventory-info min-w-0 flex-1"><p className="break-words font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : null}
-                {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="flex flex-wrap items-center gap-2">
-                  <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
+                {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
                   {placingInventoryId===entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
                     <select className="h-9 min-w-0 max-w-full rounded-md border bg-background px-2 text-sm" value={placementRegionId} onChange={(e)=>setPlacementRegionId(e.target.value)}>
                       <option value="">Wybierz region</option>
@@ -444,7 +443,6 @@ function WinterFest() {
                     </select>
                     <Button size="sm" onClick={()=>placeReward.mutate(entry.id)} disabled={!placementRegionId||placeReward.isPending}>{placeReward.isPending?"Rozmieszczanie…":"Potwierdź"}</Button>
                   </div> : null}
-                </div> : null}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
