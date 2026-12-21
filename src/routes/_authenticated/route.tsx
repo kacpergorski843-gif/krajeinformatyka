@@ -46,7 +46,24 @@ function AuthenticatedLayout() {
 
   const mode = useQuery({
     queryKey: ["maintenance_mode"],
-    queryFn: () => getMode(),
+    queryFn: async () => {
+      // A stalled server-function request must not leave the application in
+      // an endless loading state. Timeout is handled as a closed maintenance gate.
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          getMode(),
+          new Promise<never>((_, reject) => {
+            timeoutId = setTimeout(
+              () => reject(new Error("Nie udało się sprawdzić trybu konserwacji.")),
+              8_000,
+            );
+          }),
+        ]);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    },
     // Poll the global setting so an active session is gated without a page reload.
     refetchInterval: 60_000,
     refetchIntervalInBackground: true,
@@ -54,6 +71,7 @@ function AuthenticatedLayout() {
     // Only the main administrator is exempt from maintenance mode.
     enabled: !!me.data && !me.data.isMainAdmin,
     retry: 1,
+    retryDelay: 1_000,
   });
 
   useEffect(() => {
@@ -180,6 +198,30 @@ function AuthenticatedLayout() {
   }
   if (me.data && !me.data.countryId && !me.data.isAdmin && location.pathname !== "/panstwo") {
     return <main className="tactical-bg flex min-h-screen items-center justify-center px-5 py-10"><section className="w-full max-w-md text-center"><div className="mx-auto mb-5 size-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary" /><h1 className="font-display text-2xl font-semibold">Oczekiwanie na państwo</h1><p className="mt-3 text-sm text-muted-foreground">Twoje konto oczekuje na zatwierdzenie zgłoszonej nazwy państwa przez administratora. Dostęp do gry zostanie odblokowany po akceptacji.</p></section></main>;
+  }
+
+  // A non-main-admin must never enter the app until maintenance status
+  // has been checked successfully. Errors fail closed instead of bypassing maintenance.
+  if (me.data && !me.data.isMainAdmin && mode.isPending) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
+        <section className="w-full max-w-sm text-center" role="status" aria-live="polite">
+          <div className="mx-auto mb-6 size-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+          <p className="font-semibold">Sprawdzanie dostępności aplikacji…</p>
+        </section>
+      </main>
+    );
+  }
+  if (me.data && !me.data.isMainAdmin && mode.isError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10">
+        <section className="w-full max-w-md text-center">
+          <h1 className="font-display text-2xl font-semibold">Nie można potwierdzić dostępności aplikacji</h1>
+          <p className="mt-3 text-sm text-muted-foreground">Dostęp pozostaje zablokowany do czasu sprawdzenia trybu konserwacji.</p>
+          <Button className="mt-6" onClick={() => { void mode.refetch(); }}>Spróbuj ponownie</Button>
+        </section>
+      </main>
+    );
   }
 
   if (me.data?.isMainAdmin || (mode.data?.enabled !== true && !pageDisabled)) return (
