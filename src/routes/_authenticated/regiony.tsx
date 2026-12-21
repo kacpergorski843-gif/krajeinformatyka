@@ -340,11 +340,6 @@ function Regions() {
                         ? " (okupowany)"
                         : ""}
                     </p>
-                    {free > 0 ? (
-                      <p className="text-inactive text-[11px] tracking-[0.12em] uppercase">
-                        {free} wolnych slotów budowlanych · slot 9 na fortyfikację
-                      </p>
-                    ) : null}
                   </div>
                   <span className="shrink-0 text-right">
                     <span
@@ -411,7 +406,7 @@ function Regions() {
                         <p className="text-xs">Slot specjalny</p>
                       </div>
                     ) : null}
-                    {r.slots.length === 0 ? (
+                    {r.slots.length === 0 && regionWinterPlacements.length === 0 ? (
                       <p className="text-inactive py-2 text-xs">Region jest pusty.</p>
                     ) : null}
                   </div>
