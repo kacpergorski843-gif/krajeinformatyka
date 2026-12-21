@@ -188,7 +188,7 @@ function WinterFest() {
     onSuccess: async () => {
       toast.success("Przedmiot rozmieszczony w wybranym regionie.");
       setPlacingInventoryId(""); setPlacementRegionId("");
-      await Promise.all([qc.invalidateQueries({queryKey:["winter_inventory"]}),qc.invalidateQueries({queryKey:["country_stats"]}),qc.invalidateQueries({queryKey:["countries"]}),qc.invalidateQueries({queryKey:["regions"]})]);
+      await Promise.all([qc.invalidateQueries({queryKey:["winter_inventory"]}),qc.invalidateQueries({queryKey:["country_stats"]}),qc.invalidateQueries({queryKey:["countries"]}),qc.invalidateQueries({queryKey:["regions"]}),qc.invalidateQueries({queryKey:["winter_region_placements"]})]);
     },
     onError: (e) => toast.error(e.message),
   });
