@@ -454,7 +454,7 @@ function WinterFest() {
       </div> : null}
 
       {tab === "shop" ? <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="winter-shop-grid grid min-w-0 gap-3 sm:grid-cols-2">
           {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string;secondary_price?:number;secondary_currency?:string}) => {
             const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
             return <article key={item.id} className="winter-shop-card min-w-0 rounded-2xl border border-border/70 bg-card p-4">
@@ -500,7 +500,7 @@ function WinterFest() {
         })()}
       </div> : null}
 
-      {tab === "admin" && me?.isAdmin ? <div className="min-w-0 space-y-4">
+      {tab === "admin" && me?.isAdmin ? <div className="winter-admin-panel min-w-0 space-y-4">
         <div className="space-y-3">
           <div className="sm:hidden">
             <label className="mb-1 block text-xs font-medium text-muted-foreground" htmlFor="winter-admin-section">Sekcja panelu</label>
