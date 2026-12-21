@@ -34,6 +34,7 @@ import {
 } from "@/lib/api";
 import type { RegionWithSlots, ShopItem } from "@/lib/api";
 import { BUILDING_LABELS, RESOURCE_LABELS, fmtKR, units } from "@/lib/format";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/regiony")({
   head: () => ({
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/_authenticated/regiony")({
 
 const RESOURCES = ["coal", "oil", "copper", "iron", "uranium"] as const;
 
-function slotBlockReason(region: RegionWithSlots, item: ShopItem): string | null {
+function slotBlockReason(region: RegionWithSlots, item: ShopItem, winterPlacementCount = 0): string | null {
   const b = item.building!;
   const level = Number(b.split("_")[1]);
   const requiredUpgrade =
@@ -73,7 +74,7 @@ function slotBlockReason(region: RegionWithSlots, item: ShopItem): string | null
   if (isFortification && b === "fort_1" && region.slots.some((slot) => slot.slot_index === 9)) {
     return "Slot 9 jest już zajęty";
   }
-  if (!isFortification && !isUpgrade && region.slots.filter((slot) => slot.slot_index <= 8).length >= 8) {
+  if (!isFortification && !isUpgrade && region.slots.filter((slot) => slot.slot_index <= 8).length + winterPlacementCount >= 8) {
     return "Sloty 1–8 są pełne. Slot 9 jest zarezerwowany na fortyfikację";
   }
   if (b.startsWith("factory_")) {
@@ -112,6 +113,20 @@ function Regions() {
   const [selected, setSelected] = useState<string | null>(null);
   const countryId = selected ?? me?.countryId ?? null;
   const { data: regions } = useQuery(regionsQuery(countryId));
+  const { data: winterPlacements } = useQuery({
+    queryKey: ["winter_region_placements", countryId],
+    enabled: !!countryId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("winter_fest_placements")
+        .select("id,region_id,item_id,production_per_day,production_currency,placed_at")
+        .eq("country_id", countryId!)
+        .eq("event_id", "winter_fest_2026")
+        .order("placed_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as Array<{id:string;region_id:string;item_id:string;production_per_day:string|number;production_currency:string;placed_at:string}>;
+    },
+  });
   const { data: occupiedRegions } = useQuery(occupiedRegionsQuery(me?.countryId));
   const { data: activeOccupations } = useQuery({ ...adminActiveRegionOccupationsQuery(), enabled: !!me?.isAdmin });
   const country = countries?.find((c) => c.country_id === countryId);
@@ -193,10 +208,20 @@ function Regions() {
 
   const buildings = (shop ?? []).filter((i) => i.building);
 
-  function firstFreeSlot(region: RegionWithSlots): number | null {
-    for (let i = 1; i <= 8; i++) {
-      if (!region.slots.some((s) => s.slot_index === i)) return i;
+  function usedSlotIndexes(region: RegionWithSlots): Set<number> {
+    const used = new Set(region.slots.filter((s) => s.slot_index <= 8).map((s) => s.slot_index));
+    const placed = (winterPlacements ?? []).filter((p) => p.region_id === region.id);
+    for (const _placement of placed) {
+      for (let i = 1; i <= 8; i++) {
+        if (!used.has(i)) { used.add(i); break; }
+      }
     }
+    return used;
+  }
+
+  function firstFreeSlot(region: RegionWithSlots): number | null {
+    const used = usedSlotIndexes(region);
+    for (let i = 1; i <= 8; i++) if (!used.has(i)) return i;
     return null;
   }
 
@@ -290,7 +315,14 @@ function Regions() {
           })
           .map((r) => {
           const open = expanded === r.id;
-          const free = 8 - r.slots.filter((slot) => slot.slot_index <= 8).length;
+          const regionWinterPlacements = (winterPlacements ?? []).filter((p) => p.region_id === r.id);
+          const free = 8 - r.slots.filter((slot) => slot.slot_index <= 8).length - regionWinterPlacements.length;
+          const occupiedSlotCount = r.slots.length + regionWinterPlacements.length;
+          const winterSlotNumbers: number[] = [];
+          const used = new Set(r.slots.filter((slot) => slot.slot_index <= 8).map((slot) => slot.slot_index));
+          for (const _placement of regionWinterPlacements) {
+            for (let i = 1; i <= 8; i++) if (!used.has(i)) { used.add(i); winterSlotNumbers.push(i); break; }
+          }
           return (
             <Panel key={r.id} className="p-0">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-2 sm:p-3">
@@ -316,9 +348,9 @@ function Regions() {
                   </div>
                   <span className="shrink-0 text-right">
                     <span
-                      className={`num block text-sm ${r.slots.length === 0 ? "text-inactive" : "text-primary"}`}
+                      className={`num block text-sm ${occupiedSlotCount === 0 ? "text-inactive" : "text-primary"}`}
                     >
-                      SLOTY {r.slots.length}/9
+                      SLOTY {occupiedSlotCount}/9
                     </span>
                     <span
                       className={`num block text-[11px] ${r.aa_defense === "0" ? "text-inactive" : "text-info"}`}
@@ -367,6 +399,13 @@ function Regions() {
                         </button>
                       </div>
                     ))}
+                    {regionWinterPlacements.map((placement, index) => (
+                      <div key={placement.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2">
+                        <span className="num text-inactive text-xs">{winterSlotNumbers[index]}</span>
+                        <div className="min-w-0"><p className="truncate text-sm font-medium">{placement.item_id === "gift_factory" ? "Fabryka prezentów" : placement.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : placement.item_id}</p><p className="text-[11px] text-muted-foreground">Winter Fest · +{groupDigits(String(placement.production_per_day))} {placement.production_currency === "KR" ? "KR" : "węgla"} / doba</p></div>
+                        <span className="text-[10px] text-primary">EVENT</span>
+                      </div>
+                    ))}
                     {!r.slots.some((slot) => slot.slot_index === 9) ? (
                       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 text-muted-foreground">
                         <span className="num text-xs">9</span>
@@ -408,7 +447,7 @@ function Regions() {
           </DrawerHeader>
           <div className="space-y-2 overflow-y-auto px-4 pb-8">
             {buildings.map((item) => {
-              const reason = buildFor ? slotBlockReason(buildFor, item) : null;
+              const reason = buildFor ? slotBlockReason(buildFor, item, (winterPlacements ?? []).filter((p) => p.region_id === buildFor.id).length) : null;
               const tooPoor = country ? big(country.balance) < big(item.cost_kr) : false;
               const blocked = !!reason || tooPoor;
               return (
