@@ -192,15 +192,6 @@ function WinterFest() {
     },
     onError: (e) => toast.error(e.message),
   });
-  const loginStreak = useQuery({
-    queryKey: ["winter_login_streak", me?.userId],
-    enabled: !!me,
-    queryFn: async () => {
-      const {data,error}=await (supabase as any).from("winter_fest_login_streaks").select("streak_days,last_claim_date").eq("user_id",me!.userId).maybeSingle();
-      if(error) throw error;
-      return data as {streak_days:number;last_claim_date:string}|null;
-    },
-  });
   const lootPool = useQuery({queryKey:["winter_loot_pool"],enabled:tab==="shop" || (!!me?.isAdmin && tab==="admin"),queryFn:async()=>{const {data,error}=await (supabase as any).from("winter_fest_loot_rewards").select("id,name,reward_type,weight,payload,active").eq("event_id","winter_fest_2026").order("id");if(error)throw error;return data??[];}});
   const saveShopItem = useMutation({mutationFn:async()=>{const {error}=await (supabase as any).rpc("winter_fest_admin_save_shop_item",{p_id:shopDraft.id,p_name:shopDraft.name,p_description:shopDraft.description,p_price:Number(shopDraft.price),p_currency:shopDraft.currency,p_secondary_price:Number(shopDraft.secondaryPrice),p_secondary_currency:shopDraft.secondaryPrice==="0"?"":shopDraft.secondaryCurrency,p_item_type:"item",p_active:shopDraft.active,p_metadata:{}});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano przedmiot");await qc.invalidateQueries({queryKey:["winter_shop_catalog"]});},onError:e=>toast.error(e.message)});
   const saveLootReward = useMutation({mutationFn:async()=>{let payload:any;try{payload=JSON.parse(lootDraft.payload);}catch{throw new Error("Nieprawidłowy JSON nagrody");}const {error}=await (supabase as any).rpc("winter_fest_admin_save_loot_reward",{p_id:lootDraft.id,p_name:lootDraft.name,p_reward_type:lootDraft.type,p_weight:Number(lootDraft.weight),p_payload:payload,p_active:lootDraft.active});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano nagrodę");await qc.invalidateQueries({queryKey:["winter_loot_pool"]});},onError:e=>toast.error(e.message)});
@@ -334,9 +325,9 @@ function WinterFest() {
     mutationFn: async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_claim_daily");
       if (error) throw error;
-      return data as {streak_bonus?:boolean};
+      return data as {snowflakes:number;candy_canes:number};
     },
-    onSuccess: async (data) => { toast.success(data.streak_bonus ? "Nagroda dzienna odebrana + bonus serii 7 dni: 200 ❄️ i 50 lasek!" : "Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); await dailyClaim.refetch(); await qc.invalidateQueries({queryKey:["winter_login_streak"]}); },
+    onSuccess: async () => { toast.success("Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); await dailyClaim.refetch(); },
     onError: (e) => toast.error(e.message),
   });
   const restoreDaily = useMutation({ mutationFn: async () => { const { error } = await (supabase as any).rpc("winter_fest_admin_restore_daily", { p_user_id: dailyRestorePlayerId }); if (error) throw error; }, onSuccess: async () => { toast.success("Przywrócono możliwość odebrania nagrody dziennej"); await qc.invalidateQueries({ queryKey: ["winter_daily_claim"] }); }, onError: (e) => toast.error(e.message) });
@@ -425,10 +416,8 @@ function WinterFest() {
         </div>
         {holidayTitle.data && new Date(holidayTitle.data.expires_at).getTime() > Date.now() ? <div className="rounded-2xl border border-border/70 bg-card p-4">
           <p className="font-semibold">{holidayTitle.data.title_name}</p>
-          <p className="mt-2 text-xs text-muted-foreground">Seria logowań: {loginStreak.data?.streak_days ?? 0}/7 dni · za 7 dni +200 ❄️ i 50 lasek cukrowych.</p>
         <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
         </div> : null}
-        <p className="mb-2 text-xs text-muted-foreground">Seria logowań: {loginStreak.data?.streak_days ?? 0}/7 dni · po 7 kolejnych dniach bonus 200 ❄️ i 50 lasek cukrowych.</p>
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
         </div> : null}
