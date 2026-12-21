@@ -372,7 +372,7 @@ function WinterFest() {
       active: mission.active !== false });
   };
   const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily" && m.active !== false);
-  const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent");
+  const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent" && m.active !== false);
   const warsawParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const warsawDate = `${warsawParts.find((p) => p.type === "year")?.value}-${warsawParts.find((p) => p.type === "month")?.value}-${warsawParts.find((p) => p.type === "day")?.value}`;
   const dailyMission = me?.countryId && dailyMissions.length
