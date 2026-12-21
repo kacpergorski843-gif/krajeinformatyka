@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/winter-fest")({ component: WinterFest });
 
-type Tab = "home" | "shop" | "ranking" | "admin";
+type Tab = "home" | "shop" | "admin";
 type WinterAdminSection = "rewards" | "shop" | "missions" | "quiz" | "history";
 type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean };
 type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean };
@@ -138,15 +138,6 @@ function WinterFest() {
       const { data, error } = await (supabase as any).from("winter_fest_missions").select("id,title,description,mission_type,verification,snowflakes_reward,candy_reward,active").order("mission_type").order("title").order("mission_type").order("title");
       if (error) throw error;
       return (data ?? []) as Mission[];
-    },
-  });
-  const ranking = useQuery({
-    queryKey: ["winter_ranking"],
-    enabled: tab === "ranking",
-    queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("winter_fest_get_rankings", { p_limit: 50 });
-      if (error) throw error;
-      return data ?? [];
     },
   });
   const shopCatalog = useQuery({
@@ -399,7 +390,7 @@ function WinterFest() {
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
+    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" },
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
 
@@ -469,32 +460,6 @@ function WinterFest() {
           {shopCatalog.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie sklepu…</p> : null}
           {!shopCatalog.isLoading && !(shopCatalog.data?.length) ? <p className="text-sm text-muted-foreground">Sklep jest obecnie pusty.</p> : null}
         </div>
-      </div> : null}
-
-      {tab === "ranking" ? <div className="space-y-5">
-        <h3 className="text-lg font-semibold">Rankingi Winter Fest</h3>
-        <div className="winter-ranking-tabs flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
-          <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
-          <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}><img src="/winter-candy.svg" alt="" aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-[-3px]" />Laski cukrowe</Button>
-        </div>
-        {(() => {
-          const group = {
-            snowflakes: { title: "Ranking płatków śniegu", currency: "❄️", field: "snowflakes" },
-            candy_canes: { title: "Ranking lasek cukrowych", currency: "candy_canes", field: "candy_canes" },
-          }[rankingType];
-          const players = (ranking.data ?? []).filter((player: { ranking_type: string }) => player.ranking_type === rankingType);
-          return <section className="space-y-2" aria-live="polite">
-            <h4 className="text-sm font-semibold">{group.title}</h4>
-            <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
-              {players.map((player: {user_id:string;display_name:string|null;username:string|null;snowflakes:number;candy_canes:number;score:number}, index:number) => <div key={player.user_id} className="winter-ranking-row flex min-w-0 items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-0">
-                <div className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{index+1}.</span><span className="truncate text-sm font-medium">{player.display_name || player.username || "Gracz"}</span></div>
-                <div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-sm font-semibold tabular-nums">{Number(player[group.field as "snowflakes" | "candy_canes"]).toLocaleString("pl-PL")} {group.currency === "candy_canes" ? <img src="/winter-candy.svg" alt="laski cukrowe" className="inline-block h-4 w-4" /> : group.currency}</p></div>
-              </div>)}
-              {ranking.isLoading ? <p className="p-4 text-sm text-muted-foreground">Ładowanie rankingu…</p> : null}
-              {!ranking.isLoading && !players.length ? <p className="p-4 text-sm text-muted-foreground">Ranking jest jeszcze pusty.</p> : null}
-            </div>
-          </section>;
-        })()}
       </div> : null}
 
       {tab === "admin" && me?.isAdmin ? <div className="winter-admin-panel min-w-0 space-y-4">
