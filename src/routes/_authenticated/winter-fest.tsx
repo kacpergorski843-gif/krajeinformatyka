@@ -443,6 +443,7 @@ function WinterFest() {
                     </select>
                     <Button size="sm" onClick={()=>placeReward.mutate(entry.id)} disabled={!placementRegionId||placeReward.isPending}>{placeReward.isPending?"Rozmieszczanie…":"Potwierdź"}</Button>
                   </div> : null}
+                </div> : null}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
