@@ -35,7 +35,6 @@ function WinterFest() {
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [giftResult, setGiftResult] = useState<any[]>([]);
   const [giftStep, setGiftStep] = useState(-1);
-  const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
