@@ -402,14 +402,13 @@ function Regions() {
                     {regionWinterPlacements.map((placement, index) => (
                       <div key={placement.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2">
                         <span className="num text-inactive text-xs">{winterSlotNumbers[index]}</span>
-                        <div className="min-w-0"><p className="truncate text-sm font-medium">{placement.item_id === "gift_factory" ? "Fabryka prezentów" : placement.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : placement.item_id}</p><p className="text-[11px] text-muted-foreground">Winter Fest · +{groupDigits(String(placement.production_per_day))} {placement.production_currency === "KR" ? "KR" : "węgla"} / doba</p></div>
-                        <span className="text-[10px] text-primary">EVENT</span>
+                        <p className="truncate text-sm">{placement.item_id === "gift_factory" ? "Fabryka prezentów" : placement.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : placement.item_id}</p>
                       </div>
                     ))}
                     {!r.slots.some((slot) => slot.slot_index === 9) ? (
                       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 text-muted-foreground">
                         <span className="num text-xs">9</span>
-                        <p className="text-xs">Zarezerwowany slot — wyłącznie fortyfikacja</p>
+                        <p className="text-xs">Slot specjalny</p>
                       </div>
                     ) : null}
                     {r.slots.length === 0 ? (
