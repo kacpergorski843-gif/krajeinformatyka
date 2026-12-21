@@ -52,6 +52,8 @@ function WinterFest() {
   const [quizMessage, setQuizMessage] = useState("");
   const [shopDraft,setShopDraft]=useState({id:"",name:"",description:"",price:"0",currency:"candy_canes",secondaryPrice:"0",secondaryCurrency:"snowflakes",active:true});
   const [lootDraft,setLootDraft]=useState({id:"",name:"",type:"item",weight:"1",payload:"{}",active:true});
+  const [placingInventoryId,setPlacingInventoryId]=useState("");
+  const [placementRegionId,setPlacementRegionId]=useState("");
 
   const holidayTitle = useQuery({
     queryKey: ["winter_country_title", me?.countryId],
@@ -165,6 +167,38 @@ function WinterFest() {
       const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at,metadata").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
       return (data ?? []).filter((entry: any) => Number(entry.quantity) > 0);
+    },
+  });
+  const placementRegions = useQuery({
+    queryKey: ["winter_placement_regions", me?.countryId],
+    enabled: !!me?.countryId && (tab === "home" || tab === "shop"),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("regions").select("id,name").eq("country_id", me!.countryId).order("name");
+      if (error) throw error;
+      return (data ?? []) as Array<{id:string;name:string}>;
+    },
+  });
+  const placeReward = useMutation({
+    mutationFn: async (inventoryId: string) => {
+      if (!placementRegionId) throw new Error("Wybierz region");
+      const { data, error } = await (supabase as any).rpc("winter_fest_place_reward", {p_inventory_id:inventoryId,p_region_id:placementRegionId});
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Przedmiot rozmieszczony w wybranym regionie.");
+      setPlacingInventoryId(""); setPlacementRegionId("");
+      await Promise.all([qc.invalidateQueries({queryKey:["winter_inventory"]}),qc.invalidateQueries({queryKey:["country_stats"]}),qc.invalidateQueries({queryKey:["countries"]}),qc.invalidateQueries({queryKey:["regions"]})]);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const loginStreak = useQuery({
+    queryKey: ["winter_login_streak", me?.userId],
+    enabled: !!me,
+    queryFn: async () => {
+      const {data,error}=await (supabase as any).from("winter_fest_login_streaks").select("streak_days,last_claim_date").eq("user_id",me!.userId).maybeSingle();
+      if(error) throw error;
+      return data as {streak_days:number;last_claim_date:string}|null;
     },
   });
   const lootPool = useQuery({queryKey:["winter_loot_pool"],enabled:tab==="shop" || (!!me?.isAdmin && tab==="admin"),queryFn:async()=>{const {data,error}=await (supabase as any).from("winter_fest_loot_rewards").select("id,name,reward_type,weight,payload,active").eq("event_id","winter_fest_2026").order("id");if(error)throw error;return data??[];}});
@@ -298,10 +332,11 @@ function WinterFest() {
   ]);
   const daily = useMutation({
     mutationFn: async () => {
-      const { error } = await (supabase as any).rpc("winter_fest_claim_daily");
+      const { data, error } = await (supabase as any).rpc("winter_fest_claim_daily");
       if (error) throw error;
+      return data as {streak_bonus?:boolean};
     },
-    onSuccess: async () => { toast.success("Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); await dailyClaim.refetch(); },
+    onSuccess: async (data) => { toast.success(data.streak_bonus ? "Nagroda dzienna odebrana + bonus serii 7 dni: 200 ❄️ i 50 lasek!" : "Odebrano Daily: 50 ❄️ i 10 lasek cukrowych"); await refresh(); await dailyClaim.refetch(); await qc.invalidateQueries({queryKey:["winter_login_streak"]}); },
     onError: (e) => toast.error(e.message),
   });
   const restoreDaily = useMutation({ mutationFn: async () => { const { error } = await (supabase as any).rpc("winter_fest_admin_restore_daily", { p_user_id: dailyRestorePlayerId }); if (error) throw error; }, onSuccess: async () => { toast.success("Przywrócono możliwość odebrania nagrody dziennej"); await qc.invalidateQueries({ queryKey: ["winter_daily_claim"] }); }, onError: (e) => toast.error(e.message) });
@@ -390,7 +425,8 @@ function WinterFest() {
         </div>
         {holidayTitle.data && new Date(holidayTitle.data.expires_at).getTime() > Date.now() ? <div className="rounded-2xl border border-border/70 bg-card p-4">
           <p className="font-semibold">{holidayTitle.data.title_name}</p>
-          <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
+          <p className="mt-2 text-xs text-muted-foreground">Seria logowań: {loginStreak.data?.streak_days ?? 0}/7 dni · za 7 dni +200 ❄️ i 50 lasek cukrowych.</p>
+        <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
         </div> : null}
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
@@ -409,6 +445,16 @@ function WinterFest() {
               return <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div><p className="font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : null}
+                {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
+                  {placingInventoryId===entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
+                    <select className="h-9 min-w-0 max-w-full rounded-md border bg-background px-2 text-sm" value={placementRegionId} onChange={(e)=>setPlacementRegionId(e.target.value)}>
+                      <option value="">Wybierz region</option>
+                      {(placementRegions.data??[]).map((region)=> <option key={region.id} value={region.id}>{region.name}</option>)}
+                    </select>
+                    <Button size="sm" onClick={()=>placeReward.mutate(entry.id)} disabled={!placementRegionId||placeReward.isPending}>{placeReward.isPending?"Rozmieszczanie…":"Potwierdź"}</Button>
+                  </div> : null}
+                </div> : null}
               </div>;
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
