@@ -1882,3 +1882,54 @@ button:active:not(:disabled),
 @media (prefers-reduced-motion: reduce) {
   .winter-holiday-title { animation: none; }
 }
+
+
+/* Winter Fest: phone-first layout and safe-area handling. */
+.winter-fest-page { min-width:0; max-width:100%; }
+.winter-fest-page *, .winter-fest-page *::before, .winter-fest-page *::after { box-sizing:border-box; }
+.winter-fest-page img { max-width:100%; }
+.winter-fest-page input:not([type="checkbox"]):not([type="radio"]),.winter-fest-page select,.winter-fest-page textarea { min-width:0; max-width:100%; }
+.winter-fullscreen-modal { padding-top:max(12px,env(safe-area-inset-top)); padding-right:max(12px,env(safe-area-inset-right)); padding-bottom:max(12px,env(safe-area-inset-bottom)); padding-left:max(12px,env(safe-area-inset-left)); }
+.winter-quiz-modal-content,.winter-gift-modal-content,.winter-odds-modal-content { min-width:0; max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y:auto; overscroll-behavior:contain; }
+@media (max-width:640px) {
+ .winter-fest-page { width:100%; padding-bottom:calc(6rem + env(safe-area-inset-bottom)); }
+ .winter-fest-tabs { position:sticky; top:0; z-index:20; width:100%; max-width:100%; scrollbar-width:none; }
+ .winter-fest-tabs::-webkit-scrollbar { display:none; }
+ .winter-fest-tabs button { min-height:44px; padding-inline:clamp(12px,4vw,18px); }
+ .winter-wallet-grid { gap:8px!important; }
+ .winter-wallet-grid>div { min-width:0; padding:12px!important; }
+ .winter-wallet-grid>div>p:last-child { overflow-wrap:anywhere; font-size:clamp(1.05rem,5vw,1.35rem)!important; line-height:1.25; }
+ .winter-inventory-item { align-items:flex-start!important; gap:10px!important; }
+ .winter-inventory-info { width:100%; flex-basis:100%; }
+ .winter-inventory-actions { width:100%; align-items:stretch!important; }
+ .winter-inventory-actions>button { min-height:42px; }
+ .winter-inventory-actions>div { width:100%; display:grid!important; grid-template-columns:minmax(0,1fr) auto; }
+ .winter-inventory-actions select { width:100%; min-height:40px; }
+ .winter-shop-grid { grid-template-columns:minmax(0,1fr)!important; }
+ .winter-shop-card { padding:14px!important; }
+ .winter-shop-card h3 { min-width:0; overflow-wrap:anywhere; }
+ .winter-shop-buy-row { align-items:stretch!important; flex-direction:column; gap:12px!important; }
+ .winter-shop-buy-row>div { min-width:0; overflow-wrap:anywhere; }
+ .winter-shop-buy-row>button { width:100%; min-height:44px; }
+ .winter-ranking-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .winter-ranking-tabs button { min-width:0; min-height:42px; white-space:normal; }
+ .winter-ranking-row { align-items:flex-start!important; gap:8px!important; padding-inline:12px!important; }
+ .winter-ranking-row>:last-child { max-width:48%; overflow-wrap:anywhere; }
+ .winter-admin-panel>div[class*="rounded-2xl"] { padding:13px!important; }
+ .winter-admin-panel input:not([type="checkbox"]),.winter-admin-panel select,.winter-admin-panel textarea { width:100%; min-width:0; max-width:100%; }
+ .winter-admin-panel button { max-width:100%; white-space:normal; }
+ .winter-admin-panel summary { align-items:flex-start!important; }
+ .winter-admin-panel summary time { width:100%; white-space:normal; }
+ .winter-admin-panel pre { max-width:100%; overflow-x:auto; }
+ .winter-quiz-modal-content,.winter-gift-modal-content { width:100%; }
+ .winter-quiz-modal-content>div { padding:12px!important; }
+ .winter-quiz-modal-content button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+ .winter-gift-modal-content button { max-width:min(100%,20rem); }
+ .winter-odds-modal-content { width:100%; padding:16px!important; }
+}
+@media (max-width:380px) {
+ .winter-wallet-grid>div { padding:10px!important; }
+ .winter-wallet-grid>div>p:first-child { font-size:.75rem; }
+ .winter-ranking-tabs { grid-template-columns:minmax(0,1fr)!important; }
+ .winter-fest-tabs button { padding-inline:11px; font-size:.8rem; }
+}
