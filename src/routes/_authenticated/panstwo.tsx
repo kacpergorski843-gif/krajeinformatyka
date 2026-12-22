@@ -149,7 +149,6 @@ function MyCountry() {
           {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
             <p key={title.title_id} className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label={title.title_name}>
               <span>{title.title_name}</span>
-              <span className="text-xs opacity-75">+{title.bonus_percent}% zarobków</span>
             </p>
           ))}
           <label className="mt-3 inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">
