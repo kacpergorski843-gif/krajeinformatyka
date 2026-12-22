@@ -1,6 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+function withTimeout<T>(promise: PromiseLike<T>, label: string, timeoutMs = 12_000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timeoutId = setTimeout(() => reject(new Error(`${label} — przekroczono limit czasu. Spróbuj ponownie.`)), timeoutMs);
+    Promise.resolve(promise).then(
+      (value) => { clearTimeout(timeoutId); resolve(value); },
+      (error) => { clearTimeout(timeoutId); reject(error); },
+    );
+  });
+}
+
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>) {
   const { data, error } = await p;
   if (error) throw new Error(error.message);
@@ -140,14 +150,14 @@ export const meQuery = queryOptions({
   queryFn: async (): Promise<Me | null> => {
     // The authenticated route validates the user with getUser(). Reading the
     // already-restored session here avoids a second Auth network round-trip.
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), "Wczytywanie sesji", 10_000);
     if (sessionError) throw new Error(sessionError.message);
     const user = sessionData.session?.user;
     if (!user) return null;
 
     // These independent reads used to run sequentially, delaying the first
     // render by two extra network round-trips.
-    const [profileResult, rolesResult, mainAdminResult] = await Promise.all([
+    const [profileResult, rolesResult, mainAdminResult] = await withTimeout(Promise.all([
       supabase
         .from("profiles")
         .select("display_name, country_id")
@@ -155,7 +165,7 @@ export const meQuery = queryOptions({
         .maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", user.id),
       supabase.rpc("main_admin_exists"),
-    ]);
+    ]), "Wczytywanie danych konta", 12_000);
     if (profileResult.error) throw new Error(profileResult.error.message);
     if (rolesResult.error) throw new Error(rolesResult.error.message);
     if (mainAdminResult.error) throw new Error(mainAdminResult.error.message);
@@ -180,6 +190,8 @@ export const meQuery = queryOptions({
       mainAdminExists: mainAdminExists === true,
     };
   },
+  retry: 1,
+  retryDelay: 1_000,
 });
 
 export const countriesQuery = queryOptions({
