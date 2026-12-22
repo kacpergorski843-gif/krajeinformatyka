@@ -2259,11 +2259,25 @@ function classifyTransaction(transaction: TransactionRow): HistoryFilter {
 }
 
 function TransactionItem({ transaction, country }: { transaction: TransactionRow; country: string | undefined }) {
+  const [open, setOpen] = useState(false);
   const amount = BigInt(transaction.amount_kr || "0");
-  return <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{transaction.label}</p><p className="truncate text-xs text-muted-foreground">{country ? `${country} · ` : ""}{dateTime(transaction.created_at)}</p></div><p className={`num shrink-0 text-sm ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : "text-inactive"}`}>{amount > 0n ? "+" : ""}{fmtKR(transaction.amount_kr)}</p></div>;
+  const detailEntries = Object.entries(transaction.details ?? {}).filter(([key]) => !["old", "new"].includes(key));
+  return <>
+    <button type="button" onClick={() => setOpen(true)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 p-3 text-left transition hover:bg-secondary/30">
+      <p className="min-w-0 truncate text-sm font-medium">{transaction.label}</p>
+      <p className={`num shrink-0 text-sm ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : "text-inactive"}`}>{amount > 0n ? "+" : ""}{fmtKR(transaction.amount_kr)}</p>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </button>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogHeader><DialogTitle>{transaction.label}</DialogTitle><DialogDescription>{country ? country + " · " : ""}{dateTime(transaction.created_at)}</DialogDescription></DialogHeader>
+      <div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">ZMIANA SALDA</p><p className={`mt-1 text-xl font-semibold ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : ""}`}>{amount > 0n ? "+" : ""}{fmtKR(transaction.amount_kr)}</p></div>
+      {detailEntries.length ? <div className="space-y-2"><h4 className="text-sm font-semibold">Szczegóły operacji</h4>{detailEntries.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{key.replaceAll("_"," ")}</span><span className="break-words font-medium sm:text-right">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></div>)}</div> : null}
+    </DialogContent></Dialog>
+  </>;
 }
 
 function AuditItem({ action, country, countries }: { action: AdminActionRow; country: string | undefined; countries: Map<string, string> }) {
+  const [open, setOpen] = useState(false);
   const details = action.details ?? {};
   const oldValues = (details["old"] ?? {}) as Record<string, unknown>;
   const newValues = (details["new"] ?? {}) as Record<string, unknown>;
@@ -2278,7 +2292,14 @@ function AuditItem({ action, country, countries }: { action: AdminActionRow; cou
     details["previous_controller_country_id"] || details["previous_occupier_country_id"] ? ["Poprzedni kontroler", countryName(details["previous_controller_country_id"] ?? details["previous_occupier_country_id"])] : null,
     details["new_controller_country_id"] || details["occupier_country_id"] || (isRevert ? details["restored_owner_country_id"] : null) ? ["Nowy kontroler", countryName(details["new_controller_country_id"] ?? details["occupier_country_id"] ?? details["restored_owner_country_id"])] : null,
   ].filter((item): item is [string, string] => item !== null) : [];
-  return <div className="min-w-0 p-3"><div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><div className="min-w-0"><p className="truncate text-sm">{actionLabel}</p><p className="truncate text-xs text-muted-foreground">{country ?? "Operacja globalna"}</p></div><p className="shrink-0 text-xs text-muted-foreground">{dateTime(action.created_at)}</p></div>{occupationDetails.length ? <div className="mt-2 grid gap-1 text-xs sm:grid-cols-2">{occupationDetails.map(([label, value]) => <p key={label} className="min-w-0 break-words"><span className="text-muted-foreground">{label}: </span>{value}</p>)}</div> : null}{keys.length ? <div className="admin-scrollbar mt-2 max-w-full overflow-x-auto"><div className="flex min-w-max gap-2">{keys.map((key) => <div key={key} className="border border-border bg-secondary/30 px-2 py-1 text-xs"><span className="text-muted-foreground">{FIELD_LABELS[key as FieldKey] ?? key}: </span><span className="num text-destructive">{units(String(oldValues[key] ?? "—"))}</span><span className="mx-1 text-muted-foreground">→</span><span className="num text-success">{units(String(newValues[key] ?? "—"))}</span></div>)}</div></div> : null}</div>;
+  return <>
+    <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center justify-between gap-3 p-3 text-left transition hover:bg-secondary/30"><span className="min-w-0"><span className="block truncate text-sm font-medium">{actionLabel}</span><span className="block truncate text-xs text-muted-foreground">{country ?? "Operacja globalna"}</span></span><ChevronRight className="size-4 shrink-0 text-muted-foreground" /></button>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>{actionLabel}</DialogTitle><DialogDescription>{country ?? "Operacja globalna"} · {dateTime(action.created_at)}</DialogDescription></DialogHeader>
+      {occupationDetails.length ? <div className="space-y-2 rounded-xl border p-3">{occupationDetails.map(([label,value]) => <div key={label} className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{label}</span><span className="break-words font-medium sm:text-right">{value}</span></div>)}</div> : null}
+      {keys.length ? <div className="space-y-2"><h4 className="text-sm font-semibold">Wprowadzone zmiany</h4>{keys.map((key) => <div key={key} className="rounded-xl border p-3 text-sm"><p className="font-medium">{FIELD_LABELS[key as FieldKey] ?? key}</p><div className="mt-2 grid grid-cols-2 gap-2"><div><p className="text-xs text-muted-foreground">Przed</p><p className="break-words text-destructive">{units(String(oldValues[key] ?? "—"))}</p></div><div><p className="text-xs text-muted-foreground">Po</p><p className="break-words text-success">{units(String(newValues[key] ?? "—"))}</p></div></div></div>)}</div> : null}
+      {!occupationDetails.length && !keys.length ? <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-secondary/30 p-3 text-xs">{JSON.stringify(details,null,2)}</pre> : null}
+    </DialogContent></Dialog>
+  </>;
 }
 
 function ChangePreview({ label, current, next, currency }: { label: string; current: string; next: string; currency: boolean }) {
