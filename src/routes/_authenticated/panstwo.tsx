@@ -8,7 +8,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { Panel, SectionTitle, Stat } from "@/components/stat";
 import { OperationsHistory, type TxRow } from "@/components/OperationsHistory";
 import { SuggestCountryPanel } from "@/components/CountrySuggestions";
-import { countriesQuery, economyBonusQuery, meQuery, regionsQuery, regionOccupationsQuery, rpc, shopQuery, transactionsQuery } from "@/lib/api";
+import { countriesQuery, meQuery, regionsQuery, regionOccupationsQuery, rpc, shopQuery, transactionsQuery } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { big, fmtKR, fmtKRCompact, groupDigits, kr, units, RESOURCE_LABELS } from "@/lib/format";
 
@@ -52,7 +52,6 @@ function MyCountry() {
       return (data ?? []) as { title_id: string; title_name: string; bonus_percent: number; expires_at: string }[];
     },
   });
-  const { data: economyBonus } = useQuery(economyBonusQuery(me?.countryId));
   const { data: history } = useQuery(transactionsQuery(me?.countryId ?? null, 50));
   const { data: occupationHistory } = useQuery(regionOccupationsQuery(me?.countryId));
   const occupiedByMe = (occupationHistory ?? []).filter(
@@ -126,6 +125,8 @@ function MyCountry() {
   ];
 
   const isTestCountry = country.name === "Testy v1" || country.name === "Testy v2";
+  const activeTitleBonus = (countryTitles ?? []).filter((title) => new Date(title.expires_at).getTime() > Date.now()).reduce((sum, title) => sum + title.bonus_percent, 0);
+  const displayedDailyIncome = big(country.gross_income) * BigInt(100 + activeTitleBonus) / 100n;
 
   const military = [
     { label: "OPL (regiony)", value: country.region_aa_total },
@@ -214,8 +215,9 @@ function MyCountry() {
         </Panel>
         <div className="mt-3">
           <Panel className="rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
-            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{fmtKRCompact(country.gross_income)}</p>
+            <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{isTestCountry ? "∞" : fmtKRCompact(displayedDailyIncome.toString())}</p>
             <p className="mt-2 text-xs text-muted-foreground">Przychód na dobę</p>
+            {activeTitleBonus > 0 ? <p className="mt-1 text-[11px] text-muted-foreground">z bonusem +{activeTitleBonus}%</p> : null}
           </Panel>
           <Panel className="mt-3 rounded-xl border-border/80 p-6 shadow-sm sm:p-8">
             <p className="num text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{groupDigits(country.coal_upkeep)}</p>
@@ -223,8 +225,6 @@ function MyCountry() {
           </Panel>
         </div>
       </section>
-      {economyBonus ? <Panel className="mb-4 border-primary/30 bg-primary/5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="label-hud">Bonus ekonomiczny</p><p className="num mt-1 text-2xl font-semibold text-primary">+{economyBonus.percent}% zarobków</p></div><p className="text-sm text-muted-foreground">Aktywny do {new Date(economyBonus.ends_at).toLocaleString("pl-PL")}</p></div></Panel> : null}
-
       <section className="mb-8">
         <h3 className="mb-4 text-lg font-semibold tracking-tight">Surowce</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
