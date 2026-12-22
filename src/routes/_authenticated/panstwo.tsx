@@ -38,18 +38,18 @@ function MyCountry() {
 
   const { data: countries, isLoading: countriesLoading, error: countriesError } = useQuery(countriesQuery);
   const country = countries?.find((c) => c.country_id === me?.countryId);
-  const { data: holidayTitle } = useQuery({
-    queryKey: ["winter_country_title", me?.countryId],
+  const { data: countryTitles } = useQuery({
+    queryKey: ["winter_country_titles", me?.countryId],
     enabled: !!me?.countryId,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("winter_fest_country_titles")
-        .select("title_name,bonus_percent,expires_at")
+        .select("title_id,title_name,bonus_percent,expires_at")
         .eq("country_id", me!.countryId)
-        .eq("title_id", "holiday_expert")
-        .maybeSingle();
+        .in("title_id", ["holiday_expert", "winter_ruler"])
+        .order("granted_at");
       if (error) throw error;
-      return data as { title_name: string; bonus_percent: number; expires_at: string } | null;
+      return (data ?? []) as { title_id: string; title_name: string; bonus_percent: number; expires_at: string }[];
     },
   });
   const { data: economyBonus } = useQuery(economyBonusQuery(me?.countryId));
@@ -146,13 +146,12 @@ function MyCountry() {
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
-          {holidayTitle && new Date(holidayTitle.expires_at).getTime() > Date.now() ? (
-            <p className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label={holidayTitle.title_name}>
-              <span aria-hidden="true">✧</span>
-              <span>{holidayTitle.title_name}</span>
-              <span aria-hidden="true">✧</span>
+          {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
+            <p key={title.title_id} className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label={title.title_name}>
+              <span>{title.title_name}</span>
+              <span className="text-xs opacity-75">+{title.bonus_percent}% zarobków</span>
             </p>
-          ) : null}
+          ))}
           <label className="mt-3 inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">
             {flagSaving ? "Wgrywanie flagi…" : "Zmień flagę"}
             <input
