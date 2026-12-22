@@ -523,13 +523,40 @@ function WinterFest() {
               const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
               const actorName = actor?.display_name || actor?.username || entry.actor_id || "System";
               const targetName = target?.display_name || target?.username;
-              const details = entry.details && typeof entry.details === "object" ? JSON.stringify(entry.details, null, 2) : String(entry.details ?? "");
+              const detailObject = entry.details && typeof entry.details === "object" ? entry.details as Record<string, unknown> : {};
+              const actionLabels: Record<string, string> = {
+                gift_bag_rewards: "Otworzono worek prezentów",
+                wallet_purchase: "Zakupiono przedmiot",
+                wallet_reward: "Przyznano nagrodę",
+                wallet_admin_adjustment: "Zmiana waluty przez administrację",
+                claim_daily_login: "Odebrano nagrodę za logowanie",
+                claim_mission: "Odebrano nagrodę za misję",
+                claim_mission_auto: "Zaliczenie misji",
+              };
+              const actionLabel = actionLabels[String(entry.action)] ?? String(entry.action).replaceAll("_", " ");
+              const detailLabels: Record<string, string> = {
+                currency: "Waluta", amount: "Zmiana", balance_after: "Saldo po operacji",
+                snowflakes: "Płatki śniegu", candy_canes: "Laski cukrowe", rewards: "Otrzymane nagrody",
+                reason: "Powód", item_name: "Przedmiot", item_id: "ID przedmiotu",
+              };
+              const detailRows = Object.entries(detailObject).filter(([key]) => key !== "rewards");
+              const rewards = Array.isArray(detailObject.rewards) ? detailObject.rewards : [];
               return <details key={entry.id} className="min-w-0 rounded-xl border border-border/70 p-3">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 flex-1"><span className="block break-words text-sm font-medium">{String(entry.action).replaceAll("_", " ")}</span><span className="block break-all text-xs text-muted-foreground">{actorName}{targetName ? " → " + targetName : ""} · {entry.entity_type || "zdarzenie"}{entry.entity_id ? " · " + entry.entity_id : ""}</span></span>
-                  <time className="shrink-0 text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString("pl-PL")}</time>
+                <summary className="flex cursor-pointer list-none items-center gap-3">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{actionLabel}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 </summary>
-                {details ? <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-secondary/40 p-3 text-xs">{details}</pre> : null}
+                <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
+                  <div className="grid gap-2 text-sm sm:grid-cols-2">
+                    <div><p className="text-xs text-muted-foreground">Gracz</p><p className="break-words font-medium">{actorName}</p></div>
+                    {targetName ? <div><p className="text-xs text-muted-foreground">Odbiorca</p><p className="break-words font-medium">{targetName}</p></div> : null}
+                    <div><p className="text-xs text-muted-foreground">Rodzaj zdarzenia</p><p className="font-medium">{entry.entity_type || "Zdarzenie"}</p></div>
+                    <div><p className="text-xs text-muted-foreground">Data</p><p className="font-medium">{new Date(entry.created_at).toLocaleString("pl-PL")}</p></div>
+                  </div>
+                  {detailRows.length ? <div className="space-y-2">{detailRows.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{detailLabels[key] ?? key.replaceAll("_"," ")}</span><span className="break-words font-medium sm:text-right">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></div>)}</div> : null}
+                  {rewards.length ? <div><p className="mb-2 text-sm font-semibold">Nagrody z worka</p><div className="space-y-2">{rewards.map((reward: any, index: number) => <div key={index} className="rounded-lg bg-secondary/30 p-3 text-sm"><p className="font-medium">{reward?.name ?? reward?.id ?? "Nagroda"}</p>{reward?.reward_type ? <p className="mt-0.5 text-xs text-muted-foreground">{reward.reward_type}</p> : null}</div>)}</div></div> : null}
+                  {entry.entity_id ? <p className="break-all text-xs text-muted-foreground">Identyfikator: {entry.entity_id}</p> : null}
+                </div>
               </details>;
             })}
           </div> : <p className="py-6 text-center text-sm text-muted-foreground">Brak zapisanych zdarzeń.</p>}
