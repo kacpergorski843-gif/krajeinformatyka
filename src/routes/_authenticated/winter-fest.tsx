@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { meQuery } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
