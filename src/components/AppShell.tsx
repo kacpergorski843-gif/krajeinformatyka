@@ -54,12 +54,12 @@ export function AppShell({ me, title, subtitle, children }: {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
-  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
   useEffect(() => {
     if (winterFestDeadlinePassed) return;
     const timeout = window.setTimeout(
       () => setWinterFestDeadlinePassed(true),
-      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+      Math.max(0, Date.parse("2026-12-31T23:00:00.000Z") - Date.now()),
     );
     return () => window.clearTimeout(timeout);
   }, [winterFestDeadlinePassed]);
@@ -104,10 +104,12 @@ export function AppShell({ me, title, subtitle, children }: {
     })
     .filter((item) => item.visible && !hiddenApps.includes(item.to))
     .sort((a, b) => a.sortOrder - b.sortOrder);
+  const winterFestInventoryVisible = winterFestDeadlinePassed || winterFestAccess.data === false;
   const items = [
     ...visibleNav,
     ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
     ...(!winterFestEnded || me?.isMainAdmin ? [{ to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true }] : []),
+    ...(winterFestInventoryVisible ? [{ to: "/winter-fest?inventory=1", label: "Ekwipunek", icon: ShoppingCart }] : []),
   ];
 
 
