@@ -1023,7 +1023,7 @@ function AdminKpis() {
   const countries = useQuery(countriesQuery);
   const users = useQuery(adminUsersQuery);
   const runs = useQuery(economyRunsQuery);
-  const userRows = (users.data ?? []) as AdminUser[];
+  const userRows = (Array.isArray(users.data) ? users.data : []) as AdminUser[];
   const latestRun = (runs.data ?? [])[0] as EconomyRun | undefined;
   return <section className="grid min-w-0 gap-3 sm:grid-cols-3" aria-label="Najważniejsze wskaźniki">
     <Kpi icon={<Building2 />} label="Państwa" value={String(countries.data?.length ?? 0)} hint="aktywnych rekordów" loading={countries.isLoading} />
@@ -1136,7 +1136,7 @@ function CountriesTab() {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [newFlag, setNewFlag] = useState("");
-  const users = (userQuery.data ?? []) as AdminUser[];
+  const users = (Array.isArray(userQuery.data) ? userQuery.data : []) as AdminUser[];
   const ownerIds = useMemo(() => new Set(users.map((user) => user.country_id).filter(Boolean) as string[]), [users]);
   const assignedIds = useMemo(() => new Set(users.flatMap((u) => u.country_id ? [u.country_id] : [])), [users]);
 
@@ -1559,7 +1559,7 @@ function UsersTab({ isMainAdmin }: { isMainAdmin: boolean }) {
   const [editFlagCountry, setEditFlagCountry] = useState<{ id: string; name: string; flag: string } | null>(null);
   const [editFlagFile, setEditFlagFile] = useState<File | null>(null);
   const [editFlagPreview, setEditFlagPreview] = useState<string | null>(null);
-  const users = useMemo(() => ((userQuery.data ?? []) as AdminUser[]).filter((user) => `${user.display_name ?? ""} ${user.country_name ?? ""}`.toLowerCase().includes(deferredSearch.trim().toLowerCase())), [userQuery.data, deferredSearch]);
+  const users = useMemo(() => (Array.isArray(userQuery.data) ? userQuery.data : []).filter((user) => `${user.display_name ?? ""} ${user.country_name ?? ""}`.toLowerCase().includes(deferredSearch.trim().toLowerCase())), [userQuery.data, deferredSearch]);
 
   const assign = useMutation({
     mutationFn: ({ userId, countryId }: { userId: string; countryId: string }) =>
