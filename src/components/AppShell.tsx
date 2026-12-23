@@ -41,16 +41,19 @@ export function AppShell({ me, title, subtitle, children }: {
   });
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [winterFestEnded, setWinterFestEnded] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
-
-  useEffect(() => {
-    if (winterFestEnded) return;
-    const timeout = window.setTimeout(
-      () => setWinterFestEnded(true),
-      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
-    );
-    return () => window.clearTimeout(timeout);
-  }, [winterFestEnded]);
+  const winterFestAccess = useQuery({
+    queryKey: ["winter_fest_access_allowed"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("winter_fest_access_allowed");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+  });
+  const winterFestEnded = winterFestAccess.data !== true;
   const getMode = useServerFn(getMaintenanceMode);
   const maintenanceMode = useQuery({
     queryKey: ["maintenance_mode"],
