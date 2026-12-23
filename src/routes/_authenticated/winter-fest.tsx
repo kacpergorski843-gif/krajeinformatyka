@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +33,8 @@ const shopItems = [
 ];
 
 function WinterFest() {
+  const location = useLocation();
+  const showInventory = location.searchStr.includes("inventory=1");
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
   const winterFestAccess = useQuery({
@@ -48,12 +50,12 @@ function WinterFest() {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
-  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
   useEffect(() => {
     if (winterFestDeadlinePassed) return;
     const timeout = window.setTimeout(
       () => setWinterFestDeadlinePassed(true),
-      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+      Math.max(0, Date.parse("2026-12-31T23:00:00.000Z") - Date.now()),
     );
     return () => window.clearTimeout(timeout);
   }, [winterFestDeadlinePassed]);
@@ -469,6 +471,44 @@ function WinterFest() {
     { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
+
+  if (showInventory && eventEnded) {
+    const itemLabels: Record<string, string> = {
+      gift: "Worek prezentów",
+      elf: "Elf",
+      sleigh: "Sanie",
+      fort: "Fort śnieżny",
+      gift_factory: "Fabryka prezentów",
+      coal_factory: "Wytwórnia węgla",
+      gift_reward_kr_100b: "100 mld KR",
+      gift_reward_kr_200b: "200 mld KR",
+      gift_reward_kr_500b: "500 mld KR",
+      gift_reward_kr_1t: "1 bln KR",
+      gift_reward_opl_5: "5 OPL",
+      gift_reward_opl_10: "10 OPL",
+      rocket_1: "Rakieta I",
+      rocket_2: "Rakieta II",
+      rocket_3: "Rakieta III",
+      winter_expert: "Znawca Świąt",
+      winter_ruler: "Władca Zimy",
+    };
+    return <AppShell me={me ?? null} title="Ekwipunek" subtitle="Przedmioty zachowane z Winter Fest">
+      <section className="mx-auto w-full max-w-3xl space-y-4 pb-20">
+        <div className="rounded-2xl border border-border/70 bg-card p-4">
+          <p className="text-sm text-muted-foreground">Przedmioty z eventu zostały zachowane. W tej sekcji możesz sprawdzić ich ilość.</p>
+        </div>
+        {(inventory.data ?? []).length ? (inventory.data ?? []).map((entry: any) => (
+          <article key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">{itemLabels[entry.item_id] ?? entry.item_id.replaceAll("_", " ")}</p>
+              {entry.item_id.startsWith("gift_reward_opl_") ? <p className="mt-1 text-xs text-muted-foreground">OPL nie można rozmieszczać podczas blokady rozgrywki.</p> : null}
+            </div>
+            <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-sm font-semibold tabular-nums">×{entry.quantity}</span>
+          </article>
+        )) : <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Ekwipunek jest pusty.</div>}
+      </section>
+    </AppShell>;
+  }
 
   if (eventEnded && !me?.isMainAdmin) {
     return null;
