@@ -52,6 +52,18 @@ function MyCountry() {
       return (data ?? []) as { title_id: string; title_name: string; bonus_percent: number; expires_at: string }[];
     },
   });
+  const { data: regionTitles } = useQuery({
+    queryKey: ["winter_region_titles_country", me?.countryId],
+    enabled: !!me?.countryId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("winter_fest_region_titles")
+        .select("bonus_percent,regions!inner(country_id)")
+        .eq("regions.country_id", me!.countryId);
+      if (error) throw error;
+      return (data ?? []) as Array<{ bonus_percent: number }>;
+    },
+  });
   const { data: history } = useQuery(transactionsQuery(me?.countryId ?? null, 50));
   const { data: occupationHistory } = useQuery(regionOccupationsQuery(me?.countryId));
   const occupiedByMe = (occupationHistory ?? []).filter(
@@ -125,7 +137,8 @@ function MyCountry() {
   ];
 
   const isTestCountry = country.name === "Testy v1" || country.name === "Testy v2";
-  const activeTitleBonus = (countryTitles ?? []).filter((title) => new Date(title.expires_at).getTime() > Date.now()).reduce((sum, title) => sum + title.bonus_percent, 0);
+  const activeTitleBonus = (countryTitles ?? []).filter((title) => new Date(title.expires_at).getTime() > Date.now()).reduce((sum, title) => sum + title.bonus_percent, 0)
+    + (regionTitles ?? []).reduce((sum, title) => sum + Number(title.bonus_percent ?? 0), 0);
   const displayedDailyIncome = big(country.gross_income) * BigInt(100 + activeTitleBonus) / 100n;
 
   const military = [
