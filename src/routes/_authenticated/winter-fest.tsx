@@ -46,6 +46,7 @@ function WinterFest() {
     refetchInterval: 15_000,
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
+    enabled: !!me,
   });
   const eventEnded = winterFestAccess.data !== true;
   const [tab, setTab] = useState<Tab>("home");
