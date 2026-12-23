@@ -113,6 +113,18 @@ function Regions() {
   const [selected, setSelected] = useState<string | null>(null);
   const countryId = selected ?? me?.countryId ?? null;
   const { data: regions } = useQuery(regionsQuery(countryId));
+  const { data: winterRegionTitles } = useQuery({
+    queryKey: ["winter_region_titles", countryId],
+    enabled: !!countryId && !!regions?.length,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("winter_fest_region_titles")
+        .select("region_id,title_name")
+        .in("region_id", (regions ?? []).map((region) => region.id));
+      if (error) throw error;
+      return (data ?? []) as Array<{ region_id: string; title_name: string }>;
+    },
+  });
   const { data: winterPlacements } = useQuery({
     queryKey: ["winter_region_placements", countryId],
     enabled: !!countryId,
@@ -335,6 +347,7 @@ function Regions() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {r.name}
+                      {winterRegionTitles?.some((title) => title.region_id === r.id) ? " · Tytuł „Władca Zimy”" : ""}
                       {r.id === regions?.[0]?.id ? " (ekonomia)" : ""}
                       {activeOccupations?.some((occupation) => occupation.region_id === r.id)
                         ? " (okupowany)"
