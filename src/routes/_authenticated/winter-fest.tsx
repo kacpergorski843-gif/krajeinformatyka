@@ -85,19 +85,6 @@ function WinterFest() {
   const [placingInventoryId,setPlacingInventoryId]=useState("");
   const [placementRegionId,setPlacementRegionId]=useState("");
 
-  const holidayTitle = useQuery({
-    queryKey: ["winter_country_title", me?.countryId],
-    enabled: !!me?.countryId && tab === "home",
-    queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_country_titles")
-        .select("title_name,bonus_percent,expires_at")
-        .eq("country_id", me!.countryId)
-        .eq("title_id", "holiday_expert")
-        .maybeSingle();
-      if (error) throw error;
-      return data as {title_name:string;bonus_percent:number;expires_at:string} | null;
-    },
-  });
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
     enabled: !!me,
@@ -245,6 +232,32 @@ function WinterFest() {
       toast.success("Przedmiot rozmieszczony w wybranym regionie.");
       setPlacingInventoryId(""); setPlacementRegionId("");
       await Promise.all([qc.invalidateQueries({queryKey:["winter_inventory"]}),qc.invalidateQueries({queryKey:["country_stats"]}),qc.invalidateQueries({queryKey:["countries"]}),qc.invalidateQueries({queryKey:["regions"]}),qc.invalidateQueries({queryKey:["winter_region_placements"]})]);
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const assignWinterRuler = useMutation({
+    mutationFn: async (inventoryId: string) => {
+      if (!placementRegionId) throw new Error("Wybierz region");
+      const { data, error } = await (supabase as any).rpc("winter_fest_assign_winter_ruler", {
+        p_inventory_id: inventoryId,
+        p_region_id: placementRegionId,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Przypisano Władcę Zimy do regionu. Państwo otrzymuje +10% do dochodu.");
+      setPlacingInventoryId("");
+      setPlacementRegionId("");
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["winter_inventory"] }),
+        qc.invalidateQueries({ queryKey: ["winter_region_titles"] }),
+        qc.invalidateQueries({ queryKey: ["winter_region_titles_country"] }),
+        qc.invalidateQueries({ queryKey: ["regions"] }),
+        qc.invalidateQueries({ queryKey: ["countries"] }),
+        qc.invalidateQueries({ queryKey: ["country_stats"] }),
+        qc.invalidateQueries({ queryKey: ["winter_country_titles"] }),
+      ]);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -526,10 +539,6 @@ function WinterFest() {
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
         </div>
-        {holidayTitle.data && new Date(holidayTitle.data.expires_at).getTime() > Date.now() ? <div className="rounded-2xl border border-border/70 bg-card p-4">
-          <p className="font-semibold">{formatWinterTitle(holidayTitle.data.title_name)}</p>
-        <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
-        </div> : null}
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
         </div> : null}
@@ -549,6 +558,16 @@ function WinterFest() {
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : null}
                 {["sleigh","fort","elf"].includes(entry.item_id) ? <Button size="sm" onClick={() => useWinterItem.mutate({id:entry.id,item_id:entry.item_id})} disabled={useWinterItem.isPending}>{useWinterItem.isPending ? "Aktywowanie…" : "Aktywuj"}</Button> : null}
 
+                {entry.item_id === "winter_ruler" ? <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => { setPlacingInventoryId(placingInventoryId === entry.id ? "" : entry.id); setPlacementRegionId(""); }}>Przypisz do regionu</Button>
+                  {placingInventoryId === entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
+                    <select className="h-9 min-w-0 max-w-full rounded-md border bg-background px-2 text-sm" value={placementRegionId} onChange={(e) => setPlacementRegionId(e.target.value)}>
+                      <option value="">Wybierz region</option>
+                      {(placementRegions.data ?? []).map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+                    </select>
+                    <Button size="sm" onClick={() => assignWinterRuler.mutate(entry.id)} disabled={!placementRegionId || assignWinterRuler.isPending}>{assignWinterRuler.isPending ? "Przypisywanie…" : "Potwierdź"}</Button>
+                  </div> : null}
+                </div> : null}
                 {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
                   {placingInventoryId===entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
                     <select className="h-9 min-w-0 max-w-full rounded-md border bg-background px-2 text-sm" value={placementRegionId} onChange={(e)=>setPlacementRegionId(e.target.value)}>
