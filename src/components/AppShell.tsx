@@ -41,6 +41,16 @@ export function AppShell({ me, title, subtitle, children }: {
   });
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [winterFestEnded, setWinterFestEnded] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+
+  useEffect(() => {
+    if (winterFestEnded) return;
+    const timeout = window.setTimeout(
+      () => setWinterFestEnded(true),
+      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [winterFestEnded]);
   const getMode = useServerFn(getMaintenanceMode);
   const maintenanceMode = useQuery({
     queryKey: ["maintenance_mode"],
@@ -84,7 +94,7 @@ export function AppShell({ me, title, subtitle, children }: {
   const items = [
     ...visibleNav,
     ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
-    { to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true },
+    ...(!winterFestEnded || me?.isMainAdmin ? [{ to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true }] : []),
   ];
 
 
