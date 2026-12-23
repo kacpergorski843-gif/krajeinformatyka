@@ -25,11 +25,11 @@ function formatWinterTitle(name: string) {
 }
 
 const shopItems = [
-  { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Po zakupie trafia bezpośrednio do Arsenału jako rakieta I." },
-  { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
-  { id: "elf", name: "Elf", price: "500", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 aktywnych na państwo." },
-  { id: "gift", name: "Worek prezentów", price: "1500", currency: "Laski cukrowe", description: "Losowy przedmiot. Szanse zostaną ustalone przez administratora." },
-  { id: "fort", name: "Fort śnieżny", price: "5000", currency: "Płatki śniegu", description: "Ochrona kraju po spełnieniu warunków eventu." },
+  { id: "rocket", name: "Rakieta renifer", price: "900", currency: "Laski cukrowe", description: "Po zakupie trafia bezpośrednio do Arsenału jako rakieta I." },
+  { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1300", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
+  { id: "elf", name: "Elf", price: "750", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 aktywnych na państwo." },
+  { id: "gift", name: "Worek prezentów", price: "300", currency: "Laski cukrowe", description: "Trzy losowania z puli nagród Winter Fest." },
+  { id: "fort", name: "Fort śnieżny", price: "4000", currency: "Płatki śniegu", description: "Ochrona kraju po spełnieniu warunków eventu." },
 ];
 
 function WinterFest() {
