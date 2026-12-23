@@ -27,7 +27,7 @@ function formatWinterTitle(name: string) {
 const shopItems = [
   { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Po zakupie trafia bezpośrednio do Arsenału jako rakieta I." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
-  { id: "elf", name: "Elf", price: "500", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 na wojnę." },
+  { id: "elf", name: "Elf", price: "500", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 aktywnych na państwo." },
   { id: "gift", name: "Worek prezentów", price: "1500", currency: "Laski cukrowe", description: "Losowy przedmiot. Szanse zostaną ustalone przez administratora." },
   { id: "fort", name: "Fort śnieżny", price: "5000", currency: "Płatki śniegu", description: "Ochrona kraju po spełnieniu warunków eventu." },
 ];
@@ -35,6 +35,16 @@ const shopItems = [
 function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
+  const [eventEnded, setEventEnded] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+
+  useEffect(() => {
+    if (eventEnded) return;
+    const timeout = window.setTimeout(
+      () => setEventEnded(true),
+      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [eventEnded]);
   const [tab, setTab] = useState<Tab>("home");
   const [winterAdminSection, setWinterAdminSection] = useState<WinterAdminSection>("rewards");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
@@ -196,6 +206,7 @@ function WinterFest() {
     onSuccess: async ({ itemId }) => {
       const label = itemId === "sleigh" ? "Aktywowano sanie: +30% zarobków przez 72 godziny."
         : itemId === "fort" ? "Aktywowano fort śnieżny: ochrona przez 48 godzin."
+        : itemId === "elf" ? "Aktywowano Elfa: +1 głos w wojnie dla państwa."
         : "Aktywowano przedmiot.";
       toast.success(label);
       await Promise.all([
@@ -446,6 +457,15 @@ function WinterFest() {
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
 
+  if (eventEnded && !me?.isMainAdmin) {
+    return <AppShell me={me ?? null} title="Winter Fest">
+      <section className="rounded-2xl border border-border/70 bg-card p-6 text-center">
+        <h2 className="text-lg font-semibold">Winter Fest zakończony</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Wydarzenie zakończyło się 31 grudnia 2026 o 00:00.</p>
+      </section>
+    </AppShell>;
+  }
+
   return <AppShell me={me ?? null} title="Winter Fest">
     <section aria-label="Winter Fest" className="winter-fest-page min-w-0 w-full space-y-5 overflow-x-clip pb-24">
       <nav aria-label="Sekcje Winter Fest" className="winter-fest-tabs sticky top-0 z-20 -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-border/70 bg-background/95 p-1 backdrop-blur">
@@ -478,7 +498,7 @@ function WinterFest() {
               return <div key={entry.id} className="winter-inventory-item flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
                 <div className="winter-inventory-info min-w-0 flex-1"><p className="break-words font-medium">{formatWinterTitle(displayName)}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : null}
-                {["sleigh","fort"].includes(entry.item_id) ? <Button size="sm" onClick={() => useWinterItem.mutate({id:entry.id,item_id:entry.item_id})} disabled={useWinterItem.isPending}>{useWinterItem.isPending ? "Aktywowanie…" : "Aktywuj"}</Button> : null}
+                {["sleigh","fort","elf"].includes(entry.item_id) ? <Button size="sm" onClick={() => useWinterItem.mutate({id:entry.id,item_id:entry.item_id})} disabled={useWinterItem.isPending}>{useWinterItem.isPending ? "Aktywowanie…" : "Aktywuj"}</Button> : null}
 
                 {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
                   {placingInventoryId===entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
