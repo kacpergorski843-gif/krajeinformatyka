@@ -109,13 +109,14 @@ export const getMaintenanceMode = createServerFn({ method: "GET" })
     // 0071 is present. A missing-column/schema-cache response must never break
     // the global maintenance status used by the player application.
     const { data: extendedData, error: extendedError } = await maintenanceTable
-      .select("pages, hidden_apps, message_title, message_body")
+      .select("pages, hidden_apps, message_title, message_body, gameplay_lock")
       .eq("id", 1)
       .maybeSingle();
 
     const supportsExtendedSettings = !extendedError;
     return {
       enabled: baseData?.enabled === true,
+      gameplayLock: supportsExtendedSettings && extendedData?.gameplay_lock === true,
       pages: supportsExtendedSettings && Array.isArray(extendedData?.pages)
         ? extendedData.pages as string[]
         : [],
@@ -137,6 +138,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     enabled: z.boolean(),
+    gameplayLock: z.boolean(),
     pages: z.array(z.string().min(1).max(32)).max(20).refine((pages) => {
       const allowed = new Set([
         "/panstwo", "/regiony", "/swiat", "/swiat/$id", "/ranking",
@@ -166,6 +168,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     const { error } = await maintenanceTable.upsert({
       id: 1,
       enabled: data.enabled,
+      gameplay_lock: data.gameplayLock,
       pages: data.pages,
       hidden_apps: data.hiddenApps,
       message_title: data.messageTitle,
@@ -188,6 +191,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
       if (fallback.error) throw new Error(fallback.error.message);
       return {
         enabled: data.enabled,
+        gameplayLock: false,
         pages: [],
         hiddenApps: [],
         messageTitle: "Ekonomia jest aktualnie w remoncie",
@@ -199,6 +203,7 @@ export const setMaintenanceMode = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return {
       enabled: data.enabled,
+      gameplayLock: data.gameplayLock,
       pages: data.pages,
       hiddenApps: data.hiddenApps,
       messageTitle: data.messageTitle,
