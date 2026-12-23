@@ -458,12 +458,7 @@ function WinterFest() {
   ];
 
   if (eventEnded && !me?.isMainAdmin) {
-    return <AppShell me={me ?? null} title="Winter Fest">
-      <section className="rounded-2xl border border-border/70 bg-card p-6 text-center">
-        <h2 className="text-lg font-semibold">Winter Fest zakończony</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Wydarzenie zakończyło się 31 grudnia 2026 o 00:00.</p>
-      </section>
-    </AppShell>;
+    return null;
   }
 
   return <AppShell me={me ?? null} title="Winter Fest">
