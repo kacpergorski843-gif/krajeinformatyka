@@ -48,7 +48,16 @@ function WinterFest() {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
-  const eventEnded = winterFestAccess.data !== true;
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+  useEffect(() => {
+    if (winterFestDeadlinePassed) return;
+    const timeout = window.setTimeout(
+      () => setWinterFestDeadlinePassed(true),
+      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [winterFestDeadlinePassed]);
+  const eventEnded = winterFestDeadlinePassed || winterFestAccess.data !== true;
   const [tab, setTab] = useState<Tab>("home");
   const [winterAdminSection, setWinterAdminSection] = useState<WinterAdminSection>("rewards");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
