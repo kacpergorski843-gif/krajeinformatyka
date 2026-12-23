@@ -52,6 +52,7 @@ export function AppShell({ me, title, subtitle, children }: {
     refetchInterval: 15_000,
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
+    enabled: !!me,
   });
   const winterFestEnded = winterFestAccess.data !== true;
   const getMode = useServerFn(getMaintenanceMode);
