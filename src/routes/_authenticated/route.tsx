@@ -1,11 +1,9 @@
 import { createFileRoute, Outlet, redirect, useLocation, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/api";
 
-import { getMaintenanceMode } from "@/lib/admin.functions";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { startPlayerActivity } from "@/lib/player-activity";
@@ -42,8 +40,6 @@ function AuthenticatedLayout() {
     return () => window.clearTimeout(timer);
   }, [routeTransition]);
 
-  const getMode = useServerFn(getMaintenanceMode);
-
   const mode = useQuery({
     queryKey: ["maintenance_mode"],
     queryFn: async () => {
@@ -52,7 +48,39 @@ function AuthenticatedLayout() {
       let timeoutId: ReturnType<typeof setTimeout> | undefined;
       try {
         return await Promise.race([
-          getMode(),
+          (async () => {
+            // Read the maintenance flag with the authenticated browser client.
+            // This avoids an extra server-function/auth-header hop during startup.
+            const maintenanceTable = (supabase as any).from("app_maintenance_mode");
+            const { data: baseData, error: baseError } = await maintenanceTable
+              .select("enabled")
+              .eq("id", 1)
+              .maybeSingle();
+            if (baseError) throw new Error(baseError.message);
+
+            const { data: extendedData, error: extendedError } = await maintenanceTable
+              .select("pages, hidden_apps, message_title, message_body")
+              .eq("id", 1)
+              .maybeSingle();
+            const supportsExtendedSettings = !extendedError;
+
+            return {
+              enabled: baseData?.enabled === true,
+              pages: supportsExtendedSettings && Array.isArray(extendedData?.pages)
+                ? extendedData.pages as string[]
+                : [],
+              hiddenApps: supportsExtendedSettings && Array.isArray(extendedData?.hidden_apps)
+                ? extendedData.hidden_apps as string[]
+                : [],
+              messageTitle: supportsExtendedSettings
+                ? extendedData?.message_title || "Ekonomia jest aktualnie w remoncie"
+                : "Ekonomia jest aktualnie w remoncie",
+              messageBody: supportsExtendedSettings
+                ? extendedData?.message_body || "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem."
+                : "Szykuje się aktualizacja! Po więcej informacji skontaktuj się z informatykiem.",
+              supportsExtendedSettings,
+            };
+          })(),
           new Promise<never>((_, reject) => {
             timeoutId = setTimeout(
               () => reject(new Error("Nie udało się sprawdzić trybu konserwacji.")),
