@@ -472,12 +472,14 @@ function WinterFest() {
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
 
-  if (showInventory && eventEnded) {
+  if (showInventory && (winterFestDeadlinePassed || winterFestAccess.data === false)) {
     const itemLabels: Record<string, string> = {
       gift: "Worek prezentów",
       elf: "Elf",
       sleigh: "Sanie",
       fort: "Fort śnieżny",
+      rocket: "Rakieta renifer",
+      rocket_2: "Rakieta II",
       gift_factory: "Fabryka prezentów",
       coal_factory: "Wytwórnia węgla",
       gift_reward_kr_100b: "100 mld KR",
