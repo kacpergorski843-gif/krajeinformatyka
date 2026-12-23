@@ -20,6 +20,10 @@ type QuizQuestion = { id: string; question: string; options: string[]; correct_o
 const blankQuiz = { question: "", options: ["", ""], correct: "0" };
 
 
+function formatWinterTitle(name: string) {
+  return name === "Władca Zimy" || name === "Znawca Świąt" ? `Tytuł „${name}”` : name;
+}
+
 const shopItems = [
   { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Po zakupie trafia bezpośrednio do Arsenału jako rakieta I." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "1000", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
@@ -296,7 +300,7 @@ function WinterFest() {
       return data;
     },
     onSuccess: async (data: any) => {
-      toast.success(data?.status === "already_granted" ? "Ten kraj już ma tytuł Znawca Świąt." : "Przyznano tytuł Znawca Świąt: +20% zwykłych zarobków do końca grudnia.");
+      toast.success(data?.status === "already_granted" ? "Ten kraj już ma Tytuł „Znawca Świąt”." : "Przyznano Tytuł „Znawca Świąt”: +20% zwykłych zarobków do końca grudnia.");
       await qc.invalidateQueries({ queryKey: ["winter_admin_players"] });
       await qc.invalidateQueries({ queryKey: ["winter_country_title"] });
     },
@@ -416,7 +420,7 @@ function WinterFest() {
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
         </div>
         {holidayTitle.data && new Date(holidayTitle.data.expires_at).getTime() > Date.now() ? <div className="rounded-2xl border border-border/70 bg-card p-4">
-          <p className="font-semibold">{holidayTitle.data.title_name}</p>
+          <p className="font-semibold">{formatWinterTitle(holidayTitle.data.title_name)}</p>
         <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
         </div> : null}
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
@@ -434,7 +438,7 @@ function WinterFest() {
               const item = shopItems.find((candidate) => candidate.id === entry.item_id);
               const displayName = (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id.replaceAll("_"," "));
               return <div key={entry.id} className="winter-inventory-item flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
-                <div className="winter-inventory-info min-w-0 flex-1"><p className="break-words font-medium">{displayName}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
+                <div className="winter-inventory-info min-w-0 flex-1"><p className="break-words font-medium">{formatWinterTitle(displayName)}</p><p className="text-xs text-muted-foreground">Ilość: {entry.quantity}{entry.expires_at ? " · Ważne do: " + new Date(entry.expires_at).toLocaleDateString("pl-PL") : ""}</p></div>
                 {entry.item_id === "gift" ? <Button size="sm" onClick={() => openGift.mutate(entry.id)} disabled={openGift.isPending}>{openGift.isPending ? "Otwieranie…" : "Otwórz"}</Button> : null}
                 {["gift_factory","coal_factory","gift_reward_opl_5","gift_reward_opl_10"].includes(entry.item_id) ? <div className="winter-inventory-actions flex min-w-0 flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={() => {setPlacingInventoryId(placingInventoryId===entry.id?"":entry.id);setPlacementRegionId("");}}>Rozmieść</Button>
                   {placingInventoryId===entry.id ? <div className="flex min-w-0 flex-wrap gap-2">
@@ -555,7 +559,7 @@ function WinterFest() {
                     <div><p className="text-xs text-muted-foreground">Data</p><p className="font-medium">{new Date(entry.created_at).toLocaleString("pl-PL")}</p></div>
                   </div>
                   {detailRows.length ? <div className="space-y-2">{detailRows.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{detailLabels[key] ?? key.replaceAll("_"," ")}</span><span className="break-words font-medium sm:text-right">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></div>)}</div> : null}
-                  {rewards.length ? <div><p className="mb-2 text-sm font-semibold">Nagrody z worka</p><div className="space-y-2">{rewards.map((reward: any, index: number) => <div key={index} className="rounded-lg bg-secondary/30 p-3 text-sm"><p className="font-medium">{reward?.name ?? reward?.id ?? "Nagroda"}</p>{reward?.reward_type ? <p className="mt-0.5 text-xs text-muted-foreground">{reward.reward_type}</p> : null}</div>)}</div></div> : null}
+                  {rewards.length ? <div><p className="mb-2 text-sm font-semibold">Nagrody z worka</p><div className="space-y-2">{rewards.map((reward: any, index: number) => <div key={index} className="rounded-lg bg-secondary/30 p-3 text-sm"><p className="font-medium">{formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p>{reward?.reward_type ? <p className="mt-0.5 text-xs text-muted-foreground">{reward.reward_type}</p> : null}</div>)}</div></div> : null}
                   {entry.entity_id ? <p className="break-all text-xs text-muted-foreground">Identyfikator: {entry.entity_id}</p> : null}
                 </div>
               </details>;
@@ -576,7 +580,7 @@ function WinterFest() {
           </div>
           <Button type="button" onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
           <div className="border-t border-border/60 pt-3 space-y-2">
-            <h4 className="text-sm font-semibold">Tytuł Znawca Świąt</h4>
+            <h4 className="text-sm font-semibold">Tytuł „Znawca Świąt”</h4>
             <p className="text-xs text-muted-foreground">+20% wyłącznie do zwykłych zarobków państwa. Tytuł i bonus wygasają 1 stycznia 2027 r. o 00:00 czasu polskiego.</p>
             <Button type="button" variant="outline" onClick={() => grantHolidayTitle.mutate()} disabled={!adminCountryId || grantHolidayTitle.isPending}>{grantHolidayTitle.isPending ? "Przyznawanie…" : "Przyznaj tytuł wybranemu krajowi"}</Button>
           </div>
@@ -627,7 +631,7 @@ function WinterFest() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={lootDraft.active} onChange={e=>setLootDraft(d=>({...d,active:e.target.checked}))}/>Aktywna nagroda</label>
           <Button onClick={()=>saveLootReward.mutate()} disabled={saveLootReward.isPending||!lootDraft.id||!lootDraft.name.trim()||Number(lootDraft.weight)<0||Number(lootDraft.weight)>100}>Dodaj / zapisz nagrodę</Button>
           <p className="text-xs text-muted-foreground">Suma aktywnych szans nie może przekroczyć 100%. Przed otwieraniem worka musi wynosić dokładnie 100%.</p>
-          <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{r.name} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
+          <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{formatWinterTitle(r.name)} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
@@ -671,8 +675,8 @@ function WinterFest() {
       </div> : null}
       {quizSession ? <div className="winter-fullscreen-modal fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background p-4"><div className="winter-quiz-modal-content w-full max-w-xl space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Quiz krajów</h2><span className="rounded-full border px-3 py-1 font-mono text-lg">{quizSecondsLeft}s</span></div><p className="text-sm text-muted-foreground">Odpowiedz na 5 pytań przed upływem czasu.</p>{quizSession.questions.map((q,i)=><div key={q.id} className="rounded-2xl border border-border/70 p-4"><p className="mb-3 font-semibold">{i+1}. {q.question}</p><div className="grid gap-2">{q.options.map((o,j)=><button key={j} type="button" onClick={()=>setQuizAnswers(a=>({...a,[q.id]:j}))} className={`rounded-xl border p-3 text-left text-sm ${quizAnswers[q.id]===j?"border-primary bg-primary/10":"border-border"}`}>{o}</button>)}</div></div>)}<Button className="w-full" disabled={Object.keys(quizAnswers).length!==5 || submitQuiz.isPending || quizSecondsLeft===0} onClick={()=>submitQuiz.mutate()}>{submitQuiz.isPending?"Sprawdzanie…":"Zakończ quiz"}</Button></div></div> : null}
       {quizMessage ? <div className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-md rounded-2xl border bg-background p-4 shadow-xl"><p className="text-sm">{quizMessage}</p><Button className="mt-3 w-full" onClick={()=>setQuizMessage("")}>Zamknij</Button></div> : null}
-      {giftOddsOpen ? <div className="winter-fullscreen-modal fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="winter-odds-modal-content w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=><div key={r.id} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{r.name}</span><b>{r.weight}%</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
-      {giftResult.length > 0 ? <div className="winter-fullscreen-modal fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-background p-5"><div className="winter-gift-modal-content w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button type="button" className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <button type="button" className="mx-auto block w-full rounded-3xl border bg-card p-8 text-center transition hover:border-primary hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{giftResult[giftStep]?.name}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p><p className="mt-5 text-xs font-medium text-primary">{giftStep < 2 ? "Kliknij nagrodę, aby odkryć następną" : "Kliknij, aby zakończyć"}</p></button>}</div></div> : null}
+      {giftOddsOpen ? <div className="winter-fullscreen-modal fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="winter-odds-modal-content w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=><div key={r.id} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{formatWinterTitle(r.name)}</span><b>{r.weight}%</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
+      {giftResult.length > 0 ? <div className="winter-fullscreen-modal fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-background p-5"><div className="winter-gift-modal-content w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button type="button" className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <button type="button" className="mx-auto block w-full rounded-3xl border bg-card p-8 text-center transition hover:border-primary hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{formatWinterTitle(giftResult[giftStep]?.name ?? "")}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p><p className="mt-5 text-xs font-medium text-primary">{giftStep < 2 ? "Kliknij nagrodę, aby odkryć następną" : "Kliknij, aby zakończyć"}</p></button>}</div></div> : null}
     </section>
   </AppShell>;
 }
