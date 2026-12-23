@@ -109,7 +109,7 @@ export function AppShell({ me, title, subtitle, children }: {
     ...visibleNav,
     ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
     ...(!winterFestEnded || me?.isMainAdmin ? [{ to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true }] : []),
-    ...(winterFestInventoryVisible ? [{ to: "/winter-fest?inventory=1", label: "Ekwipunek", icon: ShoppingCart }] : []),
+    ...(winterFestInventoryVisible ? [{ to: "/winter-fest", search: { inventory: "1" }, label: "Ekwipunek", icon: ShoppingCart }] : []),
   ];
 
 
@@ -133,9 +133,10 @@ export function AppShell({ me, title, subtitle, children }: {
           </>
         );
 
+        const itemKey = item.to + ("search" in item ? "?inventory=1" : "");
         return disabled ? (
           <div
-            key={item.to}
+            key={itemKey}
             aria-disabled="true"
             className="nav-item pointer-events-none cursor-not-allowed select-none opacity-40 grayscale"
           >
@@ -143,8 +144,9 @@ export function AppShell({ me, title, subtitle, children }: {
           </div>
         ) : (
           <Link
-            key={item.to}
+            key={itemKey}
             to={item.to}
+            search={"search" in item ? item.search : undefined}
             onClick={() => { window.dispatchEvent(new Event("app-route-transition")); if (mobile) setMobileOpen(false); }}
             activeProps={{ className: "nav-active" }}
             className={`nav-item${"winterFest" in item && item.winterFest ? " winter-fest-nav-item" : ""}`}
