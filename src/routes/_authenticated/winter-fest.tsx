@@ -35,16 +35,19 @@ const shopItems = [
 function WinterFest() {
   const { data: me } = useQuery(meQuery);
   const qc = useQueryClient();
-  const [eventEnded, setEventEnded] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
-
-  useEffect(() => {
-    if (eventEnded) return;
-    const timeout = window.setTimeout(
-      () => setEventEnded(true),
-      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
-    );
-    return () => window.clearTimeout(timeout);
-  }, [eventEnded]);
+  const winterFestAccess = useQuery({
+    queryKey: ["winter_fest_access_allowed"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("winter_fest_access_allowed");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+  });
+  const eventEnded = winterFestAccess.data !== true;
   const [tab, setTab] = useState<Tab>("home");
   const [winterAdminSection, setWinterAdminSection] = useState<WinterAdminSection>("rewards");
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
