@@ -46,7 +46,7 @@ function MyCountry() {
         .from("winter_fest_country_titles")
         .select("title_id,title_name,bonus_percent,expires_at")
         .eq("country_id", me!.countryId)
-        .in("title_id", ["holiday_expert", "winter_ruler"])
+        .eq("title_id", "holiday_expert")
         .order("granted_at");
       if (error) throw error;
       return (data ?? []) as { title_id: string; title_name: string; bonus_percent: number; expires_at: string }[];
@@ -58,10 +58,10 @@ function MyCountry() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("winter_fest_region_titles")
-        .select("bonus_percent,regions!inner(country_id)")
+        .select("title_name,bonus_percent,regions!inner(country_id)")
         .eq("regions.country_id", me!.countryId);
       if (error) throw error;
-      return (data ?? []) as Array<{ bonus_percent: number }>;
+      return (data ?? []) as Array<{ title_name: string; bonus_percent: number }>;
     },
   });
   const { data: history } = useQuery(transactionsQuery(me?.countryId ?? null, 50));
@@ -160,6 +160,11 @@ function MyCountry() {
         />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
+          {regionTitles?.some((title) => title.title_name === "Władca Zimy") ? (
+            <p className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label="Tytuł Władca Zimy">
+              <span>Tytuł „Władca Zimy”</span>
+            </p>
+          ) : null}
           {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
             <p key={title.title_id} className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label={title.title_name}>
               <span>{title.title_name}</span>
