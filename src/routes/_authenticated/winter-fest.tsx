@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Info } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { meQuery } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
@@ -458,7 +458,7 @@ function WinterFest() {
           {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string;secondary_price?:number;secondary_currency?:string}) => {
             const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
             return <article key={item.id} className="winter-shop-card min-w-0 rounded-2xl border border-border/70 bg-card p-4">
-              <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} className="h-6 w-6 rounded-full border border-border text-xs">i</button> : null}</div>
+              <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} aria-label="Informacje o szansach nagród" title="Szanse nagród" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Info className="h-4 w-4" aria-hidden="true" /></button> : null}</div>
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
               
               <div className="winter-shop-buy-row mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border/70 pt-3">
