@@ -645,7 +645,17 @@ export function transactionsQuery(countryId: string | null | undefined, limit = 
 
 export const adminUsersQuery = queryOptions({
   queryKey: ["admin_users"],
-  queryFn: async () => await unwrap(supabase.rpc("admin_list_users")),
+  queryFn: async () => {
+    const result = await unwrap(supabase.rpc("admin_list_users"));
+    if (Array.isArray(result)) return result;
+    if (result && typeof result === "object") {
+      const wrapped = result as { data?: unknown; users?: unknown; rows?: unknown };
+      if (Array.isArray(wrapped.data)) return wrapped.data;
+      if (Array.isArray(wrapped.users)) return wrapped.users;
+      if (Array.isArray(wrapped.rows)) return wrapped.rows;
+    }
+    return [];
+  },
 });
 
 export type ActiveIncomeBonus = {
