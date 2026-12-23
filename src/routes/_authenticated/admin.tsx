@@ -811,6 +811,7 @@ function MaintenanceTab() {
   });
   const [draft, setDraft] = useState<{
     enabled: boolean;
+    gameplayLock: boolean;
     pages: string[];
     hiddenApps: string[];
     messageTitle: string;
@@ -821,6 +822,7 @@ function MaintenanceTab() {
     if (mode.data) {
       setDraft({
         enabled: mode.data.enabled,
+        gameplayLock: mode.data.gameplayLock,
         pages: mode.data.pages,
         hiddenApps: mode.data.hiddenApps,
         messageTitle: mode.data.messageTitle,
@@ -831,6 +833,7 @@ function MaintenanceTab() {
 
   const current = draft ?? {
     enabled: mode.data?.enabled ?? false,
+    gameplayLock: mode.data?.gameplayLock ?? false,
     pages: mode.data?.pages ?? [],
     hiddenApps: mode.data?.hiddenApps ?? [],
     messageTitle: mode.data?.messageTitle ?? "Ekonomia jest aktualnie w remoncie",
@@ -863,6 +866,26 @@ function MaintenanceTab() {
   return (
     <div className="mx-auto grid min-w-0 max-w-3xl gap-4">
       <Panel className="space-y-5 p-4 sm:p-6">
+        <div className="flex flex-col gap-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="label-hud">TYMCZASOWA BLOKADA ROZGRYWKI</p>
+            <h3 className="mt-1 text-sm font-semibold">Tryb Winter Fest — tylko event i podgląd</h3>
+            <p className="mt-1 text-xs text-muted-foreground">Wstrzymuje zwykłe zakupy, budowanie, ataki, transfery, rynek, umowy i dobowe wypłaty. Winter Fest i podgląd państw oraz regionów pozostają dostępne.</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="text-xs text-muted-foreground">{current.gameplayLock ? "Blokada włączona" : "Blokada wyłączona"}</span>
+            <Switch
+              checked={current.gameplayLock}
+              disabled={mode.isLoading || mode.isError || update.isPending}
+              onCheckedChange={(enabled) => {
+                const next = { ...current, gameplayLock: enabled };
+                setDraft(next);
+                update.mutate(next);
+              }}
+              aria-label="Włącz blokadę zwykłej rozgrywki"
+            />
+          </div>
+        </div>
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center border border-primary/30 bg-primary/10 text-primary">
             <Construction className="size-5" />
