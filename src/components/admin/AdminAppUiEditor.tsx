@@ -36,21 +36,21 @@ export function AdminAppUiEditor() {
   const qc = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, NavSetting | PageSetting>>({});
   const query = useQuery({
-    queryKey: ["app_ui_settings"],
+    queryKey: ["admin_app_ui_settings_rows"],
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("app_ui_settings").select("setting_key,settings");
       if (error) throw error;
-      return (data ?? []) as SettingRow[];
+      return (Array.isArray(data) ? data : []) as SettingRow[];
     },
   });
-  const saved = useMemo(() => Object.fromEntries((query.data ?? []).map(row => [row.setting_key, row.settings])), [query.data]);
+  const saved = useMemo(() => Object.fromEntries((Array.isArray(query.data) ? query.data : []).map(row => [row.setting_key, row.settings])), [query.data]);
   const value = <T extends NavSetting | PageSetting>(key: string, fallback: T) => (drafts[key] ?? saved[key] ?? fallback) as T;
   const save = useMutation({
     mutationFn: async ({ key, settings }: { key: string; settings: NavSetting | PageSetting }) => {
       const { error } = await (supabase as any).rpc("admin_save_app_ui_setting", { p_setting_key: key, p_settings: settings });
       if (error) throw error;
     },
-    onSuccess: async (_, vars) => { setDrafts(current => { const next = { ...current }; delete next[vars.key]; return next; }); await qc.invalidateQueries({ queryKey: ["app_ui_settings"] }); toast.success("Zapisano ustawienia elementu"); },
+    onSuccess: async (_, vars) => { setDrafts(current => { const next = { ...current }; delete next[vars.key]; return next; }); await Promise.all([qc.invalidateQueries({ queryKey: ["admin_app_ui_settings_rows"] }), qc.invalidateQueries({ queryKey: ["app_ui_settings"] })]); toast.success("Zapisano ustawienia elementu"); },
     onError: (error: Error) => toast.error(error.message),
   });
   const edit = (key: string, settings: NavSetting | PageSetting) => setDrafts(current => ({ ...current, [key]: settings }));
