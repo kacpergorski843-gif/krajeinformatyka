@@ -193,7 +193,7 @@ function WinterFest() {
       if (error) throw error;
       return { data, itemId: entry.item_id };
     },
-    onSuccess: async ({ data, itemId }) => {
+    onSuccess: async ({ itemId }) => {
       const label = itemId === "sleigh" ? "Aktywowano sanie: +30% zarobków przez 72 godziny."
         : itemId === "fort" ? "Aktywowano fort śnieżny: ochrona przez 48 godzin."
         : "Aktywowano przedmiot.";
