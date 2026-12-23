@@ -85,6 +85,19 @@ function WinterFest() {
   const [placingInventoryId,setPlacingInventoryId]=useState("");
   const [placementRegionId,setPlacementRegionId]=useState("");
 
+  const holidayTitle = useQuery({
+    queryKey: ["winter_country_title", me?.countryId],
+    enabled: !!me?.countryId && tab === "home",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_country_titles")
+        .select("title_name,bonus_percent,expires_at")
+        .eq("country_id", me!.countryId)
+        .eq("title_id", "holiday_expert")
+        .maybeSingle();
+      if (error) throw error;
+      return data as {title_name:string;bonus_percent:number;expires_at:string} | null;
+    },
+  });
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
     enabled: !!me,
@@ -539,6 +552,10 @@ function WinterFest() {
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Płatki śniegu</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.snowflakes ?? 0).toLocaleString("pl-PL")} ❄️</p></div>
           <div className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-sm text-muted-foreground">Laski cukrowe</p><p className="mt-1 text-2xl font-semibold tabular-nums">{Number(wallet.data?.candy_canes ?? 0).toLocaleString("pl-PL")} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-7 w-7 align-[-6px]" /></p></div>
         </div>
+        {holidayTitle.data && new Date(holidayTitle.data.expires_at).getTime() > Date.now() ? <div className="rounded-2xl border border-border/70 bg-card p-4">
+          <p className="font-semibold">{formatWinterTitle(holidayTitle.data.title_name)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">+{holidayTitle.data.bonus_percent}% do zwykłych zarobków państwa · do {new Date(holidayTitle.data.expires_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"})}</p>
+        </div> : null}
         {!dailyClaim.data ? <div className="rounded-2xl border border-border/70 bg-card p-4 sm:flex sm:items-center sm:justify-between">
           <div className="mt-3 flex flex-col items-start gap-2 sm:mt-0"><Button onClick={() => daily.mutate()} disabled={daily.isPending}>{daily.isPending ? "Odbieranie…" : "Dobierz nagrodę dzienną"}</Button><p className="text-sm font-medium">50 ❄️ i 10 <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p></div>
         </div> : null}
