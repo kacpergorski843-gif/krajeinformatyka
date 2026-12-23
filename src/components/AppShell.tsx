@@ -54,7 +54,16 @@ export function AppShell({ me, title, subtitle, children }: {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
-  const winterFestEnded = winterFestAccess.data !== true;
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-30T23:00:00.000Z"));
+  useEffect(() => {
+    if (winterFestDeadlinePassed) return;
+    const timeout = window.setTimeout(
+      () => setWinterFestDeadlinePassed(true),
+      Math.max(0, Date.parse("2026-12-30T23:00:00.000Z") - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [winterFestDeadlinePassed]);
+  const winterFestEnded = winterFestDeadlinePassed || winterFestAccess.data !== true;
   const getMode = useServerFn(getMaintenanceMode);
   const maintenanceMode = useQuery({
     queryKey: ["maintenance_mode"],
