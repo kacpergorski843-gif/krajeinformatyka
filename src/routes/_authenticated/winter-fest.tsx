@@ -40,7 +40,7 @@ function WinterFest() {
   const winterFestAccess = useQuery({
     queryKey: ["winter_fest_access_allowed"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("winter_fest_access_allowed");
+      const { data, error } = await (supabase.rpc as any)("winter_fest_access_allowed");
       if (error) throw error;
       return data === true;
     },
@@ -479,7 +479,6 @@ function WinterFest() {
       sleigh: "Sanie",
       fort: "Fort śnieżny",
       rocket: "Rakieta renifer",
-      rocket_2: "Rakieta II",
       gift_factory: "Fabryka prezentów",
       coal_factory: "Wytwórnia węgla",
       gift_reward_kr_100b: "100 mld KR",
