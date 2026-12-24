@@ -237,6 +237,7 @@ function WinterFest() {
         qc.invalidateQueries({ queryKey: ["country_stats"] }),
         qc.invalidateQueries({ queryKey: ["countries"] }),
         qc.invalidateQueries({ queryKey: ["economy_bonuses"] }),
+        qc.invalidateQueries({ queryKey: ["winter_country_titles"] }),
       ]);
     },
     onError: (e) => toast.error(e.message),
