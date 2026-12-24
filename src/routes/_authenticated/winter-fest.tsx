@@ -478,13 +478,16 @@ function WinterFest() {
   const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent" && m.active !== false);
   const warsawParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const warsawDate = `${warsawParts.find((p) => p.type === "year")?.value}-${warsawParts.find((p) => p.type === "month")?.value}-${warsawParts.find((p) => p.type === "day")?.value}`;
-  const dailyMission = me?.countryId && dailyMissions.length
+  const christmasWishesMission = warsawDate === "2026-12-24"
+    ? dailyMissions.find((m) => m.id === "daily_wishes")
+    : undefined;
+  const dailyMission = christmasWishesMission ?? (me?.countryId && dailyMissions.length
     ? dailyMissions[[...(me.countryId + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
-    : undefined;
+    : undefined);
   const selectedPlayer = (adminPlayers.data ?? []).find((p) => p.id === selectedPlayerId);
-  const adminDailyMission = selectedPlayer?.country_id && dailyMissions.length
+  const adminDailyMission = christmasWishesMission ?? (selectedPlayer?.country_id && dailyMissions.length
     ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
-    : undefined;
+    : undefined);
   const adminMissionOptions = [...(adminDailyMission ? [adminDailyMission] : []), ...permanentMissions];
   const missionKey = (m: Mission) => m.mission_type === "daily" || m.id === "permanent_country_quiz" ? m.id + ":" + warsawDate : m.id;
   const isMissionClaimed = (m: Mission) => (completedClaims.data ?? []).some((claim) => claim.claim_key === missionKey(m));
