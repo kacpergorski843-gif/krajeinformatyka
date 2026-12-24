@@ -25,14 +25,14 @@ const NAV = [
 
 
 const WINTER_MUSIC_TRACKS = [
-  { title: "Wśród nocnej ciszy", id: "yxvL8pI9Fo8" },
-  { title: "Przybieżeli do Betlejem", id: "d9TgzJKv9AE" },
-  { title: "Jingle Bells", id: "clf-hOmQQ5U" },
-  { title: "Last Christmas", id: "2T1Zle9idLs" },
-  { title: "Let It Snow!", id: "Og28uV4Odnk" },
-  { title: "All I Want for Christmas Is You", id: "c16dH9QezyE" },
-  { title: "Rockin' Around the Christmas Tree", id: "DqeV4HJhmyU" },
-  { title: "Feliz Navidad", id: "cR_mopba1W8" },
+  { title: "Wśród nocnej ciszy", id: "I1NYjqKb_Co" },
+  { title: "Przybieżeli do Betlejem", id: "-k7xmt0_XXo" },
+  { title: "Jingle Bells", id: "8aW5n_dV8VY" },
+  { title: "Last Christmas", id: "E8gmARGvPlI" },
+  { title: "Let It Snow!", id: "DnCIQ5t7EJY" },
+  { title: "All I Want for Christmas Is You", id: "yXQViqx6GMY" },
+  { title: "Rockin' Around the Christmas Tree", id: "TFsZy9t-qDc" },
+  { title: "Feliz Navidad", id: "N8NcQzMQN_U" },
 ] as const;
 
 function WinterMusicControls({ started, playing, muted, track, trackIndex, onStart, onToggle, onMute, onNext }: {
@@ -46,7 +46,7 @@ function WinterMusicControls({ started, playing, muted, track, trackIndex, onSta
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{started ? track.title : "Muzyka Winter Fest"}</p>
-        <p className="text-xs text-muted-foreground">{started ? `${trackIndex + 1} / ${WINTER_MUSIC_TRACKS.length} · instrumental` : "Świąteczna muzyka w tle"}</p>
+        <p className="text-xs text-muted-foreground">{started ? `${trackIndex + 1} / ${WINTER_MUSIC_TRACKS.length} · wersja wokalna` : "Świąteczna muzyka w tle"}</p>
       </div>
       {!started ? (
         <button type="button" onClick={onStart} className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Włącz muzykę">
