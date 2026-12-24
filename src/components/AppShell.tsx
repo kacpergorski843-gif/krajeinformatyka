@@ -274,14 +274,14 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
-    {musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Muzyka — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
+    {musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Muzyka — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
         <button className="ml-auto mb-4 block" onClick={() => setMobileOpen(false)} aria-label="Zamknij menu"><X className="size-5"/></button>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {nav(true)}
-          {location.pathname === "/winter-fest" ? <div className="mt-3">{musicControls}</div> : null}
+          <div className="mt-3">{musicControls}</div>
           <div className="mt-3"><PwaInstallButton /></div>
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
