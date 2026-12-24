@@ -785,6 +785,7 @@ function WinterFest() {
               const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
               const actorName = actor?.display_name || actor?.username || entry.actor_id || "System";
               const targetName = target?.display_name || target?.username;
+              const actorCountry = (adminCountries.data ?? []).find((country) => country.id === actor?.country_id);
               const detailObject = entry.details && typeof entry.details === "object" ? entry.details as Record<string, unknown> : {};
               const actionLabels: Record<string, string> = {
                 gift_bag_rewards: "Otworzono worek prezentów",
@@ -795,14 +796,17 @@ function WinterFest() {
                 claim_mission: "Odebrano nagrodę za misję",
                 claim_mission_auto: "Zaliczenie misji",
               };
-              const actionLabel = actionLabels[String(entry.action)] ?? String(entry.action).replaceAll("_", " ");
+              const rewards = Array.isArray(detailObject.rewards) ? detailObject.rewards : [];
+              const giftRewardPreview = rewards.map((reward: any) => reward?.name || reward?.id).filter(Boolean).join(" · ");
+              const actionLabel = String(entry.action) === "gift_bag_rewards"
+                ? `Otworzono worek prezentów${giftRewardPreview ? `: ${giftRewardPreview}` : ""}`
+                : actionLabels[String(entry.action)] ?? String(entry.action).replaceAll("_", " ");
               const detailLabels: Record<string, string> = {
                 currency: "Waluta", amount: "Zmiana", balance_after: "Saldo po operacji",
                 snowflakes: "Płatki śniegu", candy_canes: "Laski cukrowe", rewards: "Otrzymane nagrody",
                 reason: "Powód", item_name: "Przedmiot", item_id: "ID przedmiotu",
               };
               const detailRows = Object.entries(detailObject).filter(([key]) => key !== "rewards");
-              const rewards = Array.isArray(detailObject.rewards) ? detailObject.rewards : [];
               return <details key={entry.id} className="min-w-0 rounded-xl border border-border/70 p-3">
                 <summary className="flex cursor-pointer list-none items-center gap-3">
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{actionLabel}</span>
@@ -813,10 +817,11 @@ function WinterFest() {
                     <div><p className="text-xs text-muted-foreground">Gracz</p><p className="break-words font-medium">{actorName}</p></div>
                     {targetName ? <div><p className="text-xs text-muted-foreground">Odbiorca</p><p className="break-words font-medium">{targetName}</p></div> : null}
                     <div><p className="text-xs text-muted-foreground">Rodzaj zdarzenia</p><p className="font-medium">{entry.entity_type || "Zdarzenie"}</p></div>
-                    <div><p className="text-xs text-muted-foreground">Data</p><p className="font-medium">{new Date(entry.created_at).toLocaleString("pl-PL")}</p></div>
+                    {actorCountry ? <div><p className="text-xs text-muted-foreground">Kraj / miejsce</p><p className="font-medium">{actorCountry.name}</p></div> : null}
+                    <div><p className="text-xs text-muted-foreground">Dokładna data i godzina</p><p className="font-medium">{new Date(entry.created_at).toLocaleString("pl-PL", { dateStyle: "full", timeStyle: "medium" })}</p></div>
                   </div>
                   {detailRows.length ? <div className="space-y-2">{detailRows.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{detailLabels[key] ?? key.replaceAll("_"," ")}</span><span className="break-words font-medium sm:text-right">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></div>)}</div> : null}
-                  {rewards.length ? <div><p className="mb-2 text-sm font-semibold">Nagrody z worka</p><div className="space-y-2">{rewards.map((reward: any, index: number) => <div key={index} className="rounded-lg bg-secondary/30 p-3 text-sm"><p className="font-medium">{formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p>{reward?.reward_type ? <p className="mt-0.5 text-xs text-muted-foreground">{reward.reward_type}</p> : null}</div>)}</div></div> : null}
+                  {rewards.length ? <div><p className="mb-2 text-sm font-semibold">Dokładnie otrzymane nagrody ({rewards.length})</p><div className="space-y-2">{rewards.map((reward: any, index: number) => <div key={index} className="rounded-lg bg-secondary/30 p-3 text-sm"><p className="font-medium">{index + 1}. {formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p>{reward?.reward_type ? <p className="mt-0.5 text-xs text-muted-foreground">Typ: {reward.reward_type}</p> : null}{reward?.slot != null ? <p className="mt-1 text-xs text-muted-foreground">Losowanie: {reward.slot} z 3</p> : null}{reward?.payload && typeof reward.payload === "object" ? <div className="mt-2 space-y-1 border-t border-border/50 pt-2">{Object.entries(reward.payload).map(([key, value]) => <p key={key} className="break-words text-xs"><span className="text-muted-foreground">{({amount:"Ilość",currency:"Waluta",quantity:"Liczba sztuk",item_id:"ID przedmiotu",region_id:"ID regionu",duration_hours:"Czas działania (godziny)"} as Record<string,string>)[key] ?? key.replaceAll("_"," ")}:</span> <span className="font-medium">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></p>)}</div> : null}</div>)}</div></div> : null}
                   {entry.entity_id ? <p className="break-all text-xs text-muted-foreground">Identyfikator: {entry.entity_id}</p> : null}
                 </div>
               </details>;
