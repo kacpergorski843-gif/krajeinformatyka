@@ -144,6 +144,29 @@ function WinterFest() {
     },
     onError: (e) => toast.error(e.message),
   });
+  const undoCountryQuizReset = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_admin_undo_country_quiz_reset", { p_country_id: quizResetCountryId });
+      if (error) throw error;
+      return data as { restored_count: number; country_name: string };
+    },
+    onSuccess: async (data) => {
+      toast.success(`Cofnięto reset quizu dla kraju ${data.country_name}. Przywrócono ${data.restored_count} podejść.`);
+      await qc.invalidateQueries({ queryKey: ["winter_admin_quiz_sessions"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const deleteQuizQuestion = useMutation({
+    mutationFn: async (questionId: string) => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_delete_quiz_question", { p_question_id: questionId });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Usunięto pytanie z quizu");
+      await qc.invalidateQueries({ queryKey: ["winter_quiz_admin_questions"] });
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const saveQuizQuestion = useMutation({
     mutationFn: async () => {
       const { error } = await (supabase as any).rpc("winter_fest_admin_save_quiz_question",{
@@ -842,7 +865,11 @@ function WinterFest() {
               <option value="">Wybierz kraj</option>
               {(adminCountries.data ?? []).map(country=><option key={country.id} value={country.id}>{country.flag ? country.flag+" " : ""}{country.name}</option>)}
             </select>
-            <Button variant="outline" onClick={()=>resetCountryQuiz.mutate()} disabled={!quizResetCountryId || resetCountryQuiz.isPending}>{resetCountryQuiz.isPending?"Resetowanie…":"Resetuj quiz kraju"}</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={()=>resetCountryQuiz.mutate()} disabled={!quizResetCountryId || resetCountryQuiz.isPending}>{resetCountryQuiz.isPending?"Resetowanie…":"Resetuj quiz kraju"}</Button>
+              <Button variant="outline" onClick={()=>undoCountryQuizReset.mutate()} disabled={!quizResetCountryId || undoCountryQuizReset.isPending}>{undoCountryQuizReset.isPending?"Cofanie…":"Cofnij ostatni reset"}</Button>
+            </div>
+            <p className="text-xs text-muted-foreground">Cofnięcie przywraca podejścia zapisane podczas ostatniego resetu wykonanego po wdrożeniu tej funkcji.</p>
           </div>
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
@@ -853,7 +880,7 @@ function WinterFest() {
           </div>
           <label className="block text-sm">Poprawna odpowiedź<select className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3" value={quizDraft.correct} onChange={e=>setQuizDraft(d=>({...d,correct:e.target.value}))}>{quizDraft.options.map((o,i)=><option key={i} value={i}>{o.trim()||`Odpowiedź ${i+1}`}</option>)}</select></label>
           <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.length<2 || quizDraft.options.length>4 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
-          <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="rounded-xl border border-border/60 p-3 text-sm"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div>)}</div>
+          <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="flex items-start justify-between gap-3 rounded-xl border border-border/60 p-3 text-sm"><div className="min-w-0"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div><Button type="button" size="sm" variant="destructive" onClick={()=>{if(window.confirm("Czy na pewno usunąć to pytanie z quizu?")) deleteQuizQuestion.mutate(q.id);}} disabled={deleteQuizQuestion.isPending}>Usuń</Button></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-4`}>
