@@ -283,7 +283,7 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
-    <WinterMusicPlayer />
+    {location.pathname === "/winter-fest" ? <WinterMusicPlayer /> : null}
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
