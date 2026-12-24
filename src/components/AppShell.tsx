@@ -54,6 +54,22 @@ export function AppShell({ me, title, subtitle, children }: {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
+  useEffect(() => {
+    if (!me?.id) return;
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_grant_christmas_visit_reward");
+      if (error) {
+        console.error("Winter Fest Christmas visit reward:", error.message);
+        return;
+      }
+      if (!cancelled && data?.status === "granted") {
+        await queryClient.invalidateQueries({ queryKey: ["winter_inventory"] });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [me?.id, queryClient]);
+
   const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
   useEffect(() => {
     if (winterFestDeadlinePassed) return;
