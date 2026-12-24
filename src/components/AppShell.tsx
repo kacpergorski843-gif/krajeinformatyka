@@ -85,8 +85,8 @@ export function AppShell({ me, title, subtitle, children }: {
     },
     staleTime: 60_000,
   });
-  const [musicStarted, setMusicStarted] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicStarted, setMusicStarted] = useState(true);
+  const [musicPlaying, setMusicPlaying] = useState(true);
   const [musicMuted, setMusicMuted] = useState(false);
   const [musicTrackIndex, setMusicTrackIndex] = useState(0);
   const musicTrack = WINTER_MUSIC_TRACKS[musicTrackIndex];
@@ -247,7 +247,7 @@ export function AppShell({ me, title, subtitle, children }: {
       <aside className="sidebar hidden w-[17rem] shrink-0 lg:flex">
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
-          {location.pathname === "/winter-fest" ? <div className="mt-3">{musicControls}</div> : null}
+          <div className="mt-3">{musicControls}</div>
           <div className="mt-3"><PwaInstallButton /></div>
           <div className="mt-auto space-y-2">
             <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
@@ -274,7 +274,7 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
-    {location.pathname === "/winter-fest" && musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Winter Fest — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
+    {musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Muzyka — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
