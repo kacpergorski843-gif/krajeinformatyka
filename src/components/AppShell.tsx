@@ -40,11 +40,10 @@ function WinterMusicPlayer() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [trackIndex, setTrackIndex] = useState(0);
-  const playerRef = useState<HTMLIFrameElement | null>(null);
   const track = WINTER_MUSIC_TRACKS[trackIndex];
   const sendCommand = (func: string) => {
     const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
-    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube.com");
+    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
   };
 
   useEffect(() => {
