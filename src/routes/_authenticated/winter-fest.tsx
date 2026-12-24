@@ -1004,7 +1004,7 @@ function WinterFest() {
               {feedback ? <p className={`mt-4 rounded-xl p-3 text-sm font-semibold ${feedback.isCorrect ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-red-500/10 text-red-700 dark:text-red-400"}`}>{feedback.isCorrect ? "Poprawna odpowiedź" : "Niepoprawna odpowiedź"}</p> : null}
             </div>
             {!feedback ? (
-              <Button className="w-full" disabled={answer === undefined || checkQuizAnswer.isPending || quizSecondsLeft===0} onClick={() => checkQuizAnswer.mutate({questionId:question.id,answer})}>{checkQuizAnswer.isPending ? "Sprawdzanie…" : "Sprawdź odpowiedź"}</Button>
+              <Button className="w-full" disabled={answer === undefined || checkQuizAnswer.isPending || quizSecondsLeft===0} onClick={() => { if (answer !== undefined) checkQuizAnswer.mutate({questionId:question.id,answer}); }}>{checkQuizAnswer.isPending ? "Sprawdzanie…" : "Sprawdź odpowiedź"}</Button>
             ) : (
               <Button className="w-full" disabled={submitQuiz.isPending || quizSecondsLeft===0} onClick={() => {
                 if (isLastQuestion) submitQuiz.mutate();
