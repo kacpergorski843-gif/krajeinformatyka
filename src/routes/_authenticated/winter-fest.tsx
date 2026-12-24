@@ -815,7 +815,7 @@ function WinterFest() {
                     gift_bag_rewards:"Otwarcie worka prezentów", wallet_purchase:"Zakup przedmiotu",
                     wallet_reward:"Przyznanie nagrody", wallet_admin_adjustment:"Korekta salda przez administrację",
                     claim_daily_login:"Odbiór nagrody za logowanie", claim_mission:"Odbiór nagrody za misję",
-                    claim_mission_auto:"Automatyczne zaliczenie misji", claim_mission:"Odbiór nagrody za misję",
+                    claim_mission_auto:"Automatyczne zaliczenie misji",
                     country_wallet_set:"Ustawienie salda kraju"
                   };
                   const rewards = Array.isArray(details.rewards) ? details.rewards as any[] : [];
