@@ -49,7 +49,6 @@ const shopItems = [
   { id: "elf", name: "Elf", price: "400", currency: "Laski cukrowe", description: "+1 głos w wojnie. Maksymalnie 5 aktywnych na państwo." },
   { id: "gift", name: "Worek prezentów", price: "200", currency: "Laski cukrowe", description: "Trzy losowania z puli nagród Winter Fest." },
   { id: "coal_factory", name: "Świąteczna wytwórnia węgla", price: "500", currency: "Laski cukrowe", description: "Po rozmieszczeniu produkuje 200 jednostek węgla dziennie." },
-  { id: "nuclear_plant", name: "Elektrownia atomowa", price: "15000000000000", currency: "KR", description: "Zużywa 50 uranu dziennie i produkuje 1 BLN KR dziennie. Wymaga slotu specjalnego." },
   { id: "fort", name: "Fort śnieżny", price: "2500", currency: "Płatki śniegu", description: "Ochrona kraju po spełnieniu warunków eventu." },
 ];
 
