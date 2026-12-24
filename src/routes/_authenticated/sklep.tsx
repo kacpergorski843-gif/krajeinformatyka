@@ -135,7 +135,10 @@ function Shop() {
       qty: number;
       targets: Array<{ region_id: string; slot_index: number }>;
     }) => {
-      if (v.item.code === "nuclear_plant") {\n        return rpc("purchase_nuclear_plant", { p_idempotency_key: crypto.randomUUID() });\n      }\n      if (v.item.building?.startsWith("factory_")) {
+      if (v.item.code === "nuclear_plant") {
+        return rpc("purchase_nuclear_plant", { p_idempotency_key: crypto.randomUUID() });
+      }
+      if (v.item.building?.startsWith("factory_")) {
         if (!v.targets.length) throw new Error("Wybierz przynajmniej jedno miejsce");
         return rpc("build_factories_batch", {
           p_item_code: v.item.code,
@@ -204,7 +207,8 @@ function Shop() {
   const factories = allItems.filter((i) => i.building?.startsWith("factory_"));
   const mines = allItems.filter((i) => i.building?.startsWith("mine_"));
   const forts = allItems.filter((i) => i.building?.startsWith("fort_"));
-  const nuclearPlants = allItems.filter((i) => i.code === "nuclear_plant");\n  const units_ = allItems.filter((i) => !i.building && i.code !== "nuclear_plant");
+  const nuclearPlants = allItems.filter((i) => i.code === "nuclear_plant");
+  const units_ = allItems.filter((i) => !i.building && i.code !== "nuclear_plant");
 
   const ownedByBuilding = new Map<string, number>();
   for (const r of regions ?? []) {
@@ -337,7 +341,10 @@ function Shop() {
               <span className="num text-foreground">{groupDigits(unitCost(i, r))}</span>
             </p>
           ))}
-          {i.code === "nuclear_plant" ? (\n            <p className="text-muted-foreground">Slot specjalny nr 9 · Zużywa 50 uranu / doba · Produkuje 1 BLN KR / doba</p>\n          ) : null}\n          {Number(i.income_kr) > 0 ? (
+          {i.code === "nuclear_plant" ? (
+            <p className="text-muted-foreground">Slot specjalny nr 9 · Zużywa 50 uranu / doba · Produkuje 1 BLN KR / doba</p>
+          ) : null}
+          {Number(i.income_kr) > 0 ? (
             <p className="text-success">+{fmtKR(i.income_kr)} / doba</p>
           ) : null}
           {Number(i.upkeep_coal) > 0 ? (
@@ -405,7 +412,16 @@ function Shop() {
         ))}
       </div>
 
-      {nuclearPlants.length ? (\n        <>\n          <SectionTitle>Elektrownie</SectionTitle>\n          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">\n            {nuclearPlants.map((i) => <ItemCard key={i.code} i={i} />)}\n          </div>\n        </>\n      ) : null}\n\n      <SectionTitle>Rakiety, OPL i wojsko</SectionTitle>
+      {nuclearPlants.length ? (
+        <>
+          <SectionTitle>Elektrownie</SectionTitle>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {nuclearPlants.map((i) => <ItemCard key={i.code} i={i} />)}
+          </div>
+        </>
+      ) : null}
+
+      <SectionTitle>Rakiety, OPL i wojsko</SectionTitle>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {units_.map((i) => (
           <ItemCard key={i.code} i={i} />
