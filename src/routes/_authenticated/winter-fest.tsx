@@ -84,6 +84,8 @@ function WinterFest() {
   const [quizQuestionDeadline, setQuizQuestionDeadline] = useState<number | null>(null);
   const [quizNow, setQuizNow] = useState(Date.now());
   const [quizMessage, setQuizMessage] = useState("");
+  const [quizFeedback, setQuizFeedback] = useState<Record<string, { correctOption: number; isCorrect: boolean }>>({});
+  const [quizResult, setQuizResult] = useState<{ score: number; total: number } | null>(null);
   const [shopDraft,setShopDraft]=useState({id:"",name:"",description:"",price:"0",currency:"candy_canes",secondaryPrice:"0",secondaryCurrency:"snowflakes",active:true});
   const [lootDraft,setLootDraft]=useState({id:"",name:"",type:"item",weight:"1",payload:"{}",active:true});
   const [placingInventoryId,setPlacingInventoryId]=useState("");
@@ -114,8 +116,27 @@ function WinterFest() {
       if (error) throw error;
       return data as {session_id:string;expires_at:string;questions:QuizQuestion[]};
     },
-    onSuccess: (data) => { const now = Date.now(); setQuizSession(data); setQuizAnswers({}); setQuizQuestionIndex(0); setQuizQuestionDeadline(now + 60_000); setQuizMessage(""); setQuizNow(now); },
+    onSuccess: (data) => { const now = Date.now(); setQuizSession(data); setQuizAnswers({}); setQuizFeedback({}); setQuizResult(null); setQuizQuestionIndex(0); setQuizQuestionDeadline(now + 60_000); setQuizMessage(""); setQuizNow(now); },
     onError: (e) => toast.error(e.message),
+  });
+  const checkQuizAnswer = useMutation({
+    mutationFn: async ({ questionId, answer }: { questionId: string; answer: number }) => {
+      if (!quizSession) throw new Error("Brak aktywnego quizu");
+      const { data, error } = await (supabase as any).rpc("winter_fest_check_country_quiz_answer", {
+        p_session_id: quizSession.session_id,
+        p_question_id: questionId,
+        p_answer: answer,
+      });
+      if (error) throw error;
+      return data as { correct_option: number; is_correct: boolean };
+    },
+    onSuccess: (data, variables) => {
+      setQuizFeedback((current) => ({
+        ...current,
+        [variables.questionId]: { correctOption: data.correct_option, isCorrect: data.is_correct },
+      }));
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Nie udało się sprawdzić odpowiedzi."),
   });
   const submitQuiz = useMutation({
     mutationFn: async () => {
@@ -126,8 +147,9 @@ function WinterFest() {
       return data as {score:number;total:number;passed:boolean};
     },
     onSuccess: async (data) => {
-      setQuizMessage("Quiz zakończony: "+data.score+"/5 poprawnych odpowiedzi. Możesz odebrać nagrodę.");
+      setQuizResult({ score: data.score, total: data.total });
       setQuizSession(null);
+      setQuizQuestionDeadline(null);
       await qc.invalidateQueries({queryKey:["winter_mission_completions"]});
     },
     onError: (e) => toast.error(e.message),
@@ -572,7 +594,11 @@ function WinterFest() {
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
       <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
-      {m.id === "daily_gift" ? <div className="mt-3 space-y-2">{!approved ? <><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><select id="winter-gift-country" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={giftRecipientCountryId} onChange={(e) => setGiftRecipientCountryId(e.target.value)}><option value="">Wybierz kraj</option>{(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}</select><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : "Wyślij prezent"}</Button></> : <Button className="w-full" variant={claimed ? "outline" : "default"} disabled={claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano nagrodę" : "Odbierz nagrodę"}</Button>}</div> : m.id === "permanent_country_quiz" && !claimed && !approved ? <Button className="mt-3 w-full" disabled={startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>{startQuiz.isPending ? "Przygotowanie…" : "Wykonaj"}</Button> : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
+      {m.id === "daily_gift" ? <div className="mt-3 space-y-2">{!approved ? <><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><select id="winter-gift-country" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={giftRecipientCountryId} onChange={(e) => setGiftRecipientCountryId(e.target.value)}><option value="">Wybierz kraj</option>{(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}</select><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : "Wyślij prezent"}</Button></> : <Button className="w-full" variant={claimed ? "outline" : "default"} disabled={claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano nagrodę" : "Odbierz nagrodę"}</Button>}</div> : m.id === "permanent_country_quiz" ? (
+        <Button className="mt-3 w-full" variant={approved ? "outline" : "default"} disabled={approved || startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>
+          {approved ? "Wróć jutro po kolejny quiz" : startQuiz.isPending ? "Przygotowanie…" : "Wykonaj"}
+        </Button>
+      ) : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
     </article>;
   };
 
@@ -946,7 +972,63 @@ function WinterFest() {
           </div> : null}
         </div>
       </div> : null}
-      {quizSession && quizSession.questions[quizQuestionIndex] ? <div className="winter-fullscreen-modal fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background p-4"><div className="winter-quiz-modal-content w-full max-w-xl space-y-4"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Quiz krajów</h2><span className="rounded-full border px-3 py-1 font-mono text-lg tabular-nums">{Math.floor(quizSecondsLeft/60)}:{String(quizSecondsLeft%60).padStart(2,"0")}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{width:`${((quizQuestionIndex+1)/quizSession.questions.length)*100}%`}} /></div><p className="text-sm text-muted-foreground">Pytanie {quizQuestionIndex+1} z {quizSession.questions.length} · masz minutę na odpowiedź.</p><div key={quizSession.questions[quizQuestionIndex].id} className="rounded-2xl border border-border/70 p-4"><p className="mb-3 font-semibold">{quizQuestionIndex+1}. {quizSession.questions[quizQuestionIndex].question}</p><div className="grid gap-2">{quizSession.questions[quizQuestionIndex].options.map((o,j)=><button key={j} type="button" onClick={()=>setQuizAnswers(a=>({...a,[quizSession.questions[quizQuestionIndex].id]:j}))} className={`rounded-xl border p-3 text-left text-sm ${quizAnswers[quizSession.questions[quizQuestionIndex].id]===j?"border-primary bg-primary/10":"border-border"}`}>{o}</button>)}</div></div><Button className="w-full" disabled={quizAnswers[quizSession.questions[quizQuestionIndex].id]===undefined || submitQuiz.isPending || quizSecondsLeft===0} onClick={()=>{if(quizQuestionIndex+1<quizSession.questions.length){const now=Date.now();setQuizQuestionIndex(i=>i+1);setQuizQuestionDeadline(now+60_000);setQuizNow(now);}else{submitQuiz.mutate();}}}>{submitQuiz.isPending?"Sprawdzanie…":quizQuestionIndex+1<quizSession.questions.length?"Następne pytanie":"Zakończ quiz"}</Button></div></div> : null}
+      {quizSession && quizSession.questions[quizQuestionIndex] ? (() => {
+        const question = quizSession.questions[quizQuestionIndex];
+        const answer = quizAnswers[question.id];
+        const feedback = quizFeedback[question.id];
+        const isLastQuestion = quizQuestionIndex + 1 === quizSession.questions.length;
+        return <div className="winter-fullscreen-modal fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto bg-background p-4">
+          <div className="winter-quiz-modal-content w-full max-w-xl space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">Quiz krajów</h2>
+              <span className="rounded-full border px-3 py-1 font-mono text-lg tabular-nums">{Math.floor(quizSecondsLeft/60)}:{String(quizSecondsLeft%60).padStart(2,"0")}</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{width:`${((quizQuestionIndex+1)/quizSession.questions.length)*100}%`}} /></div>
+            <p className="text-sm text-muted-foreground">Pytanie {quizQuestionIndex+1} z {quizSession.questions.length} · masz minutę na odpowiedź.</p>
+            <div key={question.id} className="rounded-2xl border border-border/70 p-4">
+              <p className="mb-3 font-semibold">{quizQuestionIndex+1}. {question.question}</p>
+              <div className="grid gap-2">
+                {question.options.map((option, index) => {
+                  const isCorrectOption = feedback?.correctOption === index;
+                  const isChosenWrong = !!feedback && answer === index && !feedback.isCorrect;
+                  const optionClass = feedback
+                    ? isCorrectOption
+                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      : isChosenWrong
+                        ? "border-red-500 bg-red-500/10 text-red-700 dark:text-red-400"
+                        : "border-border opacity-60"
+                    : answer === index ? "border-primary bg-primary/10" : "border-border";
+                  return <button key={index} type="button" disabled={!!feedback || checkQuizAnswer.isPending} onClick={() => setQuizAnswers((current) => ({...current,[question.id]:index}))} className={`rounded-xl border p-3 text-left text-sm transition-colors ${optionClass}`}>{option}</button>;
+                })}
+              </div>
+              {feedback ? <p className={`mt-4 rounded-xl p-3 text-sm font-semibold ${feedback.isCorrect ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-red-500/10 text-red-700 dark:text-red-400"}`}>{feedback.isCorrect ? "Poprawna odpowiedź" : "Niepoprawna odpowiedź"}</p> : null}
+            </div>
+            {!feedback ? (
+              <Button className="w-full" disabled={answer === undefined || checkQuizAnswer.isPending || quizSecondsLeft===0} onClick={() => checkQuizAnswer.mutate({questionId:question.id,answer})}>{checkQuizAnswer.isPending ? "Sprawdzanie…" : "Sprawdź odpowiedź"}</Button>
+            ) : (
+              <Button className="w-full" disabled={submitQuiz.isPending || quizSecondsLeft===0} onClick={() => {
+                if (isLastQuestion) submitQuiz.mutate();
+                else {
+                  const now = Date.now();
+                  setQuizQuestionIndex((current) => current + 1);
+                  setQuizQuestionDeadline(now + 60_000);
+                  setQuizNow(now);
+                }
+              }}>{submitQuiz.isPending ? "Zapisywanie wyniku…" : isLastQuestion ? "Zakończ quiz" : "Następne pytanie"}</Button>
+            )}
+          </div>
+        </div>;
+      })() : null}
+      {quizResult ? <div className="winter-fullscreen-modal fixed inset-0 z-[97] flex items-center justify-center overflow-y-auto bg-background p-5">
+        <div className="winter-quiz-modal-content w-full max-w-md space-y-6 text-center">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 text-4xl">❄️</div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Podsumowanie quizu</p>
+          <h2 className="text-3xl font-bold tabular-nums">{quizResult.score}/{quizResult.total}</h2>
+          <p className="text-sm text-muted-foreground">Poprawne odpowiedzi</p>
+          <p className="text-base font-semibold">Wróć jutro po kolejny quiz</p>
+          <Button className="w-full" onClick={() => setQuizResult(null)}>Zamknij</Button>
+        </div>
+      </div> : null}
       {quizMessage ? <div className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-md rounded-2xl border bg-background p-4 shadow-xl"><p className="text-sm">{quizMessage}</p><Button className="mt-3 w-full" onClick={()=>setQuizMessage("")}>Zamknij</Button></div> : null}
       {giftOddsOpen ? <div className="winter-fullscreen-modal fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="winter-odds-modal-content w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=><div key={r.id} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{formatWinterTitle(r.name)}</span><b>{r.weight}%</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
       {giftResult.length > 0 ? <div className="winter-fullscreen-modal fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-background p-5"><div className="winter-gift-modal-content w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button type="button" className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <button type="button" className="mx-auto block w-full rounded-3xl border bg-card p-8 text-center transition hover:border-primary hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{formatWinterTitle(giftResult[giftStep]?.name ?? "")}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p><p className="mt-5 text-xs font-medium text-primary">{giftStep < 2 ? "Kliknij nagrodę, aby odkryć następną" : "Kliknij, aby zakończyć"}</p></button>}</div></div> : null}
