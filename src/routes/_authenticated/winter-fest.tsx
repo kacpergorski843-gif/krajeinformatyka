@@ -24,6 +24,25 @@ function formatWinterTitle(name: string) {
   return name === "Władca Zimy" || name === "Znawca Świąt" ? `Tytuł „${name}”` : name;
 }
 
+function getLootRewardInfo(reward: any): string | null {
+  const payload = reward.payload && typeof reward.payload === "object" ? reward.payload : {};
+  const itemId = String(payload.item_id ?? payload.building_id ?? payload.reward_id ?? reward.id ?? "").toLowerCase();
+  const name = String(reward.name ?? "").toLowerCase();
+  if (itemId.includes("gift_factory") || name.includes("fabryka prezentów")) {
+    return "Po rozmieszczeniu w wybranym regionie fabryka produkuje 500 mld KR dziennie dla Twojego państwa.";
+  }
+  if (itemId.includes("coal_factory") || name.includes("wytwórnia węgla")) {
+    return "Po rozmieszczeniu w wybranym regionie wytwórnia produkuje 200 jednostek węgla dziennie dla Twojego państwa.";
+  }
+  if (itemId.includes("nuclear_plant") || name.includes("elektrownia atomowa")) {
+    return "Wymaga slotu specjalnego nr 9. Zużywa 50 uranu dziennie i produkuje 1 BLN KR dziennie. Jeśli państwo nie ma wystarczającej ilości uranu, elektrownia wstrzymuje produkcję.";
+  }
+  if (itemId.includes("snow_power_plant") || name.includes("elektrownia śnieżna")) {
+    return "Wymaga slotu specjalnego nr 9. Zużywa 200 węgla dziennie i produkuje 1 BLN KR dziennie. Jeśli państwo nie ma wystarczającej ilości węgla, elektrownia wstrzymuje produkcję.";
+  }
+  return null;
+}
+
 const shopItems = [
   { id: "rocket", name: "Rakieta renifer", price: "500", currency: "Laski cukrowe", description: "Po zakupie trafia bezpośrednio do Arsenału jako rakieta I." },
   { id: "sleigh", name: "Sanie Świętego Mikołaja", price: "750", currency: "Laski cukrowe", description: "+30% zarobków przez 3 dni." },
@@ -1057,7 +1076,7 @@ function WinterFest() {
         </div>
       </div> : null}
       {quizMessage ? <div className="fixed inset-x-4 bottom-4 z-[96] mx-auto max-w-md rounded-2xl border bg-background p-4 shadow-xl"><p className="text-sm">{quizMessage}</p><Button className="mt-3 w-full" onClick={()=>setQuizMessage("")}>Zamknij</Button></div> : null}
-      {giftOddsOpen ? <div className="winter-fullscreen-modal fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="winter-odds-modal-content w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=><div key={r.id} className="flex justify-between border-b border-border/60 py-2 text-sm"><span>{formatWinterTitle(r.name)}</span><b>{r.weight}%</b></div>)}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
+      {giftOddsOpen ? <div className="winter-fullscreen-modal fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-black/60 p-4" onClick={() => setGiftOddsOpen(false)}><div className="winter-odds-modal-content w-full max-w-md rounded-2xl border border-border bg-background p-5" onClick={(e) => e.stopPropagation()}><h3 className="mb-3 text-lg font-semibold">Szanse nagród</h3>{(lootPool.data??[]).filter((r:any)=>r.active).map((r:any)=>{const info = getLootRewardInfo(r);return <div key={r.id} className="flex items-center justify-between gap-3 border-b border-border/60 py-2 text-sm"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words">{formatWinterTitle(r.name)}</span>{info ? <details className="relative shrink-0"><summary aria-label={`Informacje o ${r.name}`} title="Informacje" className="flex h-6 w-6 cursor-pointer list-none items-center justify-center rounded-full border border-border text-xs font-semibold text-muted-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">i</summary><div className="absolute left-0 top-8 z-30 w-64 rounded-xl border border-border bg-popover p-3 text-xs leading-relaxed text-popover-foreground shadow-lg">{info}</div></details> : null}</div><b className="shrink-0 tabular-nums">{r.weight}%</b></div>;})}<Button className="mt-4 w-full" variant="outline" onClick={() => setGiftOddsOpen(false)}>Zamknij</Button></div></div> : null}
       {giftResult.length > 0 ? <div className="winter-fullscreen-modal fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-background p-5"><div className="winter-gift-modal-content w-full max-w-md text-center"><p className="mb-5 text-sm text-muted-foreground">OTWIERANIE WORKA · NAGRODA {giftStep < 0 ? 0 : giftStep+1} / 3</p>{giftStep < 0 ? <button type="button" className="mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-3xl border bg-card text-8xl" onClick={() => setGiftStep(0)}>🎁<span className="mt-4 text-base font-semibold">Otwórz worek</span></button> : <button type="button" className="mx-auto block w-full rounded-3xl border bg-card p-8 text-center transition hover:border-primary hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => giftStep < 2 ? setGiftStep(giftStep+1) : (setGiftResult([]),setGiftStep(-1))}><div className="text-7xl">🎁</div><h2 className="mt-5 text-2xl font-bold">{formatWinterTitle(giftResult[giftStep]?.name ?? "")}</h2><p className="mt-2 text-sm text-muted-foreground">Szansa: {giftResult[giftStep]?.weight}%</p><p className="mt-5 text-xs font-medium text-primary">{giftStep < 2 ? "Kliknij nagrodę, aby odkryć następną" : "Kliknij, aby zakończyć"}</p></button>}</div></div> : null}
     </section>
   </AppShell>;
