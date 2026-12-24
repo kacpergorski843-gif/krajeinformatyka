@@ -35,64 +35,32 @@ const WINTER_MUSIC_TRACKS = [
   { title: "Feliz Navidad", id: "cR_mopba1W8" },
 ] as const;
 
-function WinterMusicPlayer() {
-  const [started, setStarted] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [trackIndex, setTrackIndex] = useState(0);
-  const track = WINTER_MUSIC_TRACKS[trackIndex];
-  const sendCommand = (func: string) => {
-    const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
-    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
-  };
-
-  useEffect(() => {
-    if (!started) return;
-    sendCommand(muted ? "mute" : "unMute");
-  }, [muted, started, trackIndex]);
-
-  useEffect(() => {
-    if (!started) return;
-    sendCommand(playing ? "playVideo" : "pauseVideo");
-  }, [playing, started, trackIndex]);
-
-  const nextTrack = () => {
-    setTrackIndex((index) => (index + 1) % WINTER_MUSIC_TRACKS.length);
-    setPlaying(true);
-  };
-
+function WinterMusicControls({ started, playing, muted, track, trackIndex, onStart, onToggle, onMute, onNext }: {
+  started: boolean; playing: boolean; muted: boolean; track: typeof WINTER_MUSIC_TRACKS[number]; trackIndex: number;
+  onStart: () => void; onToggle: () => void; onMute: () => void; onNext: () => void;
+}) {
   return (
-    <div className="fixed bottom-20 left-3 right-3 z-[70] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-border/80 bg-card/95 p-3 shadow-xl backdrop-blur-xl lg:bottom-4">
-      {started ? (
-        <iframe
-          key={track.id}
-          data-winter-music-player
-          title={`Winter Fest — ${track.title}`}
-          src={`https://www.youtube-nocookie.com/embed/${track.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
-          className="pointer-events-none absolute h-px w-px opacity-0"
-          allow="autoplay; encrypted-media"
-        />
-      ) : null}
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <Music2 className="size-5" />
+    <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card/80 p-2">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Music2 className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{started ? track.title : "Muzyka Winter Fest"}</p>
         <p className="text-xs text-muted-foreground">{started ? `${trackIndex + 1} / ${WINTER_MUSIC_TRACKS.length} · instrumental` : "Świąteczna muzyka w tle"}</p>
       </div>
       {!started ? (
-        <button type="button" onClick={() => { setStarted(true); setPlaying(true); }} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Włącz muzykę">
+        <button type="button" onClick={onStart} className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Włącz muzykę">
           <Play className="size-4" />
         </button>
       ) : (
         <>
-          <button type="button" onClick={() => setPlaying((value) => !value)} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label={playing ? "Pauza" : "Odtwórz"}>
+          <button type="button" onClick={onToggle} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label={playing ? "Pauza" : "Odtwórz"}>
             {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
           </button>
-          <button type="button" onClick={() => setMuted((value) => !value)} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label={muted ? "Włącz dźwięk" : "Wycisz"}>
+          <button type="button" onClick={onMute} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label={muted ? "Włącz dźwięk" : "Wycisz"}>
             {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
           </button>
-          <button type="button" onClick={nextTrack} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label="Następny utwór">
+          <button type="button" onClick={onNext} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label="Następny utwór">
             <SkipForward className="size-4" />
           </button>
         </>
@@ -117,6 +85,28 @@ export function AppShell({ me, title, subtitle, children }: {
     },
     staleTime: 60_000,
   });
+  const [musicStarted, setMusicStarted] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicMuted, setMusicMuted] = useState(false);
+  const [musicTrackIndex, setMusicTrackIndex] = useState(0);
+  const musicTrack = WINTER_MUSIC_TRACKS[musicTrackIndex];
+  const sendMusicCommand = (func: string) => {
+    const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
+    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
+  };
+  useEffect(() => {
+    if (musicStarted) sendMusicCommand(musicMuted ? "mute" : "unMute");
+  }, [musicMuted, musicStarted, musicTrackIndex]);
+  useEffect(() => {
+    if (musicStarted) sendMusicCommand(musicPlaying ? "playVideo" : "pauseVideo");
+  }, [musicPlaying, musicStarted, musicTrackIndex]);
+  const startMusic = () => { setMusicStarted(true); setMusicPlaying(true); };
+  const nextMusicTrack = () => { setMusicTrackIndex((index) => (index + 1) % WINTER_MUSIC_TRACKS.length); setMusicPlaying(true); };
+  const musicControls = <WinterMusicControls
+    started={musicStarted} playing={musicPlaying} muted={musicMuted} track={musicTrack} trackIndex={musicTrackIndex}
+    onStart={startMusic} onToggle={() => setMusicPlaying((value) => !value)}
+    onMute={() => setMusicMuted((value) => !value)} onNext={nextMusicTrack}
+  />;
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const winterFestAccess = useQuery({
@@ -257,6 +247,7 @@ export function AppShell({ me, title, subtitle, children }: {
       <aside className="sidebar hidden w-[17rem] shrink-0 lg:flex">
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
+          {location.pathname === "/winter-fest" ? <div className="mt-3">{musicControls}</div> : null}
           <div className="mt-3"><PwaInstallButton /></div>
           <div className="mt-auto space-y-2">
             <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
@@ -283,13 +274,14 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
-    {location.pathname === "/winter-fest" ? <WinterMusicPlayer /> : null}
+    {location.pathname === "/winter-fest" && musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Winter Fest — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
         <button className="ml-auto mb-4 block" onClick={() => setMobileOpen(false)} aria-label="Zamknij menu"><X className="size-5"/></button>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {nav(true)}
+          {location.pathname === "/winter-fest" ? <div className="mt-3">{musicControls}</div> : null}
           <div className="mt-3"><PwaInstallButton /></div>
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
