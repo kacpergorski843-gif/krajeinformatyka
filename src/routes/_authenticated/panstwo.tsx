@@ -161,8 +161,8 @@ function MyCountry() {
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
           {regionTitles?.some((title) => title.title_name === "Władca Zimy") ? (
-            <p className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label="Tytuł Władca Zimy">
-              <span>Tytuł „Władca Zimy”</span>
+            <p className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label="Władca Zimy">
+              <span>Władca Zimy</span>
             </p>
           ) : null}
           {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
