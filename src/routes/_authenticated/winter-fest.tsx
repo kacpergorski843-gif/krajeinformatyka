@@ -69,6 +69,7 @@ function WinterFest() {
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [quizResetCountryId, setQuizResetCountryId] = useState("");
+  const [quizResetCountryOpen, setQuizResetCountryOpen] = useState(false);
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [adminCountryId, setAdminCountryId] = useState("");
   const [adminCurrency, setAdminCurrency] = useState<"snowflakes" | "candy_canes">("snowflakes");
@@ -861,10 +862,45 @@ function WinterFest() {
         <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <div className="rounded-xl border border-border/70 p-3 space-y-3">
             <div><h3 className="font-semibold">Reset quizu kraju</h3><p className="text-xs text-muted-foreground">Usuwa dzisiejsze podejścia quizowe wszystkich graczy wybranego kraju. Gracze będą mogli rozpocząć quiz ponownie.</p></div>
-            <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={quizResetCountryId} onChange={e=>setQuizResetCountryId(e.target.value)}>
-              <option value="">Wybierz kraj</option>
-              {(adminCountries.data ?? []).map(country=><option key={country.id} value={country.id}>{country.flag ? country.flag+" " : ""}{country.name}</option>)}
-            </select>
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={quizResetCountryOpen}
+                onClick={() => setQuizResetCountryOpen(open => !open)}
+                className="flex h-11 w-full items-center justify-between gap-3 rounded-xl border border-input bg-background px-3 text-left text-sm"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {(() => {
+                    const country = (adminCountries.data ?? []).find(item => item.id === quizResetCountryId);
+                    return country?.flag?.startsWith("http")
+                      ? <img src={country.flag} alt="" className="h-5 w-7 shrink-0 rounded-sm object-cover" loading="lazy" />
+                      : country?.flag ? <span className="shrink-0">{country.flag}</span> : null;
+                  })()}
+                  <span className="truncate">{(adminCountries.data ?? []).find(country => country.id === quizResetCountryId)?.name ?? "Wybierz kraj"}</span>
+                </span>
+                <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${quizResetCountryOpen ? "rotate-90" : ""}`} />
+              </button>
+              {quizResetCountryOpen ? (
+                <div role="listbox" aria-label="Wybierz kraj do resetu quizu" className="absolute inset-x-0 top-full z-30 mt-2 max-h-60 overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg">
+                  {(adminCountries.data ?? []).map(country => (
+                    <button
+                      key={country.id}
+                      type="button"
+                      role="option"
+                      aria-selected={quizResetCountryId === country.id}
+                      onClick={() => { setQuizResetCountryId(country.id); setQuizResetCountryOpen(false); }}
+                      className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-accent ${quizResetCountryId === country.id ? "bg-accent" : ""}`}
+                    >
+                      {country.flag?.startsWith("http")
+                        ? <img src={country.flag} alt="" className="h-5 w-7 shrink-0 rounded-sm object-cover" loading="lazy" />
+                        : country.flag ? <span className="shrink-0">{country.flag}</span> : null}
+                      <span className="min-w-0 truncate">{country.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={()=>resetCountryQuiz.mutate()} disabled={!quizResetCountryId || resetCountryQuiz.isPending}>{resetCountryQuiz.isPending?"Resetowanie…":"Resetuj quiz kraju"}</Button>
               <Button variant="outline" onClick={()=>undoCountryQuizReset.mutate()} disabled={!quizResetCountryId || undoCountryQuizReset.isPending}>{undoCountryQuizReset.isPending?"Cofanie…":"Cofnij ostatni reset"}</Button>
