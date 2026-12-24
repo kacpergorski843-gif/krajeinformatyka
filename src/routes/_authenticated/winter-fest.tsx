@@ -87,6 +87,7 @@ function WinterFest() {
   const [lootDraft,setLootDraft]=useState({id:"",name:"",type:"item",weight:"1",payload:"{}",active:true});
   const [placingInventoryId,setPlacingInventoryId]=useState("");
   const [placementRegionId,setPlacementRegionId]=useState("");
+  const [giftRecipientCountryId,setGiftRecipientCountryId]=useState("");
 
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
@@ -196,6 +197,24 @@ function WinterFest() {
       return data ?? [];
     },
   });
+  const countriesForGift = useQuery({
+    queryKey: ["winter_gift_countries"],
+    enabled: !!me && tab === "home",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("countries").select("id,name,flag").order("name");
+      if (error) throw error;
+      return (data ?? []) as Array<{id:string;name:string;flag:string|null}>;
+    },
+  });
+  const countryInventory = useQuery({
+    queryKey: ["winter_country_inventory", me?.countryId],
+    enabled: !!me?.countryId && (tab === "home" || tab === "shop"),
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_country_inventory").select("id,item_id,quantity,metadata").eq("event_id","winter_fest_2026").eq("country_id",me!.countryId);
+      if (error) throw error;
+      return (data ?? []).filter((entry:any) => Number(entry.quantity)>0);
+    },
+  });
   const inventory = useQuery({
     queryKey: ["winter_inventory", me?.userId],
     enabled: !!me && (tab === "shop" || tab === "home"),
@@ -204,6 +223,33 @@ function WinterFest() {
       if (error) throw error;
       return (data ?? []).filter((entry: any) => Number(entry.quantity) > 0);
     },
+  });
+  const sendCountryGift = useMutation({
+    mutationFn: async () => {
+      if (!giftRecipientCountryId) throw new Error("Wybierz kraj, do którego wysłać prezent");
+      const { data, error } = await (supabase as any).rpc("winter_fest_send_country_gift", { p_country_id: giftRecipientCountryId });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Wysłano worek prezentów. Każdy gracz wybranego kraju może go otworzyć.");
+      setGiftRecipientCountryId("");
+      await qc.invalidateQueries({queryKey:["winter_mission_completions",me?.userId]});
+      await qc.invalidateQueries({queryKey:["winter_country_inventory"]});
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const openCountryGift = useMutation({
+    mutationFn: async (countryId: string) => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_open_country_gift", { p_country_id: countryId, p_idempotency_key: crypto.randomUUID() });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async (data:any) => {
+      setGiftResult(data.rewards || []); setGiftStep(-1);
+      await Promise.all([qc.invalidateQueries({queryKey:["winter_country_inventory"]}),qc.invalidateQueries({queryKey:["winter_inventory"]}),qc.invalidateQueries({queryKey:["winter_wallet"]}),qc.invalidateQueries({queryKey:["country_stats"]}),qc.invalidateQueries({queryKey:["countries"]})]);
+    },
+    onError: (e) => toast.error(e.message),
   });
   const placementRegions = useQuery({
     queryKey: ["winter_placement_regions", me?.countryId],
@@ -312,15 +358,17 @@ function WinterFest() {
   useEffect(() => {
     if (!me?.userId || tab !== "home") return;
     let active = true;
-    void (supabase as any).rpc("winter_fest_complete_fresh_air_mission").then(({ error }: { error: { message: string } | null }) => {
+    const timeout = window.setTimeout(() => {
+      void (supabase as any).rpc("winter_fest_complete_fresh_air_mission").then(({ error }: { error: { message: string } | null }) => {
       if (!active) return;
       if (error) {
         toast.error(error.message);
         return;
       }
       void qc.invalidateQueries({ queryKey: ["winter_mission_completions", me.userId] });
-    });
-    return () => { active = false; };
+      });
+    }, 5000);
+    return () => { active = false; window.clearTimeout(timeout); };
   }, [me?.userId, tab, qc]);
   const completedClaims = useQuery({
     queryKey: ["winter_mission_claims", me?.userId],
@@ -500,7 +548,7 @@ function WinterFest() {
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
       <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
-      {m.id === "permanent_country_quiz" && !claimed && !approved ? <Button className="mt-3 w-full" disabled={startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>{startQuiz.isPending ? "Przygotowanie…" : "Wykonaj"}</Button> : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
+      {m.id === "daily_gift" ? <div className="mt-3 space-y-2"><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><select id="winter-gift-country" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={giftRecipientCountryId} onChange={(e) => setGiftRecipientCountryId(e.target.value)}><option value="">Wybierz kraj</option>{(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}</select><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending || claimed} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : claimed ? "Misja wykonana" : "Wyślij prezent"}</Button></div> : m.id === "permanent_country_quiz" && !claimed && !approved ? <Button className="mt-3 w-full" disabled={startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>{startQuiz.isPending ? "Przygotowanie…" : "Wykonaj"}</Button> : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
     </article>;
   };
 
@@ -572,6 +620,8 @@ function WinterFest() {
         </div>
         <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
         <div className="space-y-3">
+          <h3 className="text-lg font-semibold">Ekwipunek kraju</h3>
+          {(countryInventory.data ?? []).filter((entry:any) => entry.item_id === "gift" && entry.quantity > 0).length ? (countryInventory.data ?? []).filter((entry:any) => entry.item_id === "gift" && entry.quantity > 0).map((entry:any) => <div key={entry.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3"><div><p className="font-medium">Worek prezentów</p><p className="text-xs text-muted-foreground">Dostępne dla każdego gracza tego kraju · Ilość: {entry.quantity}</p></div><Button size="sm" onClick={() => openCountryGift.mutate(me!.countryId!)} disabled={openCountryGift.isPending}>{openCountryGift.isPending ? "Otwieranie…" : "Otwórz"}</Button></div>) : <p className="rounded-xl border border-border/70 p-3 text-sm text-muted-foreground">Brak wspólnych worków prezentów.</p>}
           <h3 className="text-lg font-semibold">Twój ekwipunek</h3>
           {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
             {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
