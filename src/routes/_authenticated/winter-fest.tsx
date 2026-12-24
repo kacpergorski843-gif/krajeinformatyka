@@ -73,6 +73,7 @@ function WinterFest() {
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [adminCountryId, setAdminCountryId] = useState("");
   const [adminCurrency, setAdminCurrency] = useState<"snowflakes" | "candy_canes">("snowflakes");
+  const [adminWalletMode, setAdminWalletMode] = useState<"grant" | "set">("grant");
   const [adminAmount, setAdminAmount] = useState("50");
   const [adminReason, setAdminReason] = useState("");
   const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
@@ -500,15 +501,19 @@ function WinterFest() {
   });
   const countryWalletAdjust = useMutation({
     mutationFn: async () => {
-      const { error } = await (supabase as any).rpc("winter_fest_admin_adjust_country_wallet", {
-        p_country_id: adminCountryId, p_currency: adminCurrency, p_amount: Number(adminAmount),
-        p_reason: "Przyznanie waluty krajowi przez administratora", p_idempotency_key: crypto.randomUUID(),
-      });
+      const rpcName = adminWalletMode === "set" ? "winter_fest_admin_set_country_wallet" : "winter_fest_admin_adjust_country_wallet";
+      const args = adminWalletMode === "set"
+        ? { p_country_id: adminCountryId, p_currency: adminCurrency, p_balance: Number(adminAmount), p_reason: "Ustawienie salda kraju przez administratora", p_idempotency_key: crypto.randomUUID() }
+        : { p_country_id: adminCountryId, p_currency: adminCurrency, p_amount: Number(adminAmount), p_reason: "Przyznanie waluty krajowi przez administratora", p_idempotency_key: crypto.randomUUID() };
+      const { data, error } = await (supabase as any).rpc(rpcName, args);
       if (error) throw error;
+      return data;
     },
-    onSuccess: async () => {
-      toast.success("Waluta przyznana pierwszemu władcy kraju");
-      setAdminAmount("50");
+    onSuccess: async (data: any) => {
+      toast.success(adminWalletMode === "set"
+        ? data?.status === "unchanged" ? "Saldo kraju już ma tę wartość" : "Ustawiono saldo kraju"
+        : "Waluta przyznana pierwszemu władcy kraju");
+      setAdminAmount(adminWalletMode === "set" ? "0" : "50");
       await qc.invalidateQueries({ queryKey: ["winter_admin_players"] });
     },
     onError: (e) => toast.error(e.message),
@@ -820,17 +825,22 @@ function WinterFest() {
         </div>
 
         <div className={`${winterAdminSection === "rewards" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
-          <h3 className="font-semibold">Przyznaj walutę krajowi</h3>
-          <p className="text-xs text-muted-foreground">Całość otrzyma pierwszy gracz przypisany do kraju według daty utworzenia konta.</p>
+          <h3 className="font-semibold">Waluta kraju</h3>
+          <p className="text-xs text-muted-foreground">Zmiana dotyczy salda pierwszego gracza przypisanego do kraju według daty utworzenia konta.</p>
           <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminCountryId} onChange={(e) => setAdminCountryId(e.target.value)}>
             <option value="">Wybierz kraj</option>
             {(adminCountries.data ?? []).map((country) => { const hasRuler = (adminPlayers.data ?? []).some((player) => player.country_id === country.id); return <option key={country.id} value={country.id} disabled={!hasRuler}>{country.name}{hasRuler ? "" : " — brak przypisanego gracza"}</option>; })}
           </select>
           <div className="grid gap-3 sm:grid-cols-2">
             <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminCurrency} onChange={(e) => setAdminCurrency(e.target.value as "snowflakes" | "candy_canes")}><option value="snowflakes">Płatki śniegu ❄️</option><option value="candy_canes">Laski cukrowe</option></select>
-            <input type="number" min="1" max="1000000" className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder="Ilość" />
+            <select className="h-10 rounded-lg border border-input bg-background px-3 text-sm" value={adminWalletMode} onChange={(e) => { const mode = e.target.value as "grant" | "set"; setAdminWalletMode(mode); setAdminAmount(mode === "set" ? "0" : "50"); }}>
+              <option value="grant">Przyznaj dodatkową ilość</option>
+              <option value="set">Ustaw dokładne saldo</option>
+            </select>
           </div>
-          <Button type="button" onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < 1 || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Przyznawanie…" : "Przyznaj krajowi"}</Button>
+          <input type="number" min={adminWalletMode === "set" ? "0" : "1"} max="1000000" step="1" className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={adminAmount} onChange={(e) => setAdminAmount(e.target.value)} placeholder={adminWalletMode === "set" ? "Nowe saldo" : "Ilość do przyznania"} />
+          <p className="text-xs text-muted-foreground">{adminWalletMode === "set" ? "Wpisana liczba zastąpi dotychczasowe saldo. Możesz też ustawić 0." : "Wpisana liczba zostanie dodana do obecnego salda."}</p>
+          <Button type="button" onClick={() => countryWalletAdjust.mutate()} disabled={!adminCountryId || !/^\d+$/.test(adminAmount) || Number(adminAmount) < (adminWalletMode === "set" ? 0 : 1) || Number(adminAmount) > 1000000 || countryWalletAdjust.isPending}>{countryWalletAdjust.isPending ? "Zapisywanie…" : adminWalletMode === "set" ? "Zapisz saldo kraju" : "Przyznaj krajowi"}</Button>
           <div className="border-t border-border/60 pt-3 space-y-2">
             <h4 className="text-sm font-semibold">Tytuł „Znawca Świąt”</h4>
             <p className="text-xs text-muted-foreground">+20% wyłącznie do zwykłych zarobków państwa. Tytuł i bonus wygasają 1 stycznia 2027 r. o 00:00 czasu polskiego.</p>
