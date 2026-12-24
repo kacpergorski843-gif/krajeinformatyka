@@ -12,6 +12,11 @@ import { useServerFn } from "@tanstack/react-start";
 
 const SHOW_NAV_ICONS = false;
 
+let persistentMusicStarted = true;
+let persistentMusicPlaying = true;
+let persistentMusicMuted = false;
+let persistentMusicTrackIndex = 0;
+
 const NAV = [
   { to: "/panstwo", label: "Państwo", icon: Landmark },
   { to: "/swiat", label: "Świat", icon: Globe2 },
@@ -82,23 +87,55 @@ export function AppShell({ me, title, subtitle, children }: {
     },
     staleTime: 60_000,
   });
-  const [musicStarted, setMusicStarted] = useState(true);
-  const [musicPlaying, setMusicPlaying] = useState(true);
-  const [musicMuted, setMusicMuted] = useState(false);
-  const [musicTrackIndex, setMusicTrackIndex] = useState(0);
+  const [musicStarted, setMusicStarted] = useState(persistentMusicStarted);
+  const [musicPlaying, setMusicPlaying] = useState(persistentMusicPlaying);
+  const [musicMuted, setMusicMuted] = useState(persistentMusicMuted);
+  const [musicTrackIndex, setMusicTrackIndex] = useState(persistentMusicTrackIndex);
   const musicTrack = WINTER_MUSIC_TRACKS[musicTrackIndex];
   const sendMusicCommand = (func: string) => {
     const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
     frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
   };
   useEffect(() => {
+    persistentMusicStarted = musicStarted;
+    persistentMusicPlaying = musicPlaying;
+    persistentMusicMuted = musicMuted;
+    persistentMusicTrackIndex = musicTrackIndex;
+  }, [musicStarted, musicPlaying, musicMuted, musicTrackIndex]);
+  useEffect(() => {
+    if (!musicStarted) return;
+    let frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.dataset.winterMusicPlayer = "true";
+      frame.title = `Muzyka — ${musicTrack.title}`;
+      frame.className = "pointer-events-none fixed h-px w-px opacity-0";
+      frame.allow = "autoplay; encrypted-media";
+      frame.src = `https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`;
+      frame.dataset.trackId = musicTrack.id;
+      document.body.appendChild(frame);
+    } else if (frame.dataset.trackId !== musicTrack.id) {
+      frame.title = `Muzyka — ${musicTrack.title}`;
+      frame.dataset.trackId = musicTrack.id;
+      frame.src = `https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`;
+    }
+  }, [musicStarted, musicTrack.id, musicTrack.title]);
+  useEffect(() => {
     if (musicStarted) sendMusicCommand(musicMuted ? "mute" : "unMute");
-  }, [musicMuted, musicStarted, musicTrackIndex]);
+  }, [musicMuted, musicStarted]);
   useEffect(() => {
     if (musicStarted) sendMusicCommand(musicPlaying ? "playVideo" : "pauseVideo");
-  }, [musicPlaying, musicStarted, musicTrackIndex]);
-  const startMusic = () => { setMusicStarted(true); setMusicPlaying(true); };
-  const nextMusicTrack = () => { setMusicTrackIndex((index) => (index + 1) % WINTER_MUSIC_TRACKS.length); setMusicPlaying(true); };
+  }, [musicPlaying, musicStarted]);
+  const startMusic = () => { persistentMusicStarted = true; persistentMusicPlaying = true; setMusicStarted(true); setMusicPlaying(true); };
+  const nextMusicTrack = () => {
+    setMusicTrackIndex((index) => {
+      const next = (index + 1) % WINTER_MUSIC_TRACKS.length;
+      persistentMusicTrackIndex = next;
+      return next;
+    });
+    persistentMusicPlaying = true;
+    setMusicPlaying(true);
+  };
   const musicControls = <WinterMusicControls
     started={musicStarted} playing={musicPlaying} muted={musicMuted} track={musicTrack} trackIndex={musicTrackIndex}
     onStart={startMusic} onToggle={() => setMusicPlaying((value) => !value)}
@@ -271,7 +308,6 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
-    {musicStarted ? <iframe key={musicTrack.id} data-winter-music-player title={`Muzyka — ${musicTrack.title}`} src={`https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`} className="pointer-events-none fixed h-px w-px opacity-0" allow="autoplay; encrypted-media" /> : null}
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
