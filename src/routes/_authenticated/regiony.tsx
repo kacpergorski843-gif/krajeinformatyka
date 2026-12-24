@@ -328,11 +328,13 @@ function Regions() {
           .map((r) => {
           const open = expanded === r.id;
           const regionWinterPlacements = (winterPlacements ?? []).filter((p) => p.region_id === r.id);
-          const free = 8 - r.slots.filter((slot) => slot.slot_index <= 8).length - regionWinterPlacements.length;
+          const regularWinterPlacements = regionWinterPlacements.filter((placement) => !["nuclear_plant","snow_power_plant"].includes(placement.item_id));
+          const specialWinterPlacement = regionWinterPlacements.some((placement) => ["nuclear_plant","snow_power_plant"].includes(placement.item_id));
+          const free = 8 - r.slots.filter((slot) => slot.slot_index <= 8).length - regularWinterPlacements.length;
           const occupiedSlotCount = r.slots.length + regionWinterPlacements.length;
           const winterSlotNumbers: number[] = [];
           const used = new Set(r.slots.filter((slot) => slot.slot_index <= 8).map((slot) => slot.slot_index));
-          for (const _placement of regionWinterPlacements) {
+          for (const _placement of regularWinterPlacements) {
             for (let i = 1; i <= 8; i++) if (!used.has(i)) { used.add(i); winterSlotNumbers.push(i); break; }
           }
           return (
@@ -407,13 +409,19 @@ function Regions() {
                         </button>
                       </div>
                     ))}
-                    {regionWinterPlacements.map((placement, index) => (
-                      <div key={placement.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2">
-                        <span className="num text-inactive text-xs">{winterSlotNumbers[index]}</span>
-                        <p className="truncate text-sm">{placement.item_id === "gift_factory" ? "Fabryka prezentów" : placement.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : placement.item_id}</p>
-                      </div>
-                    ))}
-                    {!r.slots.some((slot) => slot.slot_index === 9) ? (
+                    {regionWinterPlacements.map((placement) => {
+                      const isSpecial = ["nuclear_plant","snow_power_plant"].includes(placement.item_id);
+                      const normalIndex = regularWinterPlacements.findIndex((item) => item.id === placement.id);
+                      const label = placement.item_id === "gift_factory" ? "Fabryka prezentów"
+                        : placement.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla"
+                        : placement.item_id === "nuclear_plant" ? "Elektrownia atomowa"
+                        : placement.item_id === "snow_power_plant" ? "Elektrownia śnieżna" : placement.item_id;
+                      return <div key={placement.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2">
+                        <span className="num text-inactive text-xs">{isSpecial ? 9 : winterSlotNumbers[normalIndex]}</span>
+                        <p className="truncate text-sm">{label}</p>
+                      </div>;
+                    })}
+                    {!r.slots.some((slot) => slot.slot_index === 9) && !specialWinterPlacement ? (
                       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 text-muted-foreground">
                         <span className="num text-xs">9</span>
                         <p className="text-sm">Slot specjalny</p>
@@ -454,7 +462,7 @@ function Regions() {
           </DrawerHeader>
           <div className="space-y-2 overflow-y-auto px-4 pb-8">
             {buildings.map((item) => {
-              const reason = buildFor ? slotBlockReason(buildFor, item, (winterPlacements ?? []).filter((p) => p.region_id === buildFor.id).length) : null;
+              const reason = buildFor ? slotBlockReason(buildFor, item, (winterPlacements ?? []).filter((p) => p.region_id === buildFor.id && !["nuclear_plant","snow_power_plant"].includes(p.item_id)).length) : null;
               const tooPoor = country ? big(country.balance) < big(item.cost_kr) : false;
               const blocked = !!reason || tooPoor;
               return (
