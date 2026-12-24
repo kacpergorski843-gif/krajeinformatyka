@@ -68,6 +68,7 @@ function WinterFest() {
   const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
+  const [quizResetCountryId, setQuizResetCountryId] = useState("");
   const [dailyRestorePlayerId, setDailyRestorePlayerId] = useState("");
   const [adminCountryId, setAdminCountryId] = useState("");
   const [adminCurrency, setAdminCurrency] = useState<"snowflakes" | "candy_canes">("snowflakes");
@@ -126,6 +127,19 @@ function WinterFest() {
       setQuizMessage("Quiz zakończony: "+data.score+"/5 poprawnych odpowiedzi. Możesz odebrać nagrodę.");
       setQuizSession(null);
       await qc.invalidateQueries({queryKey:["winter_mission_completions"]});
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const resetCountryQuiz = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_admin_reset_country_quiz", { p_country_id: quizResetCountryId });
+      if (error) throw error;
+      return data as { reset_count: number; country_name: string };
+    },
+    onSuccess: async (data) => {
+      toast.success(`Zresetowano quiz dla kraju ${data.country_name}. Przywrócono podejście ${data.reset_count} graczom.`);
+      setQuizResetCountryId("");
+      await qc.invalidateQueries({ queryKey: ["winter_admin_quiz_sessions"] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -767,6 +781,14 @@ function WinterFest() {
           <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{formatWinterTitle(r.name)} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
+          <div className="rounded-xl border border-border/70 p-3 space-y-3">
+            <div><h3 className="font-semibold">Reset quizu kraju</h3><p className="text-xs text-muted-foreground">Usuwa dzisiejsze podejścia quizowe wszystkich graczy wybranego kraju. Gracze będą mogli rozpocząć quiz ponownie.</p></div>
+            <select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={quizResetCountryId} onChange={e=>setQuizResetCountryId(e.target.value)}>
+              <option value="">Wybierz kraj</option>
+              {(adminCountries.data ?? []).map(country=><option key={country.id} value={country.id}>{country.flag ? country.flag+" " : ""}{country.name}</option>)}
+            </select>
+            <Button variant="outline" onClick={()=>resetCountryQuiz.mutate()} disabled={!quizResetCountryId || resetCountryQuiz.isPending}>{resetCountryQuiz.isPending?"Resetowanie…":"Resetuj quiz kraju"}</Button>
+          </div>
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
