@@ -1,6 +1,6 @@
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
+import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft, Music2, Play, Pause, Volume2, VolumeX, SkipForward } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,85 @@ const NAV = [
   { to: "/ranking", label: "Ranking", icon: Trophy },
   { to: "/transfer", label: "Transfery", icon: ArrowRightLeft },
 ] as const;
+
+
+const WINTER_MUSIC_TRACKS = [
+  { title: "Wśród nocnej ciszy", id: "yxvL8pI9Fo8" },
+  { title: "Przybieżeli do Betlejem", id: "d9TgzJKv9AE" },
+  { title: "Jingle Bells", id: "clf-hOmQQ5U" },
+  { title: "Last Christmas", id: "2T1Zle9idLs" },
+  { title: "Let It Snow!", id: "Og28uV4Odnk" },
+  { title: "All I Want for Christmas Is You", id: "c16dH9QezyE" },
+  { title: "Rockin' Around the Christmas Tree", id: "DqeV4HJhmyU" },
+  { title: "Feliz Navidad", id: "cR_mopba1W8" },
+] as const;
+
+function WinterMusicPlayer() {
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const playerRef = useState<HTMLIFrameElement | null>(null);
+  const track = WINTER_MUSIC_TRACKS[trackIndex];
+  const sendCommand = (func: string) => {
+    const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
+    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube.com");
+  };
+
+  useEffect(() => {
+    if (!started) return;
+    sendCommand(muted ? "mute" : "unMute");
+  }, [muted, started, trackIndex]);
+
+  useEffect(() => {
+    if (!started) return;
+    sendCommand(playing ? "playVideo" : "pauseVideo");
+  }, [playing, started, trackIndex]);
+
+  const nextTrack = () => {
+    setTrackIndex((index) => (index + 1) % WINTER_MUSIC_TRACKS.length);
+    setPlaying(true);
+  };
+
+  return (
+    <div className="fixed bottom-20 left-3 right-3 z-[70] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-border/80 bg-card/95 p-3 shadow-xl backdrop-blur-xl lg:bottom-4">
+      {started ? (
+        <iframe
+          key={track.id}
+          data-winter-music-player
+          title={`Winter Fest — ${track.title}`}
+          src={`https://www.youtube-nocookie.com/embed/${track.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+          className="pointer-events-none absolute h-px w-px opacity-0"
+          allow="autoplay; encrypted-media"
+        />
+      ) : null}
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Music2 className="size-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold">{started ? track.title : "Muzyka Winter Fest"}</p>
+        <p className="text-xs text-muted-foreground">{started ? `${trackIndex + 1} / ${WINTER_MUSIC_TRACKS.length} · instrumental` : "Świąteczna muzyka w tle"}</p>
+      </div>
+      {!started ? (
+        <button type="button" onClick={() => { setStarted(true); setPlaying(true); }} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Włącz muzykę">
+          <Play className="size-4" />
+        </button>
+      ) : (
+        <>
+          <button type="button" onClick={() => setPlaying((value) => !value)} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label={playing ? "Pauza" : "Odtwórz"}>
+            {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+          </button>
+          <button type="button" onClick={() => setMuted((value) => !value)} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label={muted ? "Włącz dźwięk" : "Wycisz"}>
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
+          <button type="button" onClick={nextTrack} className="flex size-9 shrink-0 items-center justify-center rounded-xl hover:bg-muted" aria-label="Następny utwór">
+            <SkipForward className="size-4" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function AppShell({ me, title, subtitle, children }: {
   me: Me | null; title: string; subtitle?: string; children: ReactNode;
@@ -205,6 +284,7 @@ export function AppShell({ me, title, subtitle, children }: {
         </div>
       </main>
     </div>
+    <WinterMusicPlayer />
     <button className="mobile-menu-button lg:hidden" style={{ top: "auto", bottom: "max(1rem, env(safe-area-inset-bottom))" }} onClick={() => setMobileOpen(true)} aria-label="Otwórz menu" aria-expanded={mobileOpen}><Menu className="size-5" /></button>
     {mobileOpen ? <div className="mobile-drawer-backdrop lg:hidden" role="presentation" onClick={() => setMobileOpen(false)}>
       <aside className="mobile-drawer flex flex-col" role="dialog" aria-modal="true" aria-label="Menu nawigacji" onClick={(e) => e.stopPropagation()}>
