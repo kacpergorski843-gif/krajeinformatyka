@@ -55,7 +55,7 @@ export function AppShell({ me, title, subtitle, children }: {
     enabled: !!me,
   });
   useEffect(() => {
-    if (!me?.id) return;
+    if (!me?.userId) return;
     let cancelled = false;
     void (async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_grant_christmas_visit_reward");
@@ -68,7 +68,7 @@ export function AppShell({ me, title, subtitle, children }: {
       }
     })();
     return () => { cancelled = true; };
-  }, [me?.id, queryClient]);
+  }, [me?.userId, queryClient]);
 
   const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
   useEffect(() => {
