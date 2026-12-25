@@ -41,6 +41,36 @@ const kindName: Record<string, string> = {
 };
 
 function details(t: TxRow) { return t.details ?? {}; }
+
+const DETAIL_LABELS: Record<string, string> = {
+  resource: "Surowiec", amount: "Ilość", qty: "Ilość", quantity: "Ilość",
+  item: "Przedmiot", item_id: "ID przedmiotu", building: "Budynek",
+  building_type: "Typ budynku", region: "Region", region_id: "Region",
+  region_name: "Region", unit: "Jednostka", price: "Cena", cost: "Koszt",
+  reason: "Powód", direction: "Kierunek", old_balance: "Poprzednie saldo",
+  new_balance: "Nowe saldo", balance_before: "Saldo przed", balance_after: "Saldo po",
+  coal: "Węgiel", oil: "Ropa", copper: "Miedź", iron: "Żelazo", uranium: "Uran",
+  missile_code: "Typ rakiety", target: "Cel", source: "Źródło",
+  slot_index: "Numer slotu", title: "Tytuł", name: "Nazwa",
+};
+function detailLabel(key: string) {
+  return DETAIL_LABELS[key] ?? key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toLocaleUpperCase("pl-PL"));
+}
+function detailValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "Tak" : "Nie";
+  if (Array.isArray(value)) return value.map(detailValue).join(", ");
+  if (typeof value === "object") return Object.entries(value as Record<string, unknown>)
+    .map(([key, item]) => `${detailLabel(key)}: ${detailValue(item)}`).join(" · ");
+  return String(value);
+}
+function operationDetails(t: TxRow) {
+  return Object.entries(details(t)).filter(([key, value]) =>
+    !["rewards", "old", "new", "direction", "resource", "amount", "qty", "item"].includes(key)
+    && value !== null && value !== undefined && value !== ""
+  );
+}
+
 function isPayout(t: TxRow) { return t.kind === "ECONOMY"; }
 function isPurchase(t: TxRow) { return t.kind === "PURCHASE"; }
 function isTransfer(t: TxRow) { return t.kind === "TRANSFER"; }
@@ -147,7 +177,7 @@ export function OperationsHistory({ rows, title = "Historia operacji" }: { rows:
       {isPurchase(selected) ? (() => { const p = purchaseInfo(selected); return <div className="space-y-3"><div className="rounded-xl border border-border bg-secondary/20 p-4"><p className="text-xs text-muted-foreground">CO KUPIONO</p><p className="mt-1 text-base font-semibold">{selected.label.replace(/^Zakup:\s*/i, "")}</p></div><div className="grid grid-cols-2 gap-2"><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ILOŚĆ</p><p className="mt-1 text-lg font-semibold">{units(p.qty)}</p></div><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">CENA / SZT.</p><p className="mt-1 text-lg font-semibold">{fmtKR(p.unit.toString())}</p></div></div><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4"><div className="flex justify-between gap-3"><span className="text-sm font-medium">Łącznie zapłacono</span><span className="font-semibold text-destructive">−{fmtKR(p.total.toString())}</span></div></div><div className="rounded-xl border p-4 text-sm"><div className="flex justify-between"><span>Data zakupu</span><span className="font-medium">{dateTime(selected.created_at)}</span></div><div className="mt-2 flex justify-between"><span>Status</span><span className="font-medium text-success">Zapisano w historii</span></div></div></div>; })()
       : isPayout(selected) ? (() => { const resources = payoutResources(selected); const money = payoutBreakdown(selected); return <div className="space-y-3 pb-1"><div className="rounded-2xl border border-primary/30 bg-primary/5 p-4"><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">WYPŁATA DZIENNA</p><div className="mt-1 flex items-end justify-between gap-3"><p className="text-2xl font-semibold tracking-tight text-success">+{fmtKRCompact(selected.amount_kr)}</p><span className="pb-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</span></div></div><div className="rounded-2xl border p-4"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Surowce z wypłaty</p><p className="mt-0.5 text-xs text-muted-foreground">Produkcja, zużycie i wynik netto</p></div><span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium">{resources.length} zas.</span></div><div className="mt-3 space-y-2">{resources.map((r) => <div key={r.key} className="rounded-xl bg-secondary/35 p-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{r.label}</span><span className={`text-sm font-semibold ${r.net >= 0n ? "text-success" : "text-destructive"}`}>{r.net >= 0n ? "+" : "−"}{groupDigits((r.net >= 0n ? r.net : -r.net).toString())}</span></div><div className="mt-2 grid grid-cols-2 gap-2 text-xs"><div><span className="text-muted-foreground">Otrzymano</span><p className="mt-0.5 font-medium">+{groupDigits(r.produced.toString())}</p></div>{r.consumed > 0n ? <div><span className="text-muted-foreground">Zużyto</span><p className="mt-0.5 font-medium text-destructive">−{groupDigits(r.consumed.toString())}</p></div> : <div><span className="text-muted-foreground">Zużycie</span><p className="mt-0.5 font-medium">0</p></div>}</div></div>)}{!resources.length ? <div className="rounded-xl bg-secondary/35 p-3 text-sm text-muted-foreground">W tym cyklu nie zaksięgowano produkcji surowców.</div> : null}</div></div><div className="rounded-2xl border p-4"><p className="text-sm font-semibold">Rozliczenie KR</p><div className="mt-3 space-y-2 text-sm">{money.map((x) => <div key={x.key} className="flex justify-between gap-3"><span className="text-muted-foreground">{x.label}</span><span className="font-medium">{fmtKRCompact(x.value.toString())}</span></div>)}<div className="mt-3 flex justify-between border-t pt-3 font-semibold"><span>Wypłacono</span><span className="text-success">+{fmtKRCompact(selected.amount_kr)}</span></div></div></div>{resources.some((r) => r.consumed > 0n) ? <div className="rounded-xl border border-border bg-secondary/20 p-3 text-xs text-muted-foreground">Węgiel zużyty na utrzymanie został odjęty od produkcji w tym cyklu. Wynik pokazuje faktyczny bilans surowca po rozliczeniu.</div> : null}</div>; })()
       : isTransfer(selected) ? (() => { const transfer = transferInfo(selected)!; return <div className="space-y-3"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">TRANSFER</p><p className="mt-1 text-base font-semibold">{readableLabel(selected)}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div><div className="grid grid-cols-2 gap-2"><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ZASÓB</p><p className="mt-1 font-medium">{RESOURCE_NAMES[transfer.resource] ?? transfer.resource}</p></div><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ILOŚĆ</p><p className="mt-1 font-medium">{groupDigits(transfer.amount)}</p></div></div><div className="rounded-xl border p-4 text-sm"><div className="flex justify-between"><span>{transfer.direction === "out" ? "Odbiorca" : "Nadawca"}</span><span className="font-medium">{transfer.otherName}</span></div><div className="mt-2 flex justify-between"><span>Kierunek</span><span className="font-medium">{transfer.direction === "out" ? "Wysłano" : "Otrzymano"}</span></div></div></div>; })()
-      : <div className="space-y-3"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">OPERACJA</p><p className="mt-1 font-semibold">{readableLabel(selected)}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div><div className="rounded-xl border p-4"><div className="flex justify-between"><span>Wartość</span><span className="font-semibold">{displayAmount(selected)}</span></div></div></div>}
+      : <div className="space-y-3"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">OPERACJA</p><p className="mt-1 font-semibold">{readableLabel(selected)}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div><div className="rounded-xl border p-4"><div className="flex justify-between"><span>Wartość</span><span className="font-semibold">{displayAmount(selected)}</span></div></div>{operationDetails(selected).length ? <div className="space-y-2"><p className="text-sm font-semibold">Szczegóły operacji</p>{operationDetails(selected).map(([key, value]) => <div key={key} className="flex flex-col gap-1 rounded-xl bg-secondary/35 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"><span className="text-muted-foreground">{detailLabel(key)}</span><span className="break-words font-medium sm:text-right">{detailValue(value)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">Brak dodatkowych informacji o tej operacji.</p>}</div>}
     </> : null}</DialogContent></Dialog>
   </>);
 }
