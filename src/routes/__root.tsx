@@ -102,7 +102,15 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pl" className="dark">
       <head><HeadContent /></head>
-      <body>{children}<Scripts /></body>
+      <body>
+        {children}
+        <script
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token":"cb7f2f69f6174782b1f134c05d91a46a"}'
+        />
+        <Scripts />
+      </body>
     </html>
   );
 }
