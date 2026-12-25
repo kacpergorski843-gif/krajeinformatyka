@@ -265,7 +265,7 @@ function WinterFest() {
   });
   const adminPlayerDailyMissions = useQuery({
     queryKey: ["winter_admin_player_daily_missions", selectedPlayerId],
-    enabled: isAdmin && !!selectedPlayerId,
+    enabled: !!me?.isAdmin && !!selectedPlayerId,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_admin_get_player_daily_missions", { p_user_id: selectedPlayerId });
       if (error) throw error;
