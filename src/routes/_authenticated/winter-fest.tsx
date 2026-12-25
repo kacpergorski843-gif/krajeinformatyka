@@ -101,6 +101,8 @@ function WinterFest() {
   const [missionDraft, setMissionDraft] = useState<MissionDraft>(emptyMissionDraft);
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const [quizDraft, setQuizDraft] = useState(blankQuiz);
+  const [editingQuizQuestionId, setEditingQuizQuestionId] = useState<string | null>(null);
+  const [quizQuestionActive, setQuizQuestionActive] = useState(true);
   const [quizSession, setQuizSession] = useState<{session_id:string;expires_at:string;questions:QuizQuestion[]}|null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string,number>>({});
   const [quizQuestionIndex, setQuizQuestionIndex] = useState(0);
@@ -216,11 +218,17 @@ function WinterFest() {
   const saveQuizQuestion = useMutation({
     mutationFn: async () => {
       const { error } = await (supabase as any).rpc("winter_fest_admin_save_quiz_question",{
-        p_id:null,p_question:quizDraft.question,p_options:quizDraft.options,p_correct_option:Number(quizDraft.correct),p_active:true
+        p_id:editingQuizQuestionId,p_question:quizDraft.question,p_options:quizDraft.options,p_correct_option:Number(quizDraft.correct),p_active:quizQuestionActive
       });
       if (error) throw error;
     },
-    onSuccess: async () => { toast.success("Dodano pytanie"); setQuizDraft(blankQuiz); await qc.invalidateQueries({queryKey:["winter_quiz_admin_questions"]}); },
+    onSuccess: async () => {
+      toast.success(editingQuizQuestionId ? "Zapisano zmiany pytania" : "Dodano pytanie");
+      setQuizDraft(blankQuiz);
+      setEditingQuizQuestionId(null);
+      setQuizQuestionActive(true);
+      await qc.invalidateQueries({queryKey:["winter_quiz_admin_questions"]});
+    },
     onError: (e) => toast.error(e.message),
   });
   useEffect(() => {
@@ -980,14 +988,18 @@ function WinterFest() {
           </div>
           <h3 className="font-semibold">Pula pytań do quizu krajów</h3>
           <p className="text-xs text-muted-foreground">Quiz losuje 5 pytań z aktywnej puli. Gracz ma 1 minutę i musi odpowiedzieć poprawnie na wszystkie 5.</p>
+          <h4 className="text-sm font-medium">{editingQuizQuestionId ? "Edytuj pytanie" : "Dodaj pytanie"}</h4>
           <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" placeholder="Treść pytania" value={quizDraft.question} onChange={e=>setQuizDraft(d=>({...d,question:e.target.value}))}/>
           <div className="space-y-2">
             {quizDraft.options.map((option,i)=><div key={i} className="flex items-center gap-2"><input className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm" placeholder={`Odpowiedź ${i+1}`} value={option} onChange={e=>setQuizDraft(d=>({...d,options:d.options.map((v,j)=>j===i?e.target.value:v)}))}/><Button type="button" size="sm" variant="ghost" disabled={quizDraft.options.length<=2} onClick={()=>setQuizDraft(d=>{const options=d.options.filter((_,j)=>j!==i);const correct=Number(d.correct);return {...d,options,correct:String(correct===i?0:correct>i?correct-1:correct)}})}>Usuń</Button></div>)}
             <Button type="button" size="sm" variant="outline" disabled={quizDraft.options.length>=4} onClick={()=>setQuizDraft(d=>({...d,options:[...d.options,""]}))}>Dodaj odpowiedź</Button>
           </div>
           <label className="block text-sm">Poprawna odpowiedź<select className="mt-1 h-10 w-full rounded-lg border border-input bg-background px-3" value={quizDraft.correct} onChange={e=>setQuizDraft(d=>({...d,correct:e.target.value}))}>{quizDraft.options.map((o,i)=><option key={i} value={i}>{o.trim()||`Odpowiedź ${i+1}`}</option>)}</select></label>
-          <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.length<2 || quizDraft.options.length>4 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":"Dodaj pytanie"}</Button>
-          <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="flex items-start justify-between gap-3 rounded-xl border border-border/60 p-3 text-sm"><div className="min-w-0"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div><Button type="button" size="sm" variant="destructive" onClick={()=>{if(window.confirm("Czy na pewno usunąć to pytanie z quizu?")) deleteQuizQuestion.mutate(q.id);}} disabled={deleteQuizQuestion.isPending}>Usuń</Button></div>)}</div>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={()=>saveQuizQuestion.mutate()} disabled={saveQuizQuestion.isPending || quizDraft.question.trim().length<5 || quizDraft.options.length<2 || quizDraft.options.length>4 || quizDraft.options.some(o=>!o.trim())}>{saveQuizQuestion.isPending?"Zapisywanie…":editingQuizQuestionId?"Zapisz zmiany":"Dodaj pytanie"}</Button>
+            {editingQuizQuestionId ? <Button type="button" variant="outline" onClick={()=>{setEditingQuizQuestionId(null);setQuizDraft(blankQuiz);setQuizQuestionActive(true);}}>Anuluj edycję</Button> : null}
+          </div>
+          <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="flex items-start justify-between gap-3 rounded-xl border border-border/60 p-3 text-sm"><div className="min-w-0"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · Poprawna: {q.options[q.correct_option??0]}</p></div><div className="flex shrink-0 gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>{setEditingQuizQuestionId(q.id);setQuizDraft({question:q.question,options:[...q.options],correct:String(q.correct_option??0)});setQuizQuestionActive(q.active!==false);}}>Edytuj</Button><Button type="button" size="sm" variant="destructive" onClick={()=>{if(window.confirm("Czy na pewno usunąć to pytanie z quizu?")) deleteQuizQuestion.mutate(q.id);}} disabled={deleteQuizQuestion.isPending}>Usuń</Button></div></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-4`}>
