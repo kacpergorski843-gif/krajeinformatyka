@@ -1543,7 +1543,7 @@ function CountryHistory({ transactions, strikes, countryId, loading }: { transac
   const [showZero, setShowZero] = useState(false);
   const visible = transactions.filter((transaction) => showZero || BigInt(transaction.amount_kr || "0") !== 0n);
   if (loading) return <LoadingRows />;
-  return <div className="space-y-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><SectionHeading icon={<History />} title="Historia państwa" description="Operacje ekonomiczne i rakietowe" /><div className="flex items-center gap-2"><Switch checked={showZero} onCheckedChange={setShowZero} /><span className="text-xs text-muted-foreground">Pokaż 0 KR</span></div></div><Panel className="divide-y divide-border p-0">{visible.map((transaction) => <TransactionItem key={transaction.id} transaction={transaction} country={undefined} detailed />)}{visible.length === 0 ? <EmptyLine text="Brak operacji ekonomicznych." /> : null}</Panel><SectionTitle>Operacje rakietowe</SectionTitle><Panel className="divide-y divide-border p-0">{strikes.map((strike) => <div key={strike.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{strike.attacker_country_id === countryId ? "Atak" : "Obrona"}: {MISSILE_LABELS[strike.missile_code] ?? strike.missile_code} · {strike.region_name}</p><p className="text-xs text-muted-foreground">{dateTime(strike.created_at)} · OPL {units(strike.aa_defense)}</p></div><Badge variant={strike.result === "PRZECHWYCONA" ? "outline" : "destructive"} className={strike.result === "PRZECHWYCONA" ? "border-success/40 text-success" : ""}>{strike.result}</Badge></div>)}{strikes.length === 0 ? <EmptyLine text="Brak operacji rakietowych." /> : null}</Panel></div>;
+  return <div className="space-y-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><SectionHeading icon={<History />} title="Historia państwa" description="Operacje ekonomiczne i rakietowe" /><div className="flex items-center gap-2"><Switch checked={showZero} onCheckedChange={setShowZero} /><span className="text-xs text-muted-foreground">Pokaż 0 KR</span></div></div><Panel className="divide-y divide-border p-0">{visible.map((transaction) => <TransactionItem key={transaction.id} transaction={transaction} country={undefined} />)}{visible.length === 0 ? <EmptyLine text="Brak operacji ekonomicznych." /> : null}</Panel><SectionTitle>Operacje rakietowe</SectionTitle><Panel className="divide-y divide-border p-0">{strikes.map((strike) => <div key={strike.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{strike.attacker_country_id === countryId ? "Atak" : "Obrona"}: {MISSILE_LABELS[strike.missile_code] ?? strike.missile_code} · {strike.region_name}</p><p className="text-xs text-muted-foreground">{dateTime(strike.created_at)} · OPL {units(strike.aa_defense)}</p></div><Badge variant={strike.result === "PRZECHWYCONA" ? "outline" : "destructive"} className={strike.result === "PRZECHWYCONA" ? "border-success/40 text-success" : ""}>{strike.result}</Badge></div>)}{strikes.length === 0 ? <EmptyLine text="Brak operacji rakietowych." /> : null}</Panel></div>;
 }
 
 function UsersTab({ isMainAdmin }: { isMainAdmin: boolean }) {
@@ -2281,29 +2281,7 @@ function classifyTransaction(transaction: TransactionRow): HistoryFilter {
   return "adjustments";
 }
 
-const TRANSACTION_DETAIL_LABELS: Record<string, string> = {
-  resource: "Surowiec", resource_type: "Surowiec", amount: "Ilość", quantity: "Ilość",
-  old_balance: "Poprzednie saldo", new_balance: "Nowe saldo", balance_before: "Saldo przed", balance_after: "Saldo po",
-  country_id: "Państwo", region_id: "Region", region_name: "Region", building: "Budynek",
-  building_type: "Typ budynku", item: "Przedmiot", item_name: "Przedmiot", unit: "Jednostka",
-  price: "Cena", cost: "Koszt", reason: "Powód", source: "Źródło", target: "Cel",
-  coal: "Węgiel", oil: "Ropa", copper: "Miedź", iron: "Żelazo", uranium: "Uran",
-  missile_code: "Typ rakiety", amount_kr: "Kwota KR", transaction_type: "Typ operacji",
-  actor_id: "Wykonawca", user_id: "Gracz", slot_index: "Numer slotu",
-};
-function transactionDetailLabel(key: string) {
-  return TRANSACTION_DETAIL_LABELS[key] ?? key.replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toLocaleUpperCase("pl-PL"));
-}
-function transactionDetailValue(value: unknown): string {
-  if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "boolean") return value ? "Tak" : "Nie";
-  if (Array.isArray(value)) return value.map(transactionDetailValue).join(", ");
-  if (typeof value === "object") return Object.entries(value as Record<string, unknown>)
-    .map(([key, item]) => `${transactionDetailLabel(key)}: ${transactionDetailValue(item)}`).join(" · ");
-  return String(value);
-}
-
-function TransactionItem({ transaction, country, detailed = false }: { transaction: TransactionRow; country: string | undefined; detailed?: boolean }) {
+function TransactionItem({ transaction, country }: { transaction: TransactionRow; country: string | undefined }) {
   const [open, setOpen] = useState(false);
   const amount = BigInt(transaction.amount_kr || "0");
   const detailEntries = Object.entries(transaction.details ?? {}).filter(([key]) => !["old", "new"].includes(key));\n  const previousValues = transaction.details?.["old"] && typeof transaction.details["old"] === "object" ? Object.entries(transaction.details["old"] as Record<string, unknown>) : [];\n  const nextValues = transaction.details?.["new"] && typeof transaction.details["new"] === "object" ? Object.entries(transaction.details["new"] as Record<string, unknown>) : [];
