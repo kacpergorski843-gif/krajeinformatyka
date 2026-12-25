@@ -626,10 +626,15 @@ function WinterFest() {
     : undefined);
   const adminMissionOptions = [...(adminPlayerDailyMissions.data ?? []), ...permanentMissions];
   const missionKey = (m: Mission) => m.mission_type === "daily" || m.id === "permanent_country_quiz" ? m.id + ":" + warsawDate : m.id;
-  const isMissionClaimed = (m: Mission) => (completedClaims.data ?? []).some((claim) => claim.claim_key === missionKey(m));
-  const isMissionApproved = (m: Mission) => (missionCompletions.data ?? []).some((completion) =>
-    completion.mission_id === m.id && completion.completion_key === missionKey(m)
+  const missionCompletion = (m: Mission) => (missionCompletions.data ?? []).find((completion) =>
+    completion.mission_id === m.id && (m.mission_type === "daily" || completion.completion_key === missionKey(m))
   );
+  const isMissionClaimed = (m: Mission) => {
+    const completion = missionCompletion(m);
+    const expectedKey = completion?.completion_key ?? missionKey(m);
+    return (completedClaims.data ?? []).some((claim) => claim.claim_key === expectedKey);
+  };
+  const isMissionApproved = (m: Mission) => !!missionCompletion(m) || isMissionClaimed(m);
   const missionCard = (m: Mission) => {
     const claimed = isMissionClaimed(m);
     const approved = isMissionApproved(m) || claimed;
