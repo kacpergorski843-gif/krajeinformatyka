@@ -87,7 +87,7 @@ function WinterFest() {
   const [historyFilter, setHistoryFilter] = useState<"all" | "wallet" | "rewards" | "admin" | "gifts">("all");
   const [giftResult, setGiftResult] = useState<any[]>([]);
   const [giftStep, setGiftStep] = useState(-1);
-  const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes">("snowflakes");
+  const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "quiz">("snowflakes");
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedMissionId, setSelectedMissionId] = useState("");
   const [quizResetCountryId, setQuizResetCountryId] = useState("");
@@ -259,6 +259,15 @@ function WinterFest() {
     enabled: tab === "ranking",
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_get_rankings", { p_limit: 50 });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const quizRanking = useQuery({
+    queryKey: ["winter_quiz_ranking"],
+    enabled: tab === "ranking" && rankingType === "quiz",
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_get_quiz_rankings", { p_limit: 50 });
       if (error) throw error;
       return data ?? [];
     },
@@ -745,8 +754,19 @@ function WinterFest() {
         <div className="winter-ranking-tabs flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
           <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}><img src="/winter-candy.svg" alt="" aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-[-3px]" />Laski cukrowe</Button>
+          <Button size="sm" variant={rankingType === "quiz" ? "default" : "outline"} onClick={() => setRankingType("quiz")}>🧠 Quiz</Button>
         </div>
-        {(() => {
+        {rankingType === "quiz" ? <section className="space-y-2" aria-live="polite">
+          <h4 className="text-sm font-semibold">Ranking poprawnych odpowiedzi w quizie</h4>
+          <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+            {(quizRanking.data ?? []).map((player: {user_id:string;display_name:string|null;username:string|null;correct_answers:number;completed_quizzes:number;total_questions:number}, index:number) => <div key={player.user_id} className="winter-ranking-row flex min-w-0 items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-0">
+              <div className="flex min-w-0 items-center gap-3"><span className="w-7 shrink-0 text-sm font-semibold tabular-nums text-muted-foreground">{index+1}.</span><div className="min-w-0"><p className="truncate text-sm font-medium">{player.display_name || player.username || "Gracz"}</p><p className="text-xs text-muted-foreground">{Number(player.completed_quizzes)} ukończonych quizów · {Number(player.total_questions)} pytań</p></div></div>
+              <p className="shrink-0 text-right text-sm font-semibold tabular-nums">{Number(player.correct_answers).toLocaleString("pl-PL")} <span className="text-xs font-normal text-muted-foreground">poprawnych</span></p>
+            </div>)}
+            {quizRanking.isLoading ? <p className="p-4 text-sm text-muted-foreground">Ładowanie rankingu…</p> : null}
+            {!quizRanking.isLoading && !(quizRanking.data?.length) ? <p className="p-4 text-sm text-muted-foreground">Ranking jest jeszcze pusty.</p> : null}
+          </div>
+        </section> : (() => {
           const group = rankingType === "snowflakes"
             ? { title: "Ranking płatków śniegu", currency: "❄️", field: "snowflakes" as const }
             : { title: "Ranking lasek cukrowych", currency: "candy_canes", field: "candy_canes" as const };
