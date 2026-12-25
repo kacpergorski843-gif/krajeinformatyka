@@ -1543,7 +1543,7 @@ function CountryHistory({ transactions, strikes, countryId, loading }: { transac
   const [showZero, setShowZero] = useState(false);
   const visible = transactions.filter((transaction) => showZero || BigInt(transaction.amount_kr || "0") !== 0n);
   if (loading) return <LoadingRows />;
-  return <div className="space-y-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><SectionHeading icon={<History />} title="Historia państwa" description="Operacje ekonomiczne i rakietowe" /><div className="flex items-center gap-2"><Switch checked={showZero} onCheckedChange={setShowZero} /><span className="text-xs text-muted-foreground">Pokaż 0 KR</span></div></div><Panel className="divide-y divide-border p-0">{visible.map((transaction) => <TransactionItem key={transaction.id} transaction={transaction} country={undefined} />)}{visible.length === 0 ? <EmptyLine text="Brak operacji ekonomicznych." /> : null}</Panel><SectionTitle>Operacje rakietowe</SectionTitle><Panel className="divide-y divide-border p-0">{strikes.map((strike) => <div key={strike.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{strike.attacker_country_id === countryId ? "Atak" : "Obrona"}: {MISSILE_LABELS[strike.missile_code] ?? strike.missile_code} · {strike.region_name}</p><p className="text-xs text-muted-foreground">{dateTime(strike.created_at)} · OPL {units(strike.aa_defense)}</p></div><Badge variant={strike.result === "PRZECHWYCONA" ? "outline" : "destructive"} className={strike.result === "PRZECHWYCONA" ? "border-success/40 text-success" : ""}>{strike.result}</Badge></div>)}{strikes.length === 0 ? <EmptyLine text="Brak operacji rakietowych." /> : null}</Panel></div>;
+  return <div className="space-y-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><SectionHeading icon={<History />} title="Historia państwa" description="Operacje ekonomiczne i rakietowe" /><div className="flex items-center gap-2"><Switch checked={showZero} onCheckedChange={setShowZero} /><span className="text-xs text-muted-foreground">Pokaż 0 KR</span></div></div><Panel className="divide-y divide-border p-0">{visible.map((transaction) => <TransactionItem key={transaction.id} transaction={transaction} country={undefined} detailed />)}{visible.length === 0 ? <EmptyLine text="Brak operacji ekonomicznych." /> : null}</Panel><SectionTitle>Operacje rakietowe</SectionTitle><Panel className="divide-y divide-border p-0">{strikes.map((strike) => <div key={strike.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{strike.attacker_country_id === countryId ? "Atak" : "Obrona"}: {MISSILE_LABELS[strike.missile_code] ?? strike.missile_code} · {strike.region_name}</p><p className="text-xs text-muted-foreground">{dateTime(strike.created_at)} · OPL {units(strike.aa_defense)}</p></div><Badge variant={strike.result === "PRZECHWYCONA" ? "outline" : "destructive"} className={strike.result === "PRZECHWYCONA" ? "border-success/40 text-success" : ""}>{strike.result}</Badge></div>)}{strikes.length === 0 ? <EmptyLine text="Brak operacji rakietowych." /> : null}</Panel></div>;
 }
 
 function UsersTab({ isMainAdmin }: { isMainAdmin: boolean }) {
@@ -2281,10 +2281,32 @@ function classifyTransaction(transaction: TransactionRow): HistoryFilter {
   return "adjustments";
 }
 
-function TransactionItem({ transaction, country }: { transaction: TransactionRow; country: string | undefined }) {
+const TRANSACTION_DETAIL_LABELS: Record<string, string> = {
+  resource: "Surowiec", resource_type: "Surowiec", amount: "Ilość", quantity: "Ilość",
+  old_balance: "Poprzednie saldo", new_balance: "Nowe saldo", balance_before: "Saldo przed", balance_after: "Saldo po",
+  country_id: "Państwo", region_id: "Region", region_name: "Region", building: "Budynek",
+  building_type: "Typ budynku", item: "Przedmiot", item_name: "Przedmiot", unit: "Jednostka",
+  price: "Cena", cost: "Koszt", reason: "Powód", source: "Źródło", target: "Cel",
+  coal: "Węgiel", oil: "Ropa", copper: "Miedź", iron: "Żelazo", uranium: "Uran",
+  missile_code: "Typ rakiety", amount_kr: "Kwota KR", transaction_type: "Typ operacji",
+  actor_id: "Wykonawca", user_id: "Gracz", slot_index: "Numer slotu",
+};
+function transactionDetailLabel(key: string) {
+  return TRANSACTION_DETAIL_LABELS[key] ?? key.replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toLocaleUpperCase("pl-PL"));
+}
+function transactionDetailValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "boolean") return value ? "Tak" : "Nie";
+  if (Array.isArray(value)) return value.map(transactionDetailValue).join(", ");
+  if (typeof value === "object") return Object.entries(value as Record<string, unknown>)
+    .map(([key, item]) => `${transactionDetailLabel(key)}: ${transactionDetailValue(item)}`).join(" · ");
+  return String(value);
+}
+
+function TransactionItem({ transaction, country, detailed = false }: { transaction: TransactionRow; country: string | undefined; detailed?: boolean }) {
   const [open, setOpen] = useState(false);
   const amount = BigInt(transaction.amount_kr || "0");
-  const detailEntries = Object.entries(transaction.details ?? {}).filter(([key]) => !["old", "new"].includes(key));
+  const detailEntries = Object.entries(transaction.details ?? {}).filter(([key]) => !["old", "new"].includes(key));\n  const previousValues = transaction.details?.["old"] && typeof transaction.details["old"] === "object" ? Object.entries(transaction.details["old"] as Record<string, unknown>) : [];\n  const nextValues = transaction.details?.["new"] && typeof transaction.details["new"] === "object" ? Object.entries(transaction.details["new"] as Record<string, unknown>) : [];
   return <>
     <button type="button" onClick={() => setOpen(true)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 p-3 text-left transition hover:bg-secondary/30">
       <p className="min-w-0 truncate text-sm font-medium">{transaction.label}</p>
@@ -2294,7 +2316,7 @@ function TransactionItem({ transaction, country }: { transaction: TransactionRow
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] overflow-y-auto">
       <DialogHeader><DialogTitle>{transaction.label}</DialogTitle><DialogDescription>{country ? country + " · " : ""}{dateTime(transaction.created_at)}</DialogDescription></DialogHeader>
       <div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">ZMIANA SALDA</p><p className={`mt-1 text-xl font-semibold ${amount > 0n ? "text-success" : amount < 0n ? "text-destructive" : ""}`}>{amount > 0n ? "+" : ""}{fmtKR(transaction.amount_kr)}</p></div>
-      {detailEntries.length ? <div className="space-y-2"><h4 className="text-sm font-semibold">Szczegóły operacji</h4>{detailEntries.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{key.replaceAll("_"," ")}</span><span className="break-words font-medium sm:text-right">{typeof value === "object" ? JSON.stringify(value) : String(value)}</span></div>)}</div> : null}
+      {detailEntries.length || detailed && (previousValues.length || nextValues.length) ? <div className="space-y-2"><h4 className="text-sm font-semibold">Szczegóły operacji</h4>{detailEntries.map(([key,value]) => <div key={key} className="flex flex-col gap-1 rounded-lg bg-secondary/30 p-3 text-sm sm:flex-row sm:justify-between"><span className="text-muted-foreground">{transactionDetailLabel(key)}</span><span className="break-words font-medium sm:text-right">{transactionDetailValue(value)}</span></div>)}{detailed && (previousValues.length || nextValues.length) ? <div className="grid gap-2 sm:grid-cols-2">{previousValues.length ? <div className="rounded-lg border p-3"><p className="mb-2 text-xs font-semibold text-muted-foreground">PRZED OPERACJĄ</p>{previousValues.map(([key,value]) => <p key={key} className="flex justify-between gap-2 py-1 text-sm"><span className="text-muted-foreground">{transactionDetailLabel(key)}</span><span className="break-words text-right">{transactionDetailValue(value)}</span></p>)}</div> : null}{nextValues.length ? <div className="rounded-lg border p-3"><p className="mb-2 text-xs font-semibold text-muted-foreground">PO OPERACJI</p>{nextValues.map(([key,value]) => <p key={key} className="flex justify-between gap-2 py-1 text-sm"><span className="text-muted-foreground">{transactionDetailLabel(key)}</span><span className="break-words text-right">{transactionDetailValue(value)}</span></p>)}</div> : null}</div> : null}</div> : <p className="text-sm text-muted-foreground">Brak dodatkowych danych dla tej operacji.</p>}
     </DialogContent></Dialog>
   </>;
 }
