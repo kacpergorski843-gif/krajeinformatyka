@@ -754,7 +754,7 @@ function WinterFest() {
         <div className="winter-ranking-tabs flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
           <Button size="sm" variant={rankingType === "candy_canes" ? "default" : "outline"} onClick={() => setRankingType("candy_canes")}><img src="/winter-candy.svg" alt="" aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-[-3px]" />Laski cukrowe</Button>
-          <Button size="sm" variant={rankingType === "quiz" ? "default" : "outline"} onClick={() => setRankingType("quiz")}>🧠 Quiz</Button>
+          <Button size="sm" variant={rankingType === "quiz" ? "default" : "outline"} onClick={() => setRankingType("quiz")}>Quiz</Button>
         </div>
         {rankingType === "quiz" ? <section className="space-y-2" aria-live="polite">
           <h4 className="text-sm font-semibold">Ranking poprawnych odpowiedzi w quizie</h4>
