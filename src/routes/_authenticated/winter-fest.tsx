@@ -254,6 +254,15 @@ function WinterFest() {
       return (data ?? []) as Mission[];
     },
   });
+  const dailyMissionAssignment = useQuery({
+    queryKey: ["winter_daily_mission", me?.userId],
+    enabled: !!me?.userId && !!me?.countryId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_get_daily_mission");
+      if (error) throw error;
+      return ((data ?? [])[0] ?? null) as Mission | null;
+    },
+  });
   const ranking = useQuery({
     queryKey: ["winter_ranking"],
     enabled: tab === "ranking",
@@ -591,16 +600,16 @@ function WinterFest() {
       snowflakes_reward: String(mission.snowflakes_reward), candy_reward: String(mission.candy_reward),
       active: mission.active !== false });
   };
-  const dailyMissions = (missions.data ?? []).filter((m) => m.mission_type === "daily" && m.active !== false);
-  const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent" && m.active !== false);
   const warsawParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const warsawDate = `${warsawParts.find((p) => p.type === "year")?.value}-${warsawParts.find((p) => p.type === "month")?.value}-${warsawParts.find((p) => p.type === "day")?.value}`;
+  const dailyMissions = (missions.data ?? []).filter((m) =>
+    m.mission_type === "daily" && m.active !== false && (m.id !== "daily_wishes" || warsawDate === "2026-12-24")
+  );
+  const permanentMissions = (missions.data ?? []).filter((m) => m.mission_type === "permanent" && m.active !== false);
   const christmasWishesMission = warsawDate === "2026-12-24"
     ? dailyMissions.find((m) => m.id === "daily_wishes")
     : undefined;
-  const dailyMission = christmasWishesMission ?? (me?.countryId && dailyMissions.length
-    ? dailyMissions[[...(me.countryId + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
-    : undefined);
+  const dailyMission = dailyMissionAssignment.data ?? undefined;
   const selectedPlayer = (adminPlayers.data ?? []).find((p) => p.id === selectedPlayerId);
   const adminDailyMission = christmasWishesMission ?? (selectedPlayer?.country_id && dailyMissions.length
     ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
@@ -689,7 +698,7 @@ function WinterFest() {
         </div> : null}
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3"><h3 className="text-lg font-semibold">Misja dzienna</h3>
 
-          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMission ? missionCard(dailyMission) : <p className="text-sm text-muted-foreground">Ładowanie misji…</p>}
+          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misję dzienną.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : dailyMission ? missionCard(dailyMission) : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie ma już dla Ciebie nowych misji dziennych.</p>}
         </div>
         <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
         <div className="space-y-3">
