@@ -75,11 +75,50 @@ function isPayout(t: TxRow) { return t.kind === "ECONOMY"; }
 function isPurchase(t: TxRow) { return t.kind === "PURCHASE"; }
 function isTransfer(t: TxRow) { return t.kind === "TRANSFER"; }
 function isGiftReward(t: TxRow) { return t.kind === "WINTER_FEST_REWARD"; }
-function giftRewards(t: TxRow): Array<{ name: string; reward_type: string }> {
+type GiftReward = { name: string; id: string; reward_type: string; payload: Record<string, unknown> };
+function giftRewards(t: TxRow): GiftReward[] {
   const rewards = details(t).rewards;
   if (!Array.isArray(rewards)) return [];
   return rewards.filter((reward): reward is Record<string, unknown> => !!reward && typeof reward === "object")
-    .map((reward) => ({ name: String(reward.name ?? reward.id ?? "Nagroda"), reward_type: String(reward.reward_type ?? "item") }));
+    .map((reward) => ({
+      name: String(reward.name ?? reward.id ?? "Nagroda"),
+      id: String(reward.id ?? ""),
+      reward_type: String(reward.reward_type ?? "item"),
+      payload: reward.payload && typeof reward.payload === "object" && !Array.isArray(reward.payload)
+        ? reward.payload as Record<string, unknown> : {},
+    }));
+}
+function giftRewardInfo(reward: GiftReward): string[] {
+  const payload = reward.payload;
+  const info: string[] = [];
+  if (reward.reward_type === "currency") {
+    const currency = String(payload.currency ?? "");
+    const amount = payload.amount;
+    if (amount !== undefined && amount !== null) {
+      info.push(currency === "KR" ? fmtKRCompact(String(amount)) : `${groupDigits(String(amount))} ${currency}`.trim());
+    }
+  } else if (reward.reward_type === "building") {
+    if (payload.production_per_day !== undefined) {
+      const currency = String(payload.production_currency ?? "");
+      const amount = groupDigits(String(payload.production_per_day));
+      info.push(`Produkcja: ${amount} ${currency} dziennie`);
+    }
+    if (payload.permanent === true) info.push("Na stałe");
+    if (payload.requires_empty_region_slot === true) info.push("Wymaga wolnego regionu");
+  } else if (reward.reward_type === "regional_title") {
+    if (payload.bonus_percent !== undefined) info.push(`Bonus do dochodu: +${String(payload.bonus_percent)}%`);
+    if (payload.permanent === true) info.push("Tytuł na stałe");
+  } else if (reward.reward_type === "item") {
+    const item = String(payload.inventory_item_id ?? reward.id);
+    const itemNames: Record<string, string> = {
+      rocket_1: "Rakieta poziomu I", rocket_2: "Rakieta poziomu II",
+      rocket_3: "Rakieta poziomu III", gift_factory: "Fabryka prezentów",
+      coal_factory: "Świąteczna wytwórnia węgla",
+    };
+    if (itemNames[item] && itemNames[item] !== reward.name) info.push(itemNames[item]);
+    else if (item.startsWith("rocket_")) info.push("Dodano do arsenału państwa");
+  }
+  return info;
 }
 
 function transferInfo(t: TxRow) {
@@ -106,6 +145,7 @@ function readableLabel(t: TxRow) {
 }
 
 function displayAmount(t: TxRow) {
+  if (isGiftReward(t)) return "3 nagrody";
   const transfer = transferInfo(t);
   if (transfer && transfer.resource !== "balance") return `${transfer.direction === "in" ? "+" : "−"}${groupDigits(transfer.amount)} ${RESOURCE_NAMES[transfer.resource] ?? transfer.resource}`;
   const amount = big(t.amount_kr || "0");
@@ -176,6 +216,7 @@ export function OperationsHistory({ rows, title = "Historia operacji" }: { rows:
     <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}><DialogContent className="max-h-[88vh] max-w-lg overflow-y-auto">{selected ? <><DialogHeader><DialogTitle>{readableLabel(selected)}</DialogTitle><DialogDescription>{dateTime(selected.created_at)} · {kindName[selected.kind] ?? "Operacja"}</DialogDescription></DialogHeader>
       {isPurchase(selected) ? (() => { const p = purchaseInfo(selected); return <div className="space-y-3"><div className="rounded-xl border border-border bg-secondary/20 p-4"><p className="text-xs text-muted-foreground">CO KUPIONO</p><p className="mt-1 text-base font-semibold">{selected.label.replace(/^Zakup:\s*/i, "")}</p></div><div className="grid grid-cols-2 gap-2"><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ILOŚĆ</p><p className="mt-1 text-lg font-semibold">{units(p.qty)}</p></div><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">CENA / SZT.</p><p className="mt-1 text-lg font-semibold">{fmtKR(p.unit.toString())}</p></div></div><div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4"><div className="flex justify-between gap-3"><span className="text-sm font-medium">Łącznie zapłacono</span><span className="font-semibold text-destructive">−{fmtKR(p.total.toString())}</span></div></div><div className="rounded-xl border p-4 text-sm"><div className="flex justify-between"><span>Data zakupu</span><span className="font-medium">{dateTime(selected.created_at)}</span></div><div className="mt-2 flex justify-between"><span>Status</span><span className="font-medium text-success">Zapisano w historii</span></div></div></div>; })()
       : isPayout(selected) ? (() => { const resources = payoutResources(selected); const money = payoutBreakdown(selected); return <div className="space-y-3 pb-1"><div className="rounded-2xl border border-primary/30 bg-primary/5 p-4"><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">WYPŁATA DZIENNA</p><div className="mt-1 flex items-end justify-between gap-3"><p className="text-2xl font-semibold tracking-tight text-success">{big(selected.amount_kr || "0") > 0n ? "+" : ""}{fmtKRCompact(selected.amount_kr)}</p><span className="pb-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</span></div></div><div className="rounded-2xl border p-4"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Surowce z wypłaty</p><p className="mt-0.5 text-xs text-muted-foreground">Produkcja, zużycie i wynik netto</p></div><span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium">{resources.length} zas.</span></div><div className="mt-3 space-y-2">{resources.map((r) => <div key={r.key} className="rounded-xl bg-secondary/35 p-3"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{r.label}</span><span className={`text-sm font-semibold ${r.net >= 0n ? "text-success" : "text-destructive"}`}>{r.net > 0n ? "+" : r.net < 0n ? "−" : ""}{groupDigits((r.net >= 0n ? r.net : -r.net).toString())}</span></div><div className="mt-2 grid grid-cols-2 gap-2 text-xs"><div><span className="text-muted-foreground">Otrzymano</span><p className="mt-0.5 font-medium">+{groupDigits(r.produced.toString())}</p></div>{r.consumed > 0n ? <div><span className="text-muted-foreground">Zużyto</span><p className="mt-0.5 font-medium text-destructive">−{groupDigits(r.consumed.toString())}</p></div> : <div><span className="text-muted-foreground">Zużycie</span><p className="mt-0.5 font-medium">0</p></div>}</div></div>)}{!resources.length ? <div className="rounded-xl bg-secondary/35 p-3 text-sm text-muted-foreground">W tym cyklu nie zaksięgowano produkcji surowców.</div> : null}</div></div><div className="rounded-2xl border p-4"><p className="text-sm font-semibold">Rozliczenie KR</p><div className="mt-3 space-y-2 text-sm">{money.map((x) => <div key={x.key} className="flex justify-between gap-3"><span className="text-muted-foreground">{x.label}</span><span className="font-medium">{fmtKRCompact(x.value.toString())}</span></div>)}<div className="mt-3 flex justify-between border-t pt-3 font-semibold"><span>Wypłacono</span><span className="text-success">+{fmtKRCompact(selected.amount_kr)}</span></div></div></div>{resources.some((r) => r.consumed > 0n) ? <div className="rounded-xl border border-border bg-secondary/20 p-3 text-xs text-muted-foreground">Węgiel zużyty na utrzymanie został odjęty od produkcji w tym cyklu. Wynik pokazuje faktyczny bilans surowca po rozliczeniu.</div> : null}</div>; })()
+      : isGiftReward(selected) ? (() => { const rewards = giftRewards(selected); return <div className="space-y-3"><div className="rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">OTWORZONO WOREK PREZENTÓW</p><p className="mt-1 text-xl font-semibold">{rewards.length} {rewards.length === 1 ? "nagroda" : "nagrody"}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div>{rewards.length ? <div className="space-y-2"><p className="text-sm font-semibold">Otrzymane nagrody</p>{rewards.map((reward, index) => { const info = giftRewardInfo(reward); const type = reward.reward_type === "currency" ? "Waluta" : reward.reward_type === "building" ? "Budynek" : reward.reward_type === "regional_title" ? "Tytuł regionalny" : "Przedmiot"; return <div key={reward.id || index} className="rounded-xl border bg-secondary/20 p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm font-semibold">{reward.name}</p><p className="mt-0.5 text-xs text-muted-foreground">{type}</p></div><span className="shrink-0 rounded-full bg-secondary px-2 py-1 text-xs">#{index + 1}</span></div>{info.length ? <div className="mt-2 space-y-1 border-t border-border/60 pt-2 text-sm">{info.map((line) => <p key={line} className="font-medium">{line}</p>)}</div> : null}</div>; })}</div> : <p className="rounded-xl bg-secondary/35 p-3 text-sm text-muted-foreground">Dane otrzymanych nagród nie są dostępne w tym wpisie historii.</p>}</div>; })()
       : isTransfer(selected) ? (() => { const transfer = transferInfo(selected)!; return <div className="space-y-3"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">TRANSFER</p><p className="mt-1 text-base font-semibold">{readableLabel(selected)}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div><div className="grid grid-cols-2 gap-2"><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ZASÓB</p><p className="mt-1 font-medium">{RESOURCE_NAMES[transfer.resource] ?? transfer.resource}</p></div><div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">ILOŚĆ</p><p className="mt-1 font-medium">{groupDigits(transfer.amount)}</p></div></div><div className="rounded-xl border p-4 text-sm"><div className="flex justify-between"><span>{transfer.direction === "out" ? "Odbiorca" : "Nadawca"}</span><span className="font-medium">{transfer.otherName}</span></div><div className="mt-2 flex justify-between"><span>Kierunek</span><span className="font-medium">{transfer.direction === "out" ? "Wysłano" : "Otrzymano"}</span></div></div></div>; })()
       : <div className="space-y-3"><div className="rounded-xl border p-4"><p className="text-xs text-muted-foreground">OPERACJA</p><p className="mt-1 font-semibold">{readableLabel(selected)}</p><p className="mt-1 text-xs text-muted-foreground">{dateTime(selected.created_at)}</p></div><div className="rounded-xl border p-4"><div className="flex justify-between"><span>Wartość</span><span className="font-semibold">{displayAmount(selected)}</span></div></div>{operationDetails(selected).length ? <div className="space-y-2"><p className="text-sm font-semibold">Szczegóły operacji</p>{operationDetails(selected).map(([key, value]) => <div key={key} className="flex flex-col gap-1 rounded-xl bg-secondary/35 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"><span className="text-muted-foreground">{detailLabel(key)}</span><span className="break-words font-medium sm:text-right">{detailValue(value)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">Brak dodatkowych informacji o tej operacji.</p>}</div>}
     </> : null}</DialogContent></Dialog>
