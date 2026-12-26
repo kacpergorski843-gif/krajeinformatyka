@@ -583,6 +583,21 @@ function WinterFest() {
     },
     onError: (e) => toast.error(e.message),
   });
+  const adminUndoMission = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_undo_mission", { p_user_id: selectedPlayerId, p_mission_id: selectedMissionId });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Cofnięto ukończenie misji. Gracz może wykonać ją ponownie.");
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["winter_admin_player_daily_missions", selectedPlayerId] }),
+        qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
+        qc.invalidateQueries({ queryKey: ["winter_mission_completions"] }),
+      ]);
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const saveMission = useMutation({
     mutationFn: async () => {
@@ -1046,7 +1061,7 @@ function WinterFest() {
           </div>
           <div className="space-y-2">{(quizQuestions.data??[]).map(q=><div key={q.id} className="flex items-start justify-between gap-3 rounded-xl border border-border/60 p-3 text-sm"><div className="min-w-0"><p className="font-medium">{q.question}</p><p className="text-xs text-muted-foreground">{q.active===false?"Nieaktywne":"Aktywne"} · {q.correct_option===-1?"Każda odpowiedź poprawna":`Poprawna: ${q.options[q.correct_option??0]}`}</p></div><div className="flex shrink-0 gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>{setEditingQuizQuestionId(q.id);setQuizDraft({question:q.question,options:[...q.options],correct:String(q.correct_option===-1?0:q.correct_option??0),allCorrect:q.correct_option===-1});setQuizQuestionActive(q.active!==false);}}>Edytuj</Button><Button type="button" size="sm" variant="destructive" onClick={()=>{if(window.confirm("Czy na pewno usunąć to pytanie z quizu?")) deleteQuizQuestion.mutate(q.id);}} disabled={deleteQuizQuestion.isPending}>Usuń</Button></div></div>)}</div>
         </div>
-        <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button></div>
+        <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}><h3 className="font-semibold">Zaliczenie misji</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedPlayerId} onChange={(e) => setSelectedPlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={selectedMissionId} onChange={(e) => setSelectedMissionId(e.target.value)}><option value="">Wybierz misję</option>{adminMissionOptions.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.mission_type === "daily" ? "Dzienna" : "Stała"})</option>)}</select><div className="flex flex-wrap gap-2"><Button onClick={() => adminComplete.mutate()} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending || adminUndoMission.isPending}>{adminComplete.isPending ? "Zapisywanie…" : "Oznacz jako ukończoną"}</Button><Button variant="outline" onClick={() => { if (window.confirm("Cofnąć ukończenie tej misji? Można to zrobić tylko przed odebraniem nagrody.")) adminUndoMission.mutate(); }} disabled={!selectedPlayerId || !selectedMissionId || adminComplete.isPending || adminUndoMission.isPending}>{adminUndoMission.isPending ? "Cofanie…" : "Cofnij ukończenie"}</Button></div></div>
         <div className={`${winterAdminSection === "missions" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-4`}>
           <div className="rounded-xl border border-border/70 p-3 space-y-3"><h3 className="font-semibold">Przywróć nagrodę dzienną</h3><select className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={dailyRestorePlayerId} onChange={(e) => setDailyRestorePlayerId(e.target.value)}><option value="">Wybierz gracza</option>{(adminPlayers.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.display_name || p.username || p.id}</option>)}</select><Button variant="outline" onClick={() => restoreDaily.mutate()} disabled={!dailyRestorePlayerId || restoreDaily.isPending}>{restoreDaily.isPending ? "Przywracanie…" : "Przywróć możliwość odbioru"}</Button></div>
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Zarządzanie misjami</h3><Button size="sm" onClick={() => { setEditingMissionId("new"); setMissionDraft(emptyMissionDraft); }}>Nowa misja</Button></div>
