@@ -12,9 +12,9 @@ export const Route = createFileRoute("/_authenticated/winter-fest")({ component:
 
 type Tab = "home" | "shop" | "ranking" | "admin";
 type WinterAdminSection = "rewards" | "shop" | "missions" | "quiz" | "history";
-type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean };
-type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean };
-const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true };
+type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean; available_on?: string | null };
+type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean; available_on: string };
+const emptyMissionDraft: MissionDraft = { id: "", title: "", description: "", mission_type: "daily", verification: "admin", snowflakes_reward: "50", candy_reward: "10", active: true, available_on: "" };
 
 type QuizQuestion = { id: string; question: string; options: string[]; correct_option?: number; active?: boolean };
 const blankQuiz = { question: "", options: ["", ""], correct: "0", allCorrect: false };
@@ -249,7 +249,7 @@ function WinterFest() {
   const missions = useQuery({
     queryKey: ["winter_missions"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("winter_fest_missions").select("id,title,description,mission_type,verification,snowflakes_reward,candy_reward,active").order("mission_type").order("title").order("mission_type").order("title");
+      const { data, error } = await (supabase as any).from("winter_fest_missions").select("id,title,description,mission_type,verification,snowflakes_reward,candy_reward,active,available_on").order("mission_type").order("title").order("mission_type").order("title");
       if (error) throw error;
       return (data ?? []) as Mission[];
     },
@@ -606,7 +606,7 @@ function WinterFest() {
         p_description: missionDraft.description, p_mission_type: missionDraft.mission_type,
         p_verification: missionDraft.verification,
         p_snowflakes_reward: Number(missionDraft.snowflakes_reward),
-        p_candy_reward: Number(missionDraft.candy_reward), p_active: missionDraft.active,
+        p_candy_reward: Number(missionDraft.candy_reward), p_active: missionDraft.active, p_available_on: missionDraft.available_on || null,
       });
       if (error) throw error;
     },
@@ -623,7 +623,7 @@ function WinterFest() {
     setMissionDraft({ id: mission.id, title: mission.title, description: mission.description,
       mission_type: mission.mission_type, verification: mission.verification,
       snowflakes_reward: String(mission.snowflakes_reward), candy_reward: String(mission.candy_reward),
-      active: mission.active !== false });
+      active: mission.active !== false, available_on: mission.available_on ?? "" });
   };
   const warsawParts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const warsawDate = `${warsawParts.find((p) => p.type === "year")?.value}-${warsawParts.find((p) => p.type === "month")?.value}-${warsawParts.find((p) => p.type === "day")?.value}`;
@@ -1067,7 +1067,7 @@ function WinterFest() {
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Zarządzanie misjami</h3><Button size="sm" onClick={() => { setEditingMissionId("new"); setMissionDraft(emptyMissionDraft); }}>Nowa misja</Button></div>
           <div className="space-y-2">
             {(missions.data ?? []).map((m) => <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
-              <div className="min-w-0"><p className="font-medium">{m.title}</p><p className="text-xs text-muted-foreground">{m.id} · {m.mission_type === "daily" ? "Dzienna" : "Stała"} · {m.active === false ? "Nieaktywna" : "Aktywna"}</p></div>
+              <div className="min-w-0"><p className="font-medium">{m.title}</p><p className="text-xs text-muted-foreground">{m.id} · {m.mission_type === "daily" ? "Dzienna" : "Stała"}{m.available_on ? ` · ${m.available_on}` : ""} · {m.active === false ? "Nieaktywna" : "Aktywna"}</p></div>
               <Button size="sm" variant="outline" onClick={() => editMission(m)}>Edytuj</Button>
             </div>)}
           </div>
@@ -1080,7 +1080,7 @@ function WinterFest() {
             <label className="block space-y-1 text-sm"><span>Opis</span><textarea value={missionDraft.description} onChange={(e) => setMissionDraft(d => ({...d,description:e.target.value}))} className="min-h-24 w-full rounded-lg border border-input bg-background p-3" maxLength={1000} /></label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm"><span>Typ</span><select value={missionDraft.mission_type} onChange={(e) => setMissionDraft(d => ({...d,mission_type:e.target.value as MissionDraft["mission_type"]}))} className="h-10 w-full rounded-lg border border-input bg-background px-3"><option value="daily">Dzienna</option><option value="permanent">Stała</option></select></label>
-              <label className="space-y-1 text-sm"><span>Weryfikacja</span><select value={missionDraft.verification} onChange={(e) => setMissionDraft(d => ({...d,verification:e.target.value as MissionDraft["verification"]}))} className="h-10 w-full rounded-lg border border-input bg-background px-3"><option value="admin">Administracja</option><option value="automatic">Automatyczna</option></select></label>
+              <label className="space-y-1 text-sm"><span>Data wyświetlania (opcjonalnie)</span><input type="date" value={missionDraft.available_on} onChange={(e) => setMissionDraft(d => ({...d,available_on:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>\n              <label className="space-y-1 text-sm"><span>Weryfikacja</span><select value={missionDraft.verification} onChange={(e) => setMissionDraft(d => ({...d,verification:e.target.value as MissionDraft["verification"]}))} className="h-10 w-full rounded-lg border border-input bg-background px-3"><option value="admin">Administracja</option><option value="automatic">Automatyczna</option></select></label>
               <label className="space-y-1 text-sm"><span>Nagroda – płatki śniegu</span><input type="number" min="0" max="1000000" value={missionDraft.snowflakes_reward} onChange={(e) => setMissionDraft(d => ({...d,snowflakes_reward:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>
               <label className="space-y-1 text-sm"><span>Nagroda – laski cukrowe</span><input type="number" min="0" max="1000000" value={missionDraft.candy_reward} onChange={(e) => setMissionDraft(d => ({...d,candy_reward:e.target.value}))} className="h-10 w-full rounded-lg border border-input bg-background px-3" /></label>
             </div>
