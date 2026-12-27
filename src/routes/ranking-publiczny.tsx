@@ -47,7 +47,7 @@ function RankingBlock({ metric, rows }: { metric: Metric; rows: Row[] }) {
     </div>
     <div className="divide-y divide-border/70">
       {ranked.map((country, index) => <div key={country.country_id} className={`ranking-row grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 ${index < 3 ? "min-h-[5.5rem] bg-secondary/25 py-5" : "min-h-[4.5rem] py-4"}`}>
-        <span className={`num mx-auto flex items-center justify-center rounded-full font-bold ${index < 3 ? "size-10 bg-background text-foreground text-base ring-1 ring-border sm:size-11 sm:text-lg" : "size-7 text-sm text-muted-foreground"}`}>{index + 1}</span>
+        <span className={`num text-center font-semibold tabular-nums text-muted-foreground ${index < 3 ? "text-lg sm:text-xl" : "text-sm"}`}>{index + 1}.</span>
         <span className={`min-w-0 font-semibold [overflow-wrap:anywhere] ${index < 3 ? "text-base sm:text-lg" : "text-sm"}`}>{country.name}</span>
         <span className={`num text-right font-semibold text-foreground ${index < 3 ? "text-base sm:text-lg" : "text-sm"}`}>{metric.value(country)}</span>
       </div>)}
