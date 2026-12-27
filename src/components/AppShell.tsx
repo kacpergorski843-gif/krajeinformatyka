@@ -1,6 +1,6 @@
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft, Music2, Play, Pause, Volume2, VolumeX, SkipForward } from "lucide-react";
+import { Landmark, Globe2, Map, ShoppingCart, Trophy, ShieldHalf, Rocket, LogOut, Menu, X, ArrowRightLeft } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,6 @@ import { getMaintenanceMode } from "@/lib/admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 
 const SHOW_NAV_ICONS = false;
-
-let persistentMusicStarted = true;
-let persistentMusicPlaying = true;
-let persistentMusicMuted = false;
-let persistentMusicTrackIndex = 0;
 
 const NAV = [
   { to: "/panstwo", label: "Państwo", icon: Landmark },
@@ -28,48 +23,6 @@ const NAV = [
   { to: "/transfer", label: "Transfery", icon: ArrowRightLeft },
 ] as const;
 
-
-const WINTER_MUSIC_TRACKS = [
-  { title: "Jingle Bells", id: "8aW5n_dV8VY" },
-  { title: "Last Christmas", id: "E8gmARGvPlI" },
-  { title: "Let It Snow!", id: "DnCIQ5t7EJY" },
-  { title: "All I Want for Christmas Is You", id: "yXQViqx6GMY" },
-  { title: "Rockin' Around the Christmas Tree", id: "TFsZy9t-qDc" },
-] as const;
-
-function WinterMusicControls({ started, playing, muted, track, trackIndex, onStart, onToggle, onMute, onNext }: {
-  started: boolean; playing: boolean; muted: boolean; track: typeof WINTER_MUSIC_TRACKS[number]; trackIndex: number;
-  onStart: () => void; onToggle: () => void; onMute: () => void; onNext: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card/80 p-2">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Music2 className="size-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{started ? track.title : "Muzyka Winter Fest"}</p>
-        <p className="text-xs text-muted-foreground">{started ? `${trackIndex + 1} / ${WINTER_MUSIC_TRACKS.length} · wersja wokalna` : "Świąteczna muzyka w tle"}</p>
-      </div>
-      {!started ? (
-        <button type="button" onClick={onStart} className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-label="Włącz muzykę">
-          <Play className="size-4" />
-        </button>
-      ) : (
-        <>
-          <button type="button" onClick={onToggle} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label={playing ? "Pauza" : "Odtwórz"}>
-            {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-          </button>
-          <button type="button" onClick={onMute} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label={muted ? "Włącz dźwięk" : "Wycisz"}>
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-          </button>
-          <button type="button" onClick={onNext} className="flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-muted" aria-label="Następny utwór">
-            <SkipForward className="size-4" />
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
 
 export function AppShell({ me, title, subtitle, children }: {
   me: Me | null; title: string; subtitle?: string; children: ReactNode;
@@ -87,60 +40,6 @@ export function AppShell({ me, title, subtitle, children }: {
     },
     staleTime: 60_000,
   });
-  const [musicStarted, setMusicStarted] = useState(persistentMusicStarted);
-  const [musicPlaying, setMusicPlaying] = useState(persistentMusicPlaying);
-  const [musicMuted, setMusicMuted] = useState(persistentMusicMuted);
-  const [musicTrackIndex, setMusicTrackIndex] = useState(persistentMusicTrackIndex);
-  const musicTrack = WINTER_MUSIC_TRACKS[musicTrackIndex];
-  const sendMusicCommand = (func: string) => {
-    const frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
-    frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
-  };
-  useEffect(() => {
-    persistentMusicStarted = musicStarted;
-    persistentMusicPlaying = musicPlaying;
-    persistentMusicMuted = musicMuted;
-    persistentMusicTrackIndex = musicTrackIndex;
-  }, [musicStarted, musicPlaying, musicMuted, musicTrackIndex]);
-  useEffect(() => {
-    if (!musicStarted) return;
-    let frame = document.querySelector<HTMLIFrameElement>("[data-winter-music-player]");
-    if (!frame) {
-      frame = document.createElement("iframe");
-      frame.dataset.winterMusicPlayer = "true";
-      frame.title = `Muzyka — ${musicTrack.title}`;
-      frame.className = "pointer-events-none fixed h-px w-px opacity-0";
-      frame.allow = "autoplay; encrypted-media";
-      frame.src = `https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`;
-      frame.dataset.trackId = musicTrack.id;
-      document.body.appendChild(frame);
-    } else if (frame.dataset.trackId !== musicTrack.id) {
-      frame.title = `Muzyka — ${musicTrack.title}`;
-      frame.dataset.trackId = musicTrack.id;
-      frame.src = `https://www.youtube-nocookie.com/embed/${musicTrack.id}?autoplay=1&controls=0&disablekb=1&playsinline=1&enablejsapi=1`;
-    }
-  }, [musicStarted, musicTrack.id, musicTrack.title]);
-  useEffect(() => {
-    if (musicStarted) sendMusicCommand(musicMuted ? "mute" : "unMute");
-  }, [musicMuted, musicStarted]);
-  useEffect(() => {
-    if (musicStarted) sendMusicCommand(musicPlaying ? "playVideo" : "pauseVideo");
-  }, [musicPlaying, musicStarted]);
-  const startMusic = () => { persistentMusicStarted = true; persistentMusicPlaying = true; setMusicStarted(true); setMusicPlaying(true); };
-  const nextMusicTrack = () => {
-    setMusicTrackIndex((index) => {
-      const next = (index + 1) % WINTER_MUSIC_TRACKS.length;
-      persistentMusicTrackIndex = next;
-      return next;
-    });
-    persistentMusicPlaying = true;
-    setMusicPlaying(true);
-  };
-  const musicControls = <WinterMusicControls
-    started={musicStarted} playing={musicPlaying} muted={musicMuted} track={musicTrack} trackIndex={musicTrackIndex}
-    onStart={startMusic} onToggle={() => setMusicPlaying((value) => !value)}
-    onMute={() => setMusicMuted((value) => !value)} onNext={nextMusicTrack}
-  />;
   const [confirmOut, setConfirmOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const winterFestAccess = useQuery({
@@ -281,7 +180,6 @@ export function AppShell({ me, title, subtitle, children }: {
       <aside className="sidebar hidden w-[17rem] shrink-0 lg:flex">
         <div className="sticky top-0 flex h-screen w-full flex-col px-5 py-6">
           <div className="command-section">{nav()}</div>
-          <div className="mt-3">{musicControls}</div>
           <div className="mt-3"><PwaInstallButton /></div>
           <div className="mt-auto space-y-2">
             <button type="button" onClick={() => setConfirmOut(true)} className="nav-item w-full"><LogOut className="size-[18px]" /> Wyloguj</button>
@@ -314,7 +212,6 @@ export function AppShell({ me, title, subtitle, children }: {
         <button className="ml-auto mb-4 block" onClick={() => setMobileOpen(false)} aria-label="Zamknij menu"><X className="size-5"/></button>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {nav(true)}
-          <div className="mt-3">{musicControls}</div>
           <div className="mt-3"><PwaInstallButton /></div>
         </div>
         <div className="mt-auto space-y-2 border-t border-border pt-4">
