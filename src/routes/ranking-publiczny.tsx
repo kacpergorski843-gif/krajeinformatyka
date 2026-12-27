@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/stat";
 import { publicRankingQuery } from "@/lib/api";
-import { fmtKR, units } from "@/lib/format";
+
 
 export const Route = createFileRoute("/ranking-publiczny")({
   head: () => ({ meta: [
@@ -24,9 +24,9 @@ type Row = { country_id: string; name: string; gross_income: string; war_votes: 
 type Metric = { key: "income" | "votes" | "military"; label: string; Icon: typeof Coins; value: (c: Row) => string };
 
 const metrics: Metric[] = [
-  { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => fmtKR(c.gross_income) },
-  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => units(c.war_votes) },
-  { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => fmtKR(c.military_value) },
+  { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => big(c.gross_income || "0") },
+  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => big(c.war_votes || 0) },
+  { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => big(c.military_value || "0") },
 ];
 
 function metricNumber(c: Row, key: Metric["key"]) {
