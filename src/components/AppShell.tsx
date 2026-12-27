@@ -30,7 +30,7 @@ export function AppShell({ me, title, subtitle, children }: {
   const router = useRouter();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const isSectionLoading = useIsFetching() > 0;
+  const isSectionLoading = useIsFetching({ predicate: (query) => query.state.data === undefined }) > 0;
   const uiSettings = useQuery({
     queryKey: ["app_ui_settings"],
     queryFn: async () => {
