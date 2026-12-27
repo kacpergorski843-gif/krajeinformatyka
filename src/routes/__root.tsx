@@ -184,6 +184,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthSync />
       <AppVersionSync />
+      <div className="holiday-snow-overlay holiday-snow-overlay-global" aria-hidden="true" />
       <Outlet />
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
