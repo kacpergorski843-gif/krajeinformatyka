@@ -125,9 +125,9 @@ function Ranking() {
                     return (
                       <div
                         key={country.country_id}
-                        className={`grid min-h-[3.75rem] grid-cols-[1.5rem_2rem_minmax(0,1fr)_auto] items-center gap-2.5 px-3.5 py-2.5 sm:min-h-16 sm:grid-cols-[2rem_2.25rem_minmax(0,1fr)_auto] sm:gap-3 sm:px-5 ${isMine ? "bg-primary/[0.045]" : "hover:bg-secondary/30"}`}
+                        className={`grid min-h-[3.75rem] grid-cols-[1.5rem_2rem_minmax(0,1fr)_auto] items-center gap-2.5 px-3.5 py-2.5 sm:min-h-16 sm:grid-cols-[2rem_2.25rem_minmax(0,1fr)_auto] sm:gap-3 sm:px-5 ${index === 0 ? "bg-amber-400/[0.10] ring-1 ring-inset ring-amber-400/25" : index === 1 ? "bg-slate-300/[0.09] ring-1 ring-inset ring-slate-300/20" : index === 2 ? "bg-orange-500/[0.08] ring-1 ring-inset ring-orange-500/20" : isMine ? "bg-primary/[0.045]" : "hover:bg-secondary/30"}`}
                       >
-                        <span className={`text-center text-xs font-semibold tabular-nums ${index < 3 ? "text-primary" : "text-muted-foreground"}`}>{index + 1}</span>
+                        <span className={`mx-auto flex size-6 items-center justify-center rounded-full text-xs font-bold tabular-nums ${index === 0 ? "bg-amber-400/20 text-amber-500 ring-1 ring-amber-400/50" : index === 1 ? "bg-slate-300/20 text-slate-400 ring-1 ring-slate-300/40" : index === 2 ? "bg-orange-500/15 text-orange-500 ring-1 ring-orange-500/40" : "text-muted-foreground"}`}>{index + 1}</span>
                         <CountryFlag flag={country.flag} alt="" className="h-5 w-8 shrink-0 rounded-sm text-lg sm:h-6 sm:w-9" />
                         <span className="min-w-0 truncate text-[13px] font-medium sm:text-sm">{country.name}</span>
                         <span className="max-w-[42vw] truncate text-right text-xs font-semibold tabular-nums text-foreground sm:max-w-none sm:text-sm">{active.value(country)}</span>
