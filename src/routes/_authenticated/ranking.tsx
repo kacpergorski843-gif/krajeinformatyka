@@ -127,7 +127,7 @@ function Ranking() {
                         key={country.country_id}
                         className={`grid ${index < 3 ? "min-h-[5rem] sm:min-h-[5.5rem] bg-secondary/25" : "min-h-[3.75rem] sm:min-h-16"} grid-cols-[2rem_2rem_minmax(0,1fr)_auto] items-center gap-2.5 px-3.5 py-3 sm:grid-cols-[2.5rem_2.25rem_minmax(0,1fr)_auto] sm:gap-3 sm:px-5 ${index >= 3 ? (isMine ? "bg-primary/[0.045]" : "hover:bg-secondary/30") : ""}`}
                       >
-                        <span className={`mx-auto flex items-center justify-center rounded-full font-bold tabular-nums ${index < 3 ? "size-8 bg-background text-foreground ring-1 ring-border text-sm sm:size-9 sm:text-base" : "size-6 text-xs text-muted-foreground"}`}>{index + 1}</span>
+                        <span className={`text-center font-semibold tabular-nums text-muted-foreground ${index < 3 ? "text-base sm:text-lg" : "text-xs"}`}>{index + 1}.</span>
                         <CountryFlag flag={country.flag} alt="" className="h-5 w-8 shrink-0 rounded-sm text-lg sm:h-6 sm:w-9" />
                         <span className={`min-w-0 truncate font-medium ${index < 3 ? "text-sm sm:text-base" : "text-[13px] sm:text-sm"}`}>{country.name}</span>
                         <span className={`max-w-[42vw] truncate text-right font-semibold tabular-nums text-foreground sm:max-w-none ${index < 3 ? "text-sm sm:text-base" : "text-xs sm:text-sm"}`}>{active.value(country)}</span>
