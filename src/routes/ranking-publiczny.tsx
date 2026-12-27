@@ -46,10 +46,10 @@ function RankingBlock({ metric, rows }: { metric: Metric; rows: Row[] }) {
       <div><p className="font-display text-sm font-semibold">{metric.label}</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Ranking #1 → #N</p></div>
     </div>
     <div className="divide-y divide-border/70">
-      {ranked.map((country, index) => <div key={country.country_id} className={`ranking-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 ${index === 0 ? "bg-amber-400/[0.10] ring-1 ring-inset ring-amber-400/25" : index === 1 ? "bg-slate-300/[0.09] ring-1 ring-inset ring-slate-300/20" : index === 2 ? "bg-orange-500/[0.08] ring-1 ring-inset ring-orange-500/20" : ""}`}>
-        <span className={`num mx-auto flex size-7 items-center justify-center rounded-full text-sm font-bold ${index === 0 ? "bg-amber-400/20 text-amber-500 ring-1 ring-amber-400/50" : index === 1 ? "bg-slate-300/20 text-slate-400 ring-1 ring-slate-300/40" : index === 2 ? "bg-orange-500/15 text-orange-500 ring-1 ring-orange-500/40" : "text-muted-foreground"}`}>{index + 1}</span>
-        <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{country.name}</span>
-        <span className="num text-right text-sm font-semibold text-primary">{metric.value(country)}</span>
+      {ranked.map((country, index) => <div key={country.country_id} className={`ranking-row grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 ${index < 3 ? "min-h-[5.5rem] bg-secondary/25 py-5" : "min-h-[4.5rem] py-4"}`}>
+        <span className={`num mx-auto flex items-center justify-center rounded-full font-bold ${index < 3 ? "size-10 bg-background text-foreground text-base ring-1 ring-border sm:size-11 sm:text-lg" : "size-7 text-sm text-muted-foreground"}`}>{index + 1}</span>
+        <span className={`min-w-0 font-semibold [overflow-wrap:anywhere] ${index < 3 ? "text-base sm:text-lg" : "text-sm"}`}>{country.name}</span>
+        <span className={`num text-right font-semibold text-foreground ${index < 3 ? "text-base sm:text-lg" : "text-sm"}`}>{metric.value(country)}</span>
       </div>)}
     </div>
   </Panel>;
