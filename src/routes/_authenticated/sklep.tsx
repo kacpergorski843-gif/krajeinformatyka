@@ -329,9 +329,6 @@ function Shop() {
         <div className="flex flex-col items-start gap-3">
           <p className="text-lg font-semibold">{itemName(i)}</p>
           <p className="num text-primary text-xl">{fmtKR(i.cost_kr)}</p>
-          {i.description ? (
-            <p className="text-sm leading-relaxed text-muted-foreground">{i.description}</p>
-          ) : null}
         </div>
         {levelLock(i) ? <p className="mt-3 text-xs font-semibold text-destructive">{levelLock(i)}</p> : null}
         <div className="mt-5 flex-1 space-y-2 border-t border-border pt-4 text-sm">
