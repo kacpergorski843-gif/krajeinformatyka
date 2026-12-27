@@ -46,8 +46,8 @@ function RankingBlock({ metric, rows }: { metric: Metric; rows: Row[] }) {
       <div><p className="font-display text-sm font-semibold">{metric.label}</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Ranking #1 → #N</p></div>
     </div>
     <div className="divide-y divide-border/70">
-      {ranked.map((country, index) => <div key={country.country_id} className="ranking-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4">
-        <span className="num text-muted-foreground text-sm">{index + 1}</span>
+      {ranked.map((country, index) => <div key={country.country_id} className={`ranking-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 ${index === 0 ? "bg-amber-400/[0.10] ring-1 ring-inset ring-amber-400/25" : index === 1 ? "bg-slate-300/[0.09] ring-1 ring-inset ring-slate-300/20" : index === 2 ? "bg-orange-500/[0.08] ring-1 ring-inset ring-orange-500/20" : ""}`}>
+        <span className={`num mx-auto flex size-7 items-center justify-center rounded-full text-sm font-bold ${index === 0 ? "bg-amber-400/20 text-amber-500 ring-1 ring-amber-400/50" : index === 1 ? "bg-slate-300/20 text-slate-400 ring-1 ring-slate-300/40" : index === 2 ? "bg-orange-500/15 text-orange-500 ring-1 ring-orange-500/40" : "text-muted-foreground"}`}>{index + 1}</span>
         <span className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{country.name}</span>
         <span className="num text-right text-sm font-semibold text-primary">{metric.value(country)}</span>
       </div>)}
