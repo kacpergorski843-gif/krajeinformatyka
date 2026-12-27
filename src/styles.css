@@ -1740,7 +1740,7 @@
 .holiday-snow-overlay-global {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 2;
 }
 
 /* Subtle motion polish: consistent feedback without changing the visual design. */
