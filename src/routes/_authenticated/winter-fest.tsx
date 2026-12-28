@@ -915,8 +915,6 @@ function WinterFest() {
                     winter_fest_admin_adjust_country_wallet:"Ręczna zmiana salda kraju",
                     winter_fest_admin_set_country_wallet:"Ustawienie salda kraju"
                   };
-                  const rewards = Array.isArray(details.rewards) ? details.rewards as any[] : [];
-                  const rewardNames = rewards.map((reward:any)=>reward?.name || reward?.id).filter(Boolean);
                   const action = String(entry.action ?? "");
                   const title = actionLabels[action] ?? action.replaceAll("_"," ").replace(/^./,(s)=>s.toLocaleUpperCase("pl-PL"));
                   const date = new Date(entry.created_at);
