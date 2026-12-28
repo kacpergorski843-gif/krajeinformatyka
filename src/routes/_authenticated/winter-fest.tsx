@@ -840,7 +840,7 @@ function WinterFest() {
           </div>
         </div>
 
-        <div className={`${winterAdminSection === "history" ? "" : "hidden"} min-w-0 rounded-2xl border border-border/70 bg-card p-4 space-y-4`}>
+        <div className={`${winterAdminSection === "history" ? "" : "hidden"} min-w-0 rounded-2xl border border-border/70 bg-card p-3 sm:p-4 space-y-4`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0"><h3 className="font-semibold">Pełna historia Winter Fest</h3><p className="mt-1 text-sm text-muted-foreground">Wszystkie zapisane działania: zmiany salda, nagrody, misje, zakupy i otwarcia worków.</p></div>
             <Button size="sm" variant="outline" onClick={() => adminHistory.refetch()} disabled={adminHistory.isFetching}>{adminHistory.isFetching ? "Odświeżanie…" : "Odśwież historię"}</Button>
@@ -877,11 +877,24 @@ function WinterFest() {
                   const actorCountry = (adminCountries.data ?? []).find((country) => country.id === actor?.country_id);
                   const details = entry.details && typeof entry.details === "object" ? entry.details as Record<string, unknown> : {};
                   const actionLabels: Record<string,string> = {
-                    gift_bag_rewards:"Otwarcie worka prezentów", wallet_purchase:"Zakup przedmiotu",
-                    wallet_reward:"Przyznanie nagrody", wallet_admin_adjustment:"Korekta salda przez administrację",
-                    claim_daily_login:"Odbiór nagrody za logowanie", claim_mission:"Odbiór nagrody za misję",
+                    gift_bag_rewards:"Otwarcie worka prezentów",
+                    wallet_purchase:"Zakup przedmiotu za walutę wydarzenia",
+                    wallet_reward:"Przyznanie waluty wydarzenia",
+                    wallet_admin_adjustment:"Ręczna zmiana salda przez administratora",
+                    claim_daily_login:"Odebranie nagrody za codzienne logowanie",
+                    claim_mission:"Odebranie nagrody za ukończenie misji",
                     claim_mission_auto:"Automatyczne zaliczenie misji",
-                    country_wallet_set:"Ustawienie salda kraju"
+                    country_wallet_set:"Ustawienie salda waluty kraju",
+                    country_wallet_adjust:"Zmiana salda waluty kraju",
+                    admin_complete_mission:"Ręczne zaliczenie misji przez administratora",
+                    admin_undo_mission:"Cofnięcie zaliczenia misji przez administratora",
+                    daily_reward_restore:"Przywrócenie możliwości odebrania nagrody dziennej",
+                    quiz_country_reset:"Zresetowanie podejść do quizu kraju",
+                    quiz_country_reset_undo:"Cofnięcie resetu quizu kraju",
+                    winter_ruler_assigned:"Przypisanie władcy wydarzenia",
+                    winter_fest_admin_save_mission:"Zapisanie zmian w misji",
+                    winter_fest_admin_adjust_country_wallet:"Ręczna zmiana salda kraju",
+                    winter_fest_admin_set_country_wallet:"Ustawienie salda kraju"
                   };
                   const rewards = Array.isArray(details.rewards) ? details.rewards as any[] : [];
                   const rewardNames = rewards.map((reward:any)=>reward?.name || reward?.id).filter(Boolean);
@@ -889,22 +902,26 @@ function WinterFest() {
                   const title = actionLabels[action] ?? action.replaceAll("_"," ").replace(/^./,(s)=>s.toLocaleUpperCase("pl-PL"));
                   const date = new Date(entry.created_at);
                   const labelMap: Record<string,string> = {
-                    currency:"Waluta", amount:"Zmiana salda", balance_after:"Saldo po operacji",
-                    snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód",
-                    item_name:"Przedmiot", item_id:"Identyfikator przedmiotu", quantity:"Liczba sztuk",
-                    operation:"Operacja", previous_balance:"Poprzednie saldo", new_balance:"Nowe saldo"
+                    currency:"Rodzaj waluty", amount:"Wartość zmiany", balance_after:"Saldo po operacji",
+                    snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód zmiany",
+                    item_name:"Nazwa przedmiotu", item_id:"Identyfikator przedmiotu", quantity:"Liczba sztuk",
+                    operation:"Rodzaj operacji", previous_balance:"Saldo przed zmianą", new_balance:"Saldo po zmianie",
+                    reward_type:"Rodzaj nagrody", slot:"Numer nagrody", country_id:"Identyfikator kraju", player_id:"Identyfikator gracza",
+                    mission_id:"Identyfikator misji", mission_title:"Nazwa misji", username:"Nazwa gracza", display_name:"Nazwa wyświetlana",
+                    source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana ilość", amount_removed:"Odjęta ilość"
                   };
                   const formatValue = (key:string,value:unknown) => {
                     if (value === null || value === undefined || value === "") return "—";
                     if (typeof value === "boolean") return value ? "Tak" : "Nie";
-                    if (typeof value === "object") return JSON.stringify(value);
-                    if (key === "currency") return value === "snowflakes" ? "Płatki śniegu ❄️" : value === "candy_canes" ? "Laski cukrowe" : String(value);
-                    return String(value);
+                    if (typeof value === "object") return Object.entries(value as Record<string,unknown>).map(([nestedKey,nestedValue]) => `${labelMap[nestedKey] ?? nestedKey.replaceAll("_"," ")}: ${formatValue(nestedKey,nestedValue)}`).join(" · ");
+                    if (key === "currency") return value === "snowflakes" ? "Płatki śniegu" : value === "candy_canes" ? "Laski cukrowe" : String(value);
+                    if (key === "reward_type") return ({item:"Przedmiot",currency:"Waluta",building:"Budynek",regional_title:"Tytuł regionalny"} as Record<string,string>)[String(value)] ?? String(value);
+                    if (key === "entity_type") return ({country:"Kraj",player:"Gracz",mission:"Misja",item:"Przedmiot"} as Record<string,string>)[String(value)] ?? String(value).replaceAll("_"," ");
+                    return String(value).replaceAll("_"," ");
                   };
                   return <details key={entry.id} className="group min-w-0 overflow-hidden rounded-xl border border-border/70 bg-background">
                     <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-base">{action.includes("gift") ? "🎁" : action.startsWith("wallet_") ? "💰" : action.startsWith("claim_") ? "🎁" : "📋"}</span>
-                      <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{title}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{actorName}{actorCountry ? ` · ${actorCountry.name}` : ""}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-semibold leading-snug">{title}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{actorName}{actorCountry ? ` · ${actorCountry.name}` : ""}</span><span className="mt-1 block text-xs text-muted-foreground sm:hidden">{date.toLocaleString("pl-PL",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span></span>
                       <span className="hidden shrink-0 text-right text-xs text-muted-foreground sm:block">{date.toLocaleString("pl-PL",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
                       <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
                     </summary>
@@ -917,7 +934,7 @@ function WinterFest() {
                         {entry.entity_type ? <div><p className="text-xs text-muted-foreground">Typ obiektu</p><p className="break-words font-medium">{String(entry.entity_type).replaceAll("_"," ")}</p></div> : null}
                       </div>
                       {Object.entries(details).filter(([key])=>key!=="rewards").length ? <div className="grid gap-2 sm:grid-cols-2">{Object.entries(details).filter(([key])=>key!=="rewards").map(([key,value])=><div key={key} className="min-w-0 rounded-lg bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">{labelMap[key] ?? key.replaceAll("_"," ")}</p><p className="mt-1 break-words text-sm font-medium">{formatValue(key,value)}</p></div>)}</div> : null}
-                      {rewards.length ? <div className="space-y-2"><p className="text-sm font-semibold">Otrzymane nagrody ({rewards.length})</p>{rewards.map((reward:any,index:number)=><div key={index} className="rounded-lg bg-secondary/40 p-3"><p className="text-sm font-semibold">{index+1}. {formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">{reward?.reward_type ? <span>Typ: {reward.reward_type}</span> : null}{reward?.slot != null ? <span>Losowanie: {reward.slot} z 3</span> : null}{reward?.payload?.amount != null ? <span>Ilość: {reward.payload.amount}</span> : null}{reward?.payload?.currency ? <span>Waluta: {formatValue("currency",reward.payload.currency)}</span> : null}</div>{reward?.payload && typeof reward.payload==="object" ? <div className="mt-2 border-t border-border/50 pt-2 text-xs text-muted-foreground">{Object.entries(reward.payload).filter(([key])=>!["amount","currency"].includes(key)).map(([key,value])=><p key={key} className="break-words">{labelMap[key] ?? key.replaceAll("_"," ")}: {formatValue(key,value)}</p>)}</div> : null}</div>)}</div> : null}
+                      {rewards.length ? <div className="space-y-2"><p className="text-sm font-semibold">Otrzymane nagrody ({rewards.length})</p>{rewards.map((reward:any,index:number)=><div key={index} className="rounded-lg bg-secondary/40 p-3"><p className="text-sm font-semibold">{index+1}. {formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">{reward?.reward_type ? <span>Rodzaj: {formatValue("reward_type",reward.reward_type)}</span> : null}{reward?.slot != null ? <span>Nagroda nr {reward.slot}</span> : null}{reward?.payload?.amount != null ? <span>Ilość: {reward.payload.amount}</span> : null}{reward?.payload?.currency ? <span>Waluta: {formatValue("currency",reward.payload.currency)}</span> : null}</div>{reward?.payload && typeof reward.payload==="object" ? <div className="mt-2 border-t border-border/50 pt-2 text-xs text-muted-foreground">{Object.entries(reward.payload).filter(([key])=>!["amount","currency"].includes(key)).map(([key,value])=><p key={key} className="break-words">{labelMap[key] ?? key.replaceAll("_"," ")}: {formatValue(key,value)}</p>)}</div> : null}</div>)}</div> : null}
                       {entry.entity_id ? <p className="break-all border-t border-border/50 pt-2 text-xs text-muted-foreground">ID zdarzenia: {entry.entity_id}</p> : null}
                     </div>
                   </details>;
