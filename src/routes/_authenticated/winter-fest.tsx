@@ -759,9 +759,8 @@ function WinterFest() {
       </div> : null}
 
       {tab === "inventory" ? <div className="space-y-3">
-<div className="space-y-3">
           <h3 className="text-lg font-semibold">Twój ekwipunek</h3>
-          {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
+          {inventory.isLoading ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Ładowanie ekwipunku…</p> : inventory.error ? <p role="alert" className="rounded-xl border border-destructive/40 bg-card p-4 text-sm text-destructive">Nie udało się pobrać ekwipunku: {(inventory.error as Error).message}</p> : (inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
             {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
               const item = shopItems.find((candidate) => candidate.id === entry.item_id);
               const displayName = entry.item_id === "winter_expert" ? "Tytuł „Znawca Świąt”" : (entry as any).metadata?.reward_name || item?.name || (entry.item_id === "gift_factory" ? "Fabryka prezentów" : entry.item_id === "coal_factory" ? "Świąteczna wytwórnia węgla" : entry.item_id === "nuclear_plant" ? "Elektrownia atomowa" : entry.item_id === "snow_power_plant" ? "Elektrownia śnieżna" : entry.item_id.replaceAll("_"," "));
@@ -791,9 +790,7 @@ function WinterFest() {
                 </div> : null}
               </div>;
             })}
-          </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
-
-        </div>
+          </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz jeszcze żadnych przedmiotów.</p>}
       </div> : null}
 
       {tab === "ranking" ? <div className="space-y-5">
@@ -957,7 +954,7 @@ function WinterFest() {
                     price:"Cena", secondary_currency:"Druga waluta", secondary_price:"Cena w drugiej walucie",
                     arsenal_missile_1:"Liczba rakiet", defender_country_id:"Kraj obrońcy", destroyed:"Zniszczono",
                     rebuild_lock_hours:"Blokada odbudowy (godziny)", question:"Treść pytania", bonus_percent:"Premia procentowa",
-                    economy_bonus_id:"Identyfikator premii", title:"Tytuł"
+                    economy_bonus_id:"Identyfikator premii", title:"Tytuł",
                     reward_type:"Rodzaj nagrody", slot:"Numer nagrody", country_id:"Identyfikator kraju", player_id:"Identyfikator gracza",
                     mission_id:"Identyfikator misji", mission_title:"Nazwa misji", username:"Nazwa gracza", display_name:"Nazwa wyświetlana",
                     source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana kwota", amount_removed:"Odjęta kwota",
