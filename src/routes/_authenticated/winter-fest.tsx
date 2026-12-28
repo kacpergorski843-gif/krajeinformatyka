@@ -274,6 +274,22 @@ function WinterFest() {
       return (data ?? []) as Mission[];
     },
   });
+  const adminPlayerMissionStatus = useQuery({
+    queryKey: ["winter_admin_player_mission_status", selectedPlayerId],
+    enabled: !!me?.isAdmin && !!selectedPlayerId,
+    queryFn: async () => {
+      const [completions, claims] = await Promise.all([
+        (supabase as any).from("winter_fest_mission_completions").select("mission_id").eq("user_id", selectedPlayerId),
+        (supabase as any).from("winter_fest_claims").select("claim_key").eq("user_id", selectedPlayerId).in("claim_type", ["mission", "mission_auto"]),
+      ]);
+      if (completions.error) throw completions.error;
+      if (claims.error) throw claims.error;
+      return {
+        completedMissionIds: new Set((completions.data ?? []).map((row: { mission_id: string }) => row.mission_id)),
+        claimedMissionKeys: (claims.data ?? []).map((row: { claim_key: string }) => row.claim_key),
+      };
+    },
+  });
   const ranking = useQuery({
     queryKey: ["winter_ranking"],
     enabled: tab === "ranking",
@@ -582,6 +598,7 @@ function WinterFest() {
       await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_claims"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_completions"] });
+      await qc.invalidateQueries({ queryKey: ["winter_admin_player_mission_status", selectedPlayerId] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -596,6 +613,7 @@ function WinterFest() {
         qc.invalidateQueries({ queryKey: ["winter_admin_player_daily_missions", selectedPlayerId] }),
         qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
         qc.invalidateQueries({ queryKey: ["winter_mission_completions"] }),
+        qc.invalidateQueries({ queryKey: ["winter_admin_player_mission_status", selectedPlayerId] }),
       ]);
     },
     onError: (e) => toast.error(e.message),
@@ -642,7 +660,13 @@ function WinterFest() {
     ? dailyMissions[[...(selectedPlayer.country_id + ":" + warsawDate)].reduce((hash, char) => (Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0), 2166136261) % dailyMissions.length]
     : undefined);
   const playerAssignedMissions = adminPlayerDailyMissions.data ?? [];
-  const adminMissionOptions = [...playerAssignedMissions, ...permanentMissions.filter((mission) => !playerAssignedMissions.some((assigned) => assigned.id === mission.id))];
+  const adminMissionCandidates = [...playerAssignedMissions, ...permanentMissions.filter((mission) => !playerAssignedMissions.some((assigned) => assigned.id === mission.id))];
+  const adminMissionOptions = adminPlayerMissionStatus.data
+    ? adminMissionCandidates.filter((mission) =>
+        !adminPlayerMissionStatus.data!.completedMissionIds.has(mission.id) &&
+        !adminPlayerMissionStatus.data!.claimedMissionKeys.some((key) => key === mission.id || key.startsWith(mission.id + ":"))
+      )
+    : [];
   const missionKey = (m: Mission) => m.mission_type === "daily" || m.id === "permanent_country_quiz" ? m.id + ":" + warsawDate : m.id;
   const missionCompletion = (m: Mission) => (missionCompletions.data ?? []).find((completion) =>
     completion.mission_id === m.id && (m.mission_type === "daily" || completion.completion_key === missionKey(m))
