@@ -880,12 +880,18 @@ function WinterFest() {
                     gift_bag_rewards:"Otwarcie worka prezentów",
                     wallet_purchase:"Zakup przedmiotu za walutę wydarzenia",
                     wallet_reward:"Przyznanie waluty wydarzenia",
-                    wallet_admin_adjustment:"Ręczna zmiana salda przez administratora",
+                    wallet_admin_adjustment:"Dodanie lub odjęcie kwoty krajowi",
                     claim_daily_login:"Odebranie nagrody za codzienne logowanie",
                     claim_mission:"Odebranie nagrody za ukończenie misji",
                     claim_mission_auto:"Automatyczne zaliczenie misji",
                     country_wallet_set:"Ustawienie salda waluty kraju",
                     country_wallet_adjust:"Zmiana salda waluty kraju",
+                    country_wallet_add:"Dodanie kwoty krajowi",
+                    country_wallet_grant:"Dodanie kwoty krajowi",
+                    country_wallet_remove:"Odjęcie kwoty krajowi",
+                    country_wallet_subtract:"Odjęcie kwoty krajowi",
+                    admin_country_wallet_adjustment:"Zmiana kwoty kraju przez administratora",
+                    admin_country_wallet_grant:"Dodanie kwoty krajowi przez administratora",
                     admin_complete_mission:"Ręczne zaliczenie misji przez administratora",
                     admin_undo_mission:"Cofnięcie zaliczenia misji przez administratora",
                     daily_reward_restore:"Przywrócenie możliwości odebrania nagrody dziennej",
@@ -902,13 +908,14 @@ function WinterFest() {
                   const title = actionLabels[action] ?? action.replaceAll("_"," ").replace(/^./,(s)=>s.toLocaleUpperCase("pl-PL"));
                   const date = new Date(entry.created_at);
                   const labelMap: Record<string,string> = {
-                    currency:"Rodzaj waluty", amount:"Wartość zmiany", balance_after:"Saldo po operacji",
-                    snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód zmiany",
+                    currency:"Rodzaj waluty", amount:"Dodana lub odjęta kwota", p_amount:"Dodana lub odjęta kwota", delta:"Zmiana kwoty", balance_after:"Saldo po operacji",
+                    snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód zmiany", p_reason:"Powód zmiany",
                     item_name:"Nazwa przedmiotu", item_id:"Identyfikator przedmiotu", quantity:"Liczba sztuk",
                     operation:"Rodzaj operacji", previous_balance:"Saldo przed zmianą", new_balance:"Saldo po zmianie",
                     reward_type:"Rodzaj nagrody", slot:"Numer nagrody", country_id:"Identyfikator kraju", player_id:"Identyfikator gracza",
                     mission_id:"Identyfikator misji", mission_title:"Nazwa misji", username:"Nazwa gracza", display_name:"Nazwa wyświetlana",
-                    source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana ilość", amount_removed:"Odjęta ilość"
+                    source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana kwota", amount_removed:"Odjęta kwota",
+                    p_country_id:"Identyfikator kraju", p_currency:"Rodzaj waluty", p_balance:"Ustawione saldo", new_balance:"Nowe saldo", old_balance:"Poprzednie saldo"
                   };
                   const formatValue = (key:string,value:unknown) => {
                     if (value === null || value === undefined || value === "") return "—";
