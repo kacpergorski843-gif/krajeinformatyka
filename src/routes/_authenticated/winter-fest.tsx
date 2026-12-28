@@ -278,15 +278,11 @@ function WinterFest() {
     queryKey: ["winter_admin_player_mission_status", selectedPlayerId],
     enabled: !!me?.isAdmin && !!selectedPlayerId,
     queryFn: async () => {
-      const [completions, claims] = await Promise.all([
-        (supabase as any).from("winter_fest_mission_completions").select("mission_id").eq("user_id", selectedPlayerId),
-        (supabase as any).from("winter_fest_claims").select("claim_key").eq("user_id", selectedPlayerId).in("claim_type", ["mission", "mission_auto"]),
-      ]);
-      if (completions.error) throw completions.error;
-      if (claims.error) throw claims.error;
+      const { data, error } = await (supabase as any).rpc("winter_fest_admin_get_player_mission_status", { p_user_id: selectedPlayerId });
+      if (error) throw error;
       return {
-        completedMissionIds: new Set((completions.data ?? []).map((row: { mission_id: string }) => row.mission_id)),
-        claimedMissionKeys: (claims.data ?? []).map((row: { claim_key: string }) => row.claim_key),
+        completedMissionIds: new Set((data ?? []).map((row: { mission_id: string | null }) => row.mission_id).filter((id: string | null): id is string => !!id)),
+        claimedMissionKeys: (data ?? []).map((row: { claim_key: string | null }) => row.claim_key).filter((key: string | null): key is string => !!key),
       };
     },
   });
