@@ -943,7 +943,7 @@ function WinterFest() {
                     currency:"Rodzaj waluty", amount:"Dodana lub odjęta kwota", p_amount:"Dodana lub odjęta kwota", delta:"Zmiana kwoty", balance_after:"Saldo po operacji",
                     snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód zmiany", p_reason:"Powód zmiany",
                     item_name:"Nazwa przedmiotu", item_id:"Identyfikator przedmiotu", quantity:"Liczba sztuk",
-                    operation:"Rodzaj operacji", previous_balance:"Saldo przed zmianą", new_balance:"Saldo po zmianie",
+                    operation:"Rodzaj operacji", previous_balance:"Saldo przed zmianą",
                     granted_on:"Data przyznania", historical_backfill:"Uzupełnienie historyczne", claim_type:"Rodzaj odebranej nagrody",
                     claim_key:"Identyfikator nagrody", sender_country_id:"Kraj nadawcy", recipient_country_id:"Kraj odbiorcy",
                     day:"Dzień wydarzenia", country_name:"Nazwa kraju", reset_count:"Liczba zresetowanych podejść",
@@ -960,7 +960,7 @@ function WinterFest() {
                     source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana kwota", amount_removed:"Odjęta kwota",
                     p_country_id:"Identyfikator kraju", p_currency:"Rodzaj waluty", p_balance:"Ustawione saldo", new_balance:"Nowe saldo", old_balance:"Poprzednie saldo"
                   };
-                  const formatValue = (key:string,value:unknown) => {
+                  const formatValue = (key:string,value:unknown): string => {
                     if (value === null || value === undefined || value === "") return "—";
                     if (typeof value === "boolean") return value ? "Tak" : "Nie";
                     if (typeof value === "object") return Object.entries(value as Record<string,unknown>).map(([nestedKey,nestedValue]) => `${labelMap[nestedKey] ?? nestedKey.replaceAll("_"," ")}: ${formatValue(nestedKey,nestedValue)}`).join(" · ");
