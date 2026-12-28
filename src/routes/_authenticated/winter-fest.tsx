@@ -85,6 +85,8 @@ function WinterFest() {
   const [giftOddsOpen, setGiftOddsOpen] = useState(false);
   const [historySearch, setHistorySearch] = useState("");
   const [historyFilter, setHistoryFilter] = useState<"all" | "wallet" | "rewards" | "admin" | "gifts">("all");
+  const [historyCountryId, setHistoryCountryId] = useState("all");
+  const [selectedHistoryEntry, setSelectedHistoryEntry] = useState<any | null>(null);
   const [giftResult, setGiftResult] = useState<any[]>([]);
   const [giftStep, setGiftStep] = useState(-1);
   const [rankingType, setRankingType] = useState<"snowflakes" | "candy_canes" | "quiz">("snowflakes");
@@ -847,27 +849,38 @@ function WinterFest() {
           </div>
           {adminHistory.isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Wczytywanie historii…</p> : adminHistory.error ? <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{(adminHistory.error as Error).message}</p> : (() => {
             const allEntries = adminHistory.data ?? [];
+            const getEntryCountryId = (entry: any) => {
+              const details = entry.details && typeof entry.details === "object" ? entry.details as Record<string, unknown> : {};
+              const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
+              const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
+              const explicitCountryId = details.country_id ?? details.p_country_id ?? details.target_country_id;
+              if (typeof explicitCountryId === "string" && explicitCountryId) return explicitCountryId;
+              if (entry.entity_type === "country" && typeof entry.entity_id === "string") return entry.entity_id;
+              return target?.country_id ?? actor?.country_id ?? null;
+            };
             const filteredEntries = allEntries.filter((entry: any) => {
               const action = String(entry.action ?? "");
               const category = action.includes("gift") ? "gifts" : action.startsWith("wallet_") ? "wallet" : action.startsWith("claim_") ? "rewards" : "admin";
               if (historyFilter !== "all" && category !== historyFilter) return false;
+              if (historyCountryId !== "all" && getEntryCountryId(entry) !== historyCountryId) return false;
               if (!historySearch.trim()) return true;
               const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
               const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
-              const searchable = [actor?.display_name, actor?.username, target?.display_name, target?.username, entry.action, entry.entity_type, entry.entity_id, JSON.stringify(entry.details ?? {})].join(" ").toLocaleLowerCase("pl-PL");
+              const country = (adminCountries.data ?? []).find((item) => item.id === getEntryCountryId(entry));
+              const searchable = [actor?.display_name, actor?.username, target?.display_name, target?.username, country?.name, entry.action, entry.entity_type, JSON.stringify(entry.details ?? {})].join(" ").toLocaleLowerCase("pl-PL");
               return searchable.includes(historySearch.trim().toLocaleLowerCase("pl-PL"));
             });
             return <>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {[{label:"Wszystkie",value:allEntries.length},{label:"Zmiany waluty",value:allEntries.filter((e:any)=>String(e.action).startsWith("wallet_")).length},{label:"Nagrody",value:allEntries.filter((e:any)=>String(e.action).startsWith("claim_")).length},{label:"Worki",value:allEntries.filter((e:any)=>String(e.action).includes("gift")).length}].map((item)=><div key={item.label} className="rounded-xl bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">{item.label}</p><p className="mt-1 text-xl font-semibold tabular-nums">{item.value.toLocaleString("pl-PL")}</p></div>)}
-              </div>
-              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
-                <input aria-label="Szukaj w historii" value={historySearch} onChange={(e)=>setHistorySearch(e.target.value)} placeholder="Szukaj gracza, kraju, operacji…" className="h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm" />
-                <select aria-label="Filtruj historię" value={historyFilter} onChange={(e)=>setHistoryFilter(e.target.value as typeof historyFilter)} className="h-11 rounded-xl border border-input bg-background px-3 text-sm">
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px_220px]">
+                <input aria-label="Szukaj w historii" value={historySearch} onChange={(e)=>setHistorySearch(e.target.value)} placeholder="Szukaj gracza lub operacji…" className="h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm" />
+                <select aria-label="Filtruj historię według kraju" value={historyCountryId} onChange={(e)=>setHistoryCountryId(e.target.value)} className="h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm">
+                  <option value="all">Wszystkie kraje</option>
+                  {(adminCountries.data ?? []).map((country) => <option key={country.id} value={country.id}>{country.name}</option>)}
+                </select>
+                <select aria-label="Filtruj rodzaj historii" value={historyFilter} onChange={(e)=>setHistoryFilter(e.target.value as typeof historyFilter)} className="h-11 min-w-0 rounded-xl border border-input bg-background px-3 text-sm">
                   <option value="all">Wszystkie zdarzenia</option><option value="wallet">Zmiany waluty</option><option value="rewards">Odbiory nagród</option><option value="gifts">Worki prezentów</option><option value="admin">Administracja i inne</option>
                 </select>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>Wyświetlono {filteredEntries.length.toLocaleString("pl-PL")} z {allEntries.length.toLocaleString("pl-PL")} wpisów</span>{allEntries.length >= 5000 ? <span>Limit: 5000 najnowszych wpisów</span> : null}</div>
               {filteredEntries.length ? <div className="space-y-2">
                 {filteredEntries.map((entry: any) => {
                   const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
@@ -926,27 +939,71 @@ function WinterFest() {
                     if (key === "entity_type") return ({country:"Kraj",player:"Gracz",mission:"Misja",item:"Przedmiot"} as Record<string,string>)[String(value)] ?? String(value).replaceAll("_"," ");
                     return String(value).replaceAll("_"," ");
                   };
-                  return <details key={entry.id} className="group min-w-0 overflow-hidden rounded-xl border border-border/70 bg-background">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-semibold leading-snug">{title}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{actorName}{actorCountry ? ` · ${actorCountry.name}` : ""}</span><span className="mt-1 block text-xs text-muted-foreground sm:hidden">{date.toLocaleString("pl-PL",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span></span>
-                      <span className="hidden shrink-0 text-right text-xs text-muted-foreground sm:block">{date.toLocaleString("pl-PL",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
-                      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
-                    </summary>
-                    <div className="space-y-3 border-t border-border/60 p-3">
-                      <div className="grid gap-3 text-sm sm:grid-cols-2">
-                        <div><p className="text-xs text-muted-foreground">Wykonał</p><p className="break-words font-medium">{actorName}</p></div>
-                        {targetName ? <div><p className="text-xs text-muted-foreground">Odbiorca</p><p className="break-words font-medium">{targetName}</p></div> : null}
-                        {actorCountry ? <div><p className="text-xs text-muted-foreground">Kraj gracza</p><p className="font-medium">{actorCountry.name}</p></div> : null}
-                        <div><p className="text-xs text-muted-foreground">Data i godzina (czas lokalny)</p><p className="font-medium">{date.toLocaleString("pl-PL",{dateStyle:"full",timeStyle:"medium"})}</p></div>
-                        {entry.entity_type ? <div><p className="text-xs text-muted-foreground">Typ obiektu</p><p className="break-words font-medium">{String(entry.entity_type).replaceAll("_"," ")}</p></div> : null}
-                      </div>
-                      {Object.entries(details).filter(([key])=>key!=="rewards").length ? <div className="grid gap-2 sm:grid-cols-2">{Object.entries(details).filter(([key])=>key!=="rewards").map(([key,value])=><div key={key} className="min-w-0 rounded-lg bg-secondary/40 p-3"><p className="text-xs text-muted-foreground">{labelMap[key] ?? key.replaceAll("_"," ")}</p><p className="mt-1 break-words text-sm font-medium">{formatValue(key,value)}</p></div>)}</div> : null}
-                      {rewards.length ? <div className="space-y-2"><p className="text-sm font-semibold">Otrzymane nagrody ({rewards.length})</p>{rewards.map((reward:any,index:number)=><div key={index} className="rounded-lg bg-secondary/40 p-3"><p className="text-sm font-semibold">{index+1}. {formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">{reward?.reward_type ? <span>Rodzaj: {formatValue("reward_type",reward.reward_type)}</span> : null}{reward?.slot != null ? <span>Nagroda nr {reward.slot}</span> : null}{reward?.payload?.amount != null ? <span>Ilość: {reward.payload.amount}</span> : null}{reward?.payload?.currency ? <span>Waluta: {formatValue("currency",reward.payload.currency)}</span> : null}</div>{reward?.payload && typeof reward.payload==="object" ? <div className="mt-2 border-t border-border/50 pt-2 text-xs text-muted-foreground">{Object.entries(reward.payload).filter(([key])=>!["amount","currency"].includes(key)).map(([key,value])=><p key={key} className="break-words">{labelMap[key] ?? key.replaceAll("_"," ")}: {formatValue(key,value)}</p>)}</div> : null}</div>)}</div> : null}
-                      {entry.entity_id ? <p className="break-all border-t border-border/50 pt-2 text-xs text-muted-foreground">ID zdarzenia: {entry.entity_id}</p> : null}
-                    </div>
-                  </details>;
+                  const country = (adminCountries.data ?? []).find((item) => item.id === getEntryCountryId(entry));
+                  return <button key={entry.id} type="button" onClick={() => setSelectedHistoryEntry(entry)} className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-xl border border-border/70 bg-background p-3 text-left transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold leading-snug">{title}</span>
+                      <span className="mt-1 block truncate text-xs text-muted-foreground">{country?.name ?? actorName}</span>
+                    </span>
+                    <span className="shrink-0 text-right text-xs text-muted-foreground">{date.toLocaleString("pl-PL",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                  </button>;
                 })}
               </div> : <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{historySearch || historyFilter !== "all" ? "Brak wyników dla wybranego wyszukiwania." : "Historia jest jeszcze pusta."}</p>}
+            </>}
+              {selectedHistoryEntry ? (() => {
+                const entry = selectedHistoryEntry;
+                const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
+                const target = (adminPlayers.data ?? []).find((player) => player.id === entry.target_user_id);
+                const countryId = getEntryCountryId(entry);
+                const country = (adminCountries.data ?? []).find((item) => item.id === countryId);
+                const details = entry.details && typeof entry.details === "object" ? entry.details as Record<string, unknown> : {};
+                const action = String(entry.action ?? "");
+                const labels: Record<string,string> = {
+                  gift_bag_rewards:"Otwarcie worka prezentów", wallet_purchase:"Zakup przedmiotu", wallet_reward:"Przyznanie waluty",
+                  wallet_admin_adjustment:"Zmiana kwoty kraju", claim_daily_login:"Nagroda za codzienne logowanie",
+                  claim_mission:"Nagroda za ukończenie misji", claim_mission_auto:"Automatyczne zaliczenie misji",
+                  country_wallet_set:"Ustawienie salda kraju", country_wallet_adjust:"Zmiana salda kraju",
+                  winter_fest_admin_adjust_country_wallet:"Zmiana kwoty kraju", winter_fest_admin_set_country_wallet:"Ustawienie salda kraju",
+                  admin_complete_mission:"Ręczne zaliczenie misji", admin_undo_mission:"Cofnięcie zaliczenia misji",
+                  daily_reward_restore:"Przywrócenie nagrody dziennej", quiz_country_reset:"Reset podejść do quizu",
+                  quiz_country_reset_undo:"Cofnięcie resetu quizu", winter_ruler_assigned:"Przypisanie władcy wydarzenia"
+                };
+                const title = labels[action] ?? action.replaceAll("_"," ").replace(/^./,(value)=>value.toLocaleUpperCase("pl-PL"));
+                const actorName = actor?.display_name || actor?.username || (entry.actor_id ? "Nieznany gracz" : "System");
+                const date = new Date(entry.created_at);
+                const detailLabels: Record<string,string> = {
+                  currency:"Waluta", amount:"Kwota", p_amount:"Kwota", delta:"Zmiana", balance_after:"Saldo po zmianie",
+                  previous_balance:"Saldo przed zmianą", old_balance:"Saldo przed zmianą", new_balance:"Nowe saldo",
+                  snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód", p_reason:"Powód",
+                  item_name:"Przedmiot", quantity:"Liczba sztuk", mission_title:"Misja", reward_type:"Rodzaj nagrody"
+                };
+                const displayValue = (key:string,value:unknown) => {
+                  if (value === null || value === undefined || value === "") return "—";
+                  if (key === "currency") return value === "snowflakes" ? "Płatki śniegu" : value === "candy_canes" ? "Laski cukrowe" : String(value);
+                  if (typeof value === "boolean") return value ? "Tak" : "Nie";
+                  if (typeof value === "object") return "";
+                  return String(value).replaceAll("_"," ");
+                };
+                const usefulDetails = Object.entries(details).filter(([key,value]) => detailLabels[key] && value !== null && value !== undefined && value !== "");
+                const rewards = Array.isArray(details.rewards) ? details.rewards as any[] : [];
+                return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 sm:p-4" onMouseDown={(event)=>{if(event.target===event.currentTarget)setSelectedHistoryEntry(null);}}>
+                  <section role="dialog" aria-modal="true" aria-labelledby="winter-history-dialog-title" className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-xl">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0"><h4 id="winter-history-dialog-title" className="text-base font-semibold">{title}</h4><p className="mt-1 text-xs text-muted-foreground">{date.toLocaleString("pl-PL",{dateStyle:"medium",timeStyle:"short"})}</p></div>
+                      <button type="button" aria-label="Zamknij szczegóły" onClick={()=>setSelectedHistoryEntry(null)} className="rounded-lg p-2 text-muted-foreground hover:bg-secondary"><span aria-hidden="true">×</span></button>
+                    </div>
+                    <div className="mt-4 space-y-3 text-sm">
+                      {country ? <div><p className="text-xs text-muted-foreground">Kraj</p><p className="font-medium">{country.name}</p></div> : null}
+                      <div><p className="text-xs text-muted-foreground">Wykonał</p><p className="font-medium">{actorName}</p></div>
+                      {target ? <div><p className="text-xs text-muted-foreground">Odbiorca</p><p className="font-medium">{target.display_name || target.username}</p></div> : null}
+                      {usefulDetails.map(([key,value])=><div key={key} className="flex items-start justify-between gap-4 border-t border-border/60 pt-2"><span className="text-muted-foreground">{detailLabels[key]}</span><span className="text-right font-medium">{displayValue(key,value)}</span></div>)}
+                      {rewards.length ? <div className="border-t border-border/60 pt-3"><p className="mb-2 text-xs font-medium text-muted-foreground">Otrzymane nagrody</p>{rewards.map((reward:any,index:number)=><p key={index} className="text-sm">{formatWinterTitle(reward?.name ?? reward?.id ?? "Nagroda")}{reward?.payload?.amount != null ? ` · ${reward.payload.amount}` : ""}{reward?.payload?.currency ? ` ${displayValue("currency",reward.payload.currency)}` : ""}</p>)}</div> : null}
+                    </div>
+                    <div className="mt-5 flex justify-end"><Button size="sm" onClick={()=>setSelectedHistoryEntry(null)}>Zamknij</Button></div>
+                  </section>
+                </div>;
+              })() : null}
             </>;
           })()}
         </div>
