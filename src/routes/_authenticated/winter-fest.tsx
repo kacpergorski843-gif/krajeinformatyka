@@ -948,7 +948,6 @@ function WinterFest() {
                   </button>;
                 })}
               </div> : <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{historySearch || historyFilter !== "all" ? "Brak wyników dla wybranego wyszukiwania." : "Historia jest jeszcze pusta."}</p>}
-            </>}
               {selectedHistoryEntry ? (() => {
                 const entry = selectedHistoryEntry;
                 const actor = (adminPlayers.data ?? []).find((player) => player.id === entry.actor_id);
