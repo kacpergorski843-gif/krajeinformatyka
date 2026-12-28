@@ -777,7 +777,8 @@ function WinterFest() {
         </div>
       </div> : null}
 
-      {tab === "inventory" ? <div className="space-y-3">\n<div className="space-y-3">
+      {tab === "inventory" ? <div className="space-y-3">
+<div className="space-y-3">
           <h3 className="text-lg font-semibold">Twój ekwipunek</h3>
           {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
             {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
@@ -811,7 +812,10 @@ function WinterFest() {
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
 
-        </div>\n      </div> : null}\n\n      {tab === "ranking" ? <div className="space-y-5">
+        </div>
+      </div> : null}
+
+      {tab === "ranking" ? <div className="space-y-5">
         <h3 className="text-lg font-semibold">Rankingi Winter Fest</h3>
         <div className="winter-ranking-tabs flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
