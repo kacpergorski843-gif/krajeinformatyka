@@ -582,7 +582,7 @@ function WinterFest() {
       await qc.invalidateQueries({ queryKey: ["winter_wallet"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_claims"] });
       await qc.invalidateQueries({ queryKey: ["winter_mission_completions"] });
-      await qc.invalidateQueries({ queryKey: ["winter_admin_player_mission_status", selectedPlayerId] });
+      await qc.invalidateQueries({ queryKey: ["winter_admin_player_pending_missions", selectedPlayerId] });
     },
     onError: (e) => toast.error(e.message),
   });
@@ -597,7 +597,7 @@ function WinterFest() {
         qc.invalidateQueries({ queryKey: ["winter_admin_player_daily_missions", selectedPlayerId] }),
         qc.invalidateQueries({ queryKey: ["winter_mission_claims"] }),
         qc.invalidateQueries({ queryKey: ["winter_mission_completions"] }),
-        qc.invalidateQueries({ queryKey: ["winter_admin_player_mission_status", selectedPlayerId] }),
+        qc.invalidateQueries({ queryKey: ["winter_admin_player_pending_missions", selectedPlayerId] }),
       ]);
     },
     onError: (e) => toast.error(e.message),
