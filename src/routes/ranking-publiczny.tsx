@@ -25,7 +25,7 @@ type Metric = { key: "income" | "votes" | "military"; label: string; Icon: typeo
 
 const metrics: Metric[] = [
   { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => big(c.gross_income || "0") },
-  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => big(c.war_votes || 0) },
+  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => big(String(c.war_votes || 0)) },
   { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => big(c.military_value || "0") },
 ];
 
