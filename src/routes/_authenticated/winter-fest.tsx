@@ -737,9 +737,9 @@ function WinterFest() {
         </div> : null}
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3"><h3 className="text-lg font-semibold">Misja dzienna</h3>
 
-          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misje dzienne.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : assignedDailyMissions.length ? <div className="grid gap-3 sm:grid-cols-2">{assignedDailyMissions.map(missionCard)}</div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz już nowych ani zaległych misji dziennych.</p>}
+          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misje dzienne.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : assignedDailyMissions.some((mission) => !isMissionClaimed(mission)) ? <div className="grid gap-3 sm:grid-cols-2">{assignedDailyMissions.filter((mission) => !isMissionClaimed(mission)).map(missionCard)}</div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz już nowych ani zaległych misji dziennych.</p>}
         </div>
-        <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
+        <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.filter((mission) => !isMissionClaimed(mission)).map(missionCard)}</div></div>
 
 
       </div> : null}
