@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/winter-fest")({ component: WinterFest });
 
-type Tab = "home" | "shop" | "ranking" | "admin";
+type Tab = "home" | "shop" | "inventory" | "ranking" | "admin";
 type WinterAdminSection = "rewards" | "shop" | "missions" | "quiz" | "history";
 type Mission = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: number; candy_reward: number; active?: boolean; available_on?: string | null };
 type MissionDraft = { id: string; title: string; description: string; mission_type: "daily" | "permanent"; verification: "automatic" | "admin"; snowflakes_reward: string; candy_reward: string; active: boolean; available_on: string };
@@ -314,7 +314,7 @@ function WinterFest() {
   });
   const inventory = useQuery({
     queryKey: ["winter_inventory", me?.userId],
-    enabled: !!me && (tab === "shop" || tab === "home"),
+    enabled: !!me && (tab === "shop" || tab === "home" || tab === "inventory"),
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("winter_fest_inventory").select("id,item_id,quantity,expires_at,metadata").eq("user_id", me!.userId).eq("event_id", "winter_fest_2026");
       if (error) throw error;
@@ -338,7 +338,7 @@ function WinterFest() {
   });
   const placementRegions = useQuery({
     queryKey: ["winter_placement_regions", me?.countryId],
-    enabled: !!me?.countryId && (tab === "home" || tab === "shop"),
+    enabled: !!me?.countryId && (tab === "home" || tab === "shop" || tab === "inventory"),
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("regions").select("id,name").eq("country_id", me!.countryId).order("name");
       if (error) throw error;
@@ -668,7 +668,7 @@ function WinterFest() {
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
+    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "inventory", label: "Ekwipunek" }, { id: "ranking", label: "Ranking" },
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
   ];
 
@@ -734,7 +734,30 @@ function WinterFest() {
           {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misje dzienne.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : assignedDailyMissions.length ? <div className="grid gap-3 sm:grid-cols-2">{assignedDailyMissions.map(missionCard)}</div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz już nowych ani zaległych misji dziennych.</p>}
         </div>
         <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.map(missionCard)}</div></div>
-        <div className="space-y-3">
+
+
+      </div> : null}
+
+      {tab === "shop" ? <div className="space-y-4">
+        <div className="winter-shop-grid grid min-w-0 gap-3 sm:grid-cols-2">
+          {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string;secondary_price?:number;secondary_currency?:string}) => {
+            const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
+            return <article key={item.id} className="winter-shop-card min-w-0 rounded-2xl border border-border/70 bg-card p-4">
+              <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} aria-label="Informacje o szansach nagród" title="Szanse nagród" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">i</button> : null}</div>
+              <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
+              
+              <div className="winter-shop-buy-row mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border/70 pt-3">
+                <div><p className="flex flex-wrap items-center gap-2 font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} {item.currency === "country_kr" ? "KR" : item.currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}{item.secondary_price ? <span className="inline-flex items-center gap-2">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}</span> : null}</p></div>
+                <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
+              </div>
+            </article>;
+          })}
+          {shopCatalog.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie sklepu…</p> : null}
+          {!shopCatalog.isLoading && !(shopCatalog.data?.length) ? <p className="text-sm text-muted-foreground">Sklep jest obecnie pusty.</p> : null}
+        </div>
+      </div> : null}
+
+      {tab === "inventory" ? <div className="space-y-3">\n<div className="space-y-3">
           <h3 className="text-lg font-semibold">Twój ekwipunek</h3>
           {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").length > 0 ? <div className="grid gap-2 sm:grid-cols-2">
             {(inventory.data ?? []).filter((entry: {quantity:number;item_id:string}) => entry.quantity > 0 && entry.item_id !== "rocket").map((entry: {id:string;item_id:string;quantity:number;expires_at:string|null}) => {
@@ -768,30 +791,7 @@ function WinterFest() {
             })}
           </div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">{inventory.isLoading ? "Ładowanie ekwipunku…" : "Nie masz jeszcze żadnych przedmiotów."}</p>}
 
-        </div>
-
-      </div> : null}
-
-      {tab === "shop" ? <div className="space-y-4">
-        <div className="winter-shop-grid grid min-w-0 gap-3 sm:grid-cols-2">
-          {(shopCatalog.data ?? []).map((item: {id:string;name:string;description:string;price:number;currency:string;secondary_price?:number;secondary_currency?:string}) => {
-            const owned = (inventory.data ?? []).find((entry: {item_id:string;quantity:number}) => entry.item_id === item.id)?.quantity ?? 0;
-            return <article key={item.id} className="winter-shop-card min-w-0 rounded-2xl border border-border/70 bg-card p-4">
-              <div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.id === "gift" ? <button type="button" onClick={() => setGiftOddsOpen(true)} aria-label="Informacje o szansach nagród" title="Szanse nagród" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">i</button> : null}</div>
-              <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
-              
-              <div className="winter-shop-buy-row mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border/70 pt-3">
-                <div><p className="flex flex-wrap items-center gap-2 font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} {item.currency === "country_kr" ? "KR" : item.currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}{item.secondary_price ? <span className="inline-flex items-center gap-2">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}</span> : null}</p></div>
-                <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
-              </div>
-            </article>;
-          })}
-          {shopCatalog.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie sklepu…</p> : null}
-          {!shopCatalog.isLoading && !(shopCatalog.data?.length) ? <p className="text-sm text-muted-foreground">Sklep jest obecnie pusty.</p> : null}
-        </div>
-      </div> : null}
-
-      {tab === "ranking" ? <div className="space-y-5">
+        </div>\n      </div> : null}\n\n      {tab === "ranking" ? <div className="space-y-5">
         <h3 className="text-lg font-semibold">Rankingi Winter Fest</h3>
         <div className="winter-ranking-tabs flex flex-wrap gap-2" role="tablist" aria-label="Wybór rankingu">
           <Button size="sm" variant={rankingType === "snowflakes" ? "default" : "outline"} onClick={() => setRankingType("snowflakes")}>❄️ Płatki śniegu</Button>
