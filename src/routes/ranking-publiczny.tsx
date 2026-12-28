@@ -24,9 +24,9 @@ type Row = { country_id: string; name: string; gross_income: string; war_votes: 
 type Metric = { key: "income" | "votes" | "military"; label: string; Icon: typeof Coins; value: (c: Row) => string };
 
 const metrics: Metric[] = [
-  { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => big(c.gross_income || "0") },
-  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => big(String(c.war_votes || 0)) },
-  { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => big(c.military_value || "0") },
+  { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => String(big(c.gross_income || "0")) },
+  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => String(big(c.war_votes || 0)) },
+  { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => String(big(c.military_value || "0")) },
 ];
 
 function metricNumber(c: Row, key: Metric["key"]) {
