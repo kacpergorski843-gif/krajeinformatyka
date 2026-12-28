@@ -913,7 +913,26 @@ function WinterFest() {
                     winter_ruler_assigned:"Przypisanie władcy wydarzenia",
                     winter_fest_admin_save_mission:"Zapisanie zmian w misji",
                     winter_fest_admin_adjust_country_wallet:"Ręczna zmiana salda kraju",
-                    winter_fest_admin_set_country_wallet:"Ustawienie salda kraju"
+                    winter_fest_admin_set_country_wallet:"Ustawienie salda kraju",
+                  purchase:"Zakup przedmiotu",
+                  gift_bag_opened:"Otwarcie worka prezentów",
+                  daily_login_claim:"Odebranie nagrody za codzienne logowanie",
+                  daily_fresh_air_completed:"Ukończenie codziennego zadania na świeżym powietrzu",
+                  mission_reward_claim:"Odebranie nagrody za misję",
+                  wallet_adjustment:"Zmiana salda waluty",
+                  country_ruler_wallet_adjustment:"Zmiana salda kraju przez władcę",
+                  item_used:"Użycie przedmiotu",
+                  christmas_visit_reward_granted:"Przyznanie nagrody za świąteczną wizytę",
+                  permanent_flag_mission_completed:"Ukończenie misji specjalnej",
+                  gift_opl_placed:"Ustawienie ozdoby",
+                  gift_building_placed:"Ustawienie budynku z prezentu",
+                  reindeer_rocket_strike:"Atak rakietą reniferów",
+                  country_gift_sent:"Wysłanie prezentu do kraju",
+                  quiz_question_deleted:"Usunięcie pytania z quizu",
+                  country_quiz_reset:"Zresetowanie quizu kraju",
+                  invalid_full_region_placement_reversed:"Cofnięcie nieprawidłowego ustawienia przedmiotu",
+                  claim_history_backfill:"Uzupełnienie historii odebranych nagród",
+                  mission_completion_undone:"Cofnięcie ukończenia misji"
                   };
                   const action = String(entry.action ?? "");
                   const title = actionLabels[action] ?? action.replaceAll("_"," ").replace(/^./,(s)=>s.toLocaleUpperCase("pl-PL"));
@@ -923,6 +942,17 @@ function WinterFest() {
                     snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód zmiany", p_reason:"Powód zmiany",
                     item_name:"Nazwa przedmiotu", item_id:"Identyfikator przedmiotu", quantity:"Liczba sztuk",
                     operation:"Rodzaj operacji", previous_balance:"Saldo przed zmianą", new_balance:"Saldo po zmianie",
+                    granted_on:"Data przyznania", historical_backfill:"Uzupełnienie historyczne", claim_type:"Rodzaj odebranej nagrody",
+                    claim_key:"Identyfikator nagrody", sender_country_id:"Kraj nadawcy", recipient_country_id:"Kraj odbiorcy",
+                    day:"Dzień wydarzenia", country_name:"Nazwa kraju", reset_count:"Liczba zresetowanych podejść",
+                    session_date:"Data sesji", archive_id:"Identyfikator archiwum", wallet_after:"Saldo po operacji",
+                    inventory_id:"Identyfikator przedmiotu w ekwipunku", production_per_day:"Produkcja dzienna",
+                    inventory_restored:"Przywrócono przedmiot do ekwipunku", effect_id:"Identyfikator efektu",
+                    effect:"Opis efektu", completion_key:"Identyfikator ukończenia", claim_id:"Identyfikator odbioru nagrody",
+                    price:"Cena", secondary_currency:"Druga waluta", secondary_price:"Cena w drugiej walucie",
+                    arsenal_missile_1:"Liczba rakiet", defender_country_id:"Kraj obrońcy", destroyed:"Zniszczono",
+                    rebuild_lock_hours:"Blokada odbudowy (godziny)", question:"Treść pytania", bonus_percent:"Premia procentowa",
+                    economy_bonus_id:"Identyfikator premii", title:"Tytuł"
                     reward_type:"Rodzaj nagrody", slot:"Numer nagrody", country_id:"Identyfikator kraju", player_id:"Identyfikator gracza",
                     mission_id:"Identyfikator misji", mission_title:"Nazwa misji", username:"Nazwa gracza", display_name:"Nazwa wyświetlana",
                     source:"Źródło operacji", admin_note:"Notatka administratora", amount_added:"Dodana kwota", amount_removed:"Odjęta kwota",
@@ -964,7 +994,26 @@ function WinterFest() {
                   winter_fest_admin_adjust_country_wallet:"Zmiana kwoty kraju", winter_fest_admin_set_country_wallet:"Ustawienie salda kraju",
                   admin_complete_mission:"Ręczne zaliczenie misji", admin_undo_mission:"Cofnięcie zaliczenia misji",
                   daily_reward_restore:"Przywrócenie nagrody dziennej", quiz_country_reset:"Reset podejść do quizu",
-                  quiz_country_reset_undo:"Cofnięcie resetu quizu", winter_ruler_assigned:"Przypisanie władcy wydarzenia"
+                  quiz_country_reset_undo:"Cofnięcie resetu quizu", winter_ruler_assigned:"Przypisanie władcy wydarzenia",
+                  purchase:"Zakup przedmiotu",
+                  gift_bag_opened:"Otwarcie worka prezentów",
+                  daily_login_claim:"Odebranie nagrody za codzienne logowanie",
+                  daily_fresh_air_completed:"Ukończenie codziennego zadania na świeżym powietrzu",
+                  mission_reward_claim:"Odebranie nagrody za misję",
+                  wallet_adjustment:"Zmiana salda waluty",
+                  country_ruler_wallet_adjustment:"Zmiana salda kraju przez władcę",
+                  item_used:"Użycie przedmiotu",
+                  christmas_visit_reward_granted:"Przyznanie nagrody za świąteczną wizytę",
+                  permanent_flag_mission_completed:"Ukończenie misji specjalnej",
+                  gift_opl_placed:"Ustawienie ozdoby",
+                  gift_building_placed:"Ustawienie budynku z prezentu",
+                  reindeer_rocket_strike:"Atak rakietą reniferów",
+                  country_gift_sent:"Wysłanie prezentu do kraju",
+                  quiz_question_deleted:"Usunięcie pytania z quizu",
+                  country_quiz_reset:"Zresetowanie quizu kraju",
+                  invalid_full_region_placement_reversed:"Cofnięcie nieprawidłowego ustawienia przedmiotu",
+                  claim_history_backfill:"Uzupełnienie historii odebranych nagród",
+                  mission_completion_undone:"Cofnięcie ukończenia misji"
                 };
                 const title = labels[action] ?? action.replaceAll("_"," ").replace(/^./,(value)=>value.toLocaleUpperCase("pl-PL"));
                 const actorName = actor?.display_name || actor?.username || (entry.actor_id ? "Nieznany gracz" : "System");
@@ -973,7 +1022,18 @@ function WinterFest() {
                   currency:"Waluta", amount:"Kwota", p_amount:"Kwota", delta:"Zmiana", balance_after:"Saldo po zmianie",
                   previous_balance:"Saldo przed zmianą", old_balance:"Saldo przed zmianą", new_balance:"Nowe saldo",
                   snowflakes:"Płatki śniegu", candy_canes:"Laski cukrowe", reason:"Powód", p_reason:"Powód",
-                  item_name:"Przedmiot", quantity:"Liczba sztuk", mission_title:"Misja", reward_type:"Rodzaj nagrody"
+                  item_name:"Przedmiot", quantity:"Liczba sztuk", mission_title:"Misja", reward_type:"Rodzaj nagrody",
+                  granted_on:"Data przyznania", historical_backfill:"Uzupełnienie historyczne", claim_type:"Rodzaj nagrody",
+                  claim_key:"Identyfikator nagrody", sender_country_id:"Kraj nadawcy", recipient_country_id:"Kraj odbiorcy",
+                  day:"Dzień wydarzenia", country_name:"Nazwa kraju", reset_count:"Liczba zresetowanych podejść",
+                  session_date:"Data sesji", archive_id:"Identyfikator archiwum", wallet_after:"Saldo po operacji",
+                  inventory_id:"Przedmiot w ekwipunku", production_per_day:"Produkcja dzienna",
+                  inventory_restored:"Przywrócono przedmiot do ekwipunku", effect_id:"Identyfikator efektu",
+                  effect:"Opis efektu", completion_key:"Identyfikator ukończenia", claim_id:"Identyfikator odbioru nagrody",
+                  price:"Cena", secondary_currency:"Druga waluta", secondary_price:"Cena w drugiej walucie",
+                  arsenal_missile_1:"Liczba rakiet", defender_country_id:"Kraj obrońcy", destroyed:"Zniszczono",
+                  rebuild_lock_hours:"Blokada odbudowy (godziny)", question:"Treść pytania", bonus_percent:"Premia procentowa",
+                  economy_bonus_id:"Identyfikator premii", title:"Tytuł"
                 };
                 const displayValue = (key:string,value:unknown) => {
                   if (value === null || value === undefined || value === "") return "—";
