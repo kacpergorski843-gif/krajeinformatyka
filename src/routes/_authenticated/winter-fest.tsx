@@ -669,8 +669,9 @@ function WinterFest() {
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "inventory", label: "Ekwipunek" }, { id: "ranking", label: "Ranking" },
+    { id: "home", label: "Start" }, { id: "shop", label: "Sklep" }, { id: "ranking", label: "Ranking" },
     ...(me?.isAdmin ? [{ id: "admin" as const, label: "Admin" }] : []),
+    { id: "inventory", label: "Ekwipunek" },
   ];
 
   if (showInventory && (winterFestDeadlinePassed || winterFestAccess.data === false)) {
