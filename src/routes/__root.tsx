@@ -48,21 +48,23 @@ function formatVisibleError(error: unknown): string {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error("[APP_ROUTE_ERROR]", error);
   const router = useRouter();
-  const diagnostic = formatVisibleError(error);
+  const diagnostic = import.meta.env.DEV ? formatVisibleError(error) : null;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-3xl text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Nie udało się wczytać strony</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Poniżej znajduje się szczegółowy błąd, który pomoże ustalić przyczynę awarii.</p>
-        <details open className="mt-6 rounded-lg border border-destructive/40 bg-card p-4 text-left">
-          <summary className="cursor-pointer text-sm font-semibold text-destructive">Szczegóły błędu aplikacji</summary>
-          <pre className="mt-3 max-h-[50vh] overflow-auto whitespace-pre-wrap break-words text-xs text-foreground" role="alert">{diagnostic}</pre>
-          <p className="mt-3 text-xs text-muted-foreground">Wersja aplikacji: {APP_BUILD_ID} · Ścieżka: {typeof window !== "undefined" ? window.location.pathname : "SSR"}</p>
-        </details>
+        <p className="mt-2 text-sm text-muted-foreground">Wystąpił nieoczekiwany błąd. Spróbuj ponownie lub wróć później.</p>
+        {diagnostic ? (
+          <details open className="mt-6 rounded-lg border border-destructive/40 bg-card p-4 text-left">
+            <summary className="cursor-pointer text-sm font-semibold text-destructive">Szczegóły błędu aplikacji (tryb deweloperski)</summary>
+            <pre className="mt-3 max-h-[50vh] overflow-auto whitespace-pre-wrap break-words text-xs text-foreground" role="alert">{diagnostic}</pre>
+            <p className="mt-3 text-xs text-muted-foreground">Wersja aplikacji: {APP_BUILD_ID} · Ścieżka: {typeof window !== "undefined" ? window.location.pathname : "SSR"}</p>
+          </details>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Spróbuj ponownie</button>
-          <button onClick={() => { void navigator.clipboard?.writeText(diagnostic); }} className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Kopiuj błąd</button>
+          {diagnostic ? <button onClick={() => { void navigator.clipboard?.writeText(diagnostic); }} className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Kopiuj błąd</button> : null}
           <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">Strona główna</a>
         </div>
       </div>
