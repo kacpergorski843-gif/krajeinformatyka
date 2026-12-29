@@ -646,7 +646,7 @@ function WinterFest() {
   const adminMissionOptions = adminPlayerPendingMissions.data ?? [];
   const missionKey = (m: Mission) => m.mission_type === "daily" || m.id === "permanent_country_quiz" ? m.id + ":" + warsawDate : m.id;
   const missionCompletion = (m: Mission) => (missionCompletions.data ?? []).find((completion) =>
-    completion.mission_id === m.id && (m.mission_type === "daily" || completion.completion_key === missionKey(m))
+    completion.mission_id === m.id && completion.completion_key === missionKey(m)
   );
   const isMissionClaimed = (m: Mission) => {
     const completion = missionCompletion(m);
