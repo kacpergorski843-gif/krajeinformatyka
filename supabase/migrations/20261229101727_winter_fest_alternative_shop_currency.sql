@@ -154,3 +154,5 @@ revoke all on function public.winter_fest_purchase(text, text, text) from public
 grant execute on function public.winter_fest_purchase(text, text, text) to authenticated;
 revoke all on function public.winter_fest_purchase(text, text) from public, anon;
 grant execute on function public.winter_fest_purchase(text, text) to authenticated;
+
+notify pgrst, 'reload schema';
