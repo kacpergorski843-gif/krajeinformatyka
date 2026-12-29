@@ -418,13 +418,13 @@ function WinterFest() {
   const saveLootReward = useMutation({mutationFn:async()=>{let payload:any;try{payload=JSON.parse(lootDraft.payload);}catch{throw new Error("Nieprawidłowy JSON nagrody");}const {error}=await (supabase as any).rpc("winter_fest_admin_save_loot_reward",{p_id:lootDraft.id,p_name:lootDraft.name,p_reward_type:lootDraft.type,p_weight:Number(lootDraft.weight),p_payload:payload,p_active:lootDraft.active});if(error)throw error;},onSuccess:async()=>{toast.success("Zapisano nagrodę");await qc.invalidateQueries({queryKey:["winter_loot_pool"]});},onError:e=>toast.error(e.message)});
   const openGift = useMutation({ mutationFn: async (id: string) => { const {data,error}=await (supabase as any).rpc("winter_fest_open_gift_bag",{p_inventory_id:id,p_idempotency_key:crypto.randomUUID()}); if(error) throw error; return data; }, onSuccess: async (data:any) => { setGiftResult(data.rewards || []); setGiftStep(-1); await qc.invalidateQueries({queryKey:["winter_inventory"]}); await qc.invalidateQueries({queryKey:["winter_wallet"]}); await qc.invalidateQueries({queryKey:["country_stats"]}); await qc.invalidateQueries({queryKey:["countries"]}); }, onError:(e)=>toast.error(e.message) });
   const purchaseItem = useMutation({
-    mutationFn: async (itemId: string) => {
-      const { data, error } = await (supabase as any).rpc("winter_fest_purchase", { p_item_id: itemId, p_idempotency_key: crypto.randomUUID() });
+    mutationFn: async ({ itemId, currency }: { itemId: string; currency: string }) => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_purchase", { p_item_id: itemId, p_idempotency_key: crypto.randomUUID(), p_payment_currency: currency });
       if (error) throw error;
       return data;
     },
-    onSuccess: async (_data: any, itemId: string) => {
-      toast.success(itemId === "rocket" ? "Rakieta trafiła bezpośrednio do Arsenału." : "Zakupiono przedmiot");
+    onSuccess: async (_data: any, variables: { itemId: string; currency: string }) => {
+      toast.success(variables.itemId === "rocket" ? "Rakieta trafiła bezpośrednio do Arsenału." : "Zakupiono przedmiot");
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["winter_wallet"] }),
         qc.invalidateQueries({ queryKey: ["winter_inventory"] }),
@@ -753,8 +753,8 @@ function WinterFest() {
               <p className="mt-2 min-h-10 text-sm text-muted-foreground">{item.description}</p>
               
               <div className="winter-shop-buy-row mt-4 flex min-w-0 items-center justify-between gap-3 border-t border-border/70 pt-3">
-                <div><p className="flex flex-wrap items-center gap-2 font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} {item.currency === "country_kr" ? "KR" : item.currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}{item.secondary_price ? <span className="inline-flex items-center gap-2">+ {item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}</span> : null}</p></div>
-                <Button size="sm" onClick={() => purchaseItem.mutate(item.id)} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button>
+                <div><p className="flex flex-wrap items-center gap-2 font-semibold tabular-nums">{item.price.toLocaleString("pl-PL")} {item.currency === "country_kr" ? "KR" : item.currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}{item.secondary_price ? <span className="px-1 text-xs font-normal text-muted-foreground">lub</span> : null}{item.secondary_price ? <span className="inline-flex items-center gap-2">{item.secondary_price.toLocaleString("pl-PL")} {item.secondary_currency === "snowflakes" ? <span aria-label="Płatki śniegu">❄️</span> : <img src="/winter-candy.svg" alt="Laski cukrowe" aria-hidden="true" className="h-4 w-4" />}</span> : null}</p><p className="mt-1 text-xs text-muted-foreground">{item.secondary_price ? "Wybierz walutę przy zakupie" : "Cena"}</p></div>
+                <div className="flex shrink-0 flex-col gap-2">{item.currency === "country_kr" || !item.secondary_price ? <Button size="sm" onClick={() => purchaseItem.mutate({itemId:item.id,currency:item.currency})} disabled={purchaseItem.isPending}>{purchaseItem.isPending ? "Kupowanie…" : "Kup"}</Button> : <><Button size="sm" onClick={() => purchaseItem.mutate({itemId:item.id,currency:item.currency})} disabled={purchaseItem.isPending}>{item.currency === "snowflakes" ? "Płać płatkami" : "Płać laskami"}</Button><Button size="sm" variant="outline" onClick={() => purchaseItem.mutate({itemId:item.id,currency:item.secondary_currency!})} disabled={purchaseItem.isPending}>{item.secondary_currency === "snowflakes" ? "Płać płatkami" : "Płać laskami"}</Button></>}</div>
               </div>
             </article>;
           })}
@@ -1126,16 +1126,16 @@ function WinterFest() {
             <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Waluta ceny
               <select aria-label="Waluta ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.currency} onChange={e=>setShopDraft(d=>({...d,currency:e.target.value}))}><option value="candy_canes">Laski cukrowe</option><option value="snowflakes">Płatki śniegu</option><option value="country_kr">KR państwa</option></select>
             </label>
-            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Druga cena (0 = brak)
-              <input aria-label="Druga cena" type="number" min="0" step="1" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryPrice} onChange={e=>setShopDraft(d=>({...d,secondaryPrice:e.target.value}))}/>
+            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Alternatywna cena (0 = brak)
+              <input aria-label="Alternatywna cena" type="number" min="0" step="1" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryPrice} onChange={e=>setShopDraft(d=>({...d,secondaryPrice:e.target.value}))}/>
             </label>
-            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Waluta drugiej ceny
-              <select aria-label="Waluta drugiej ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryCurrency} onChange={e=>setShopDraft(d=>({...d,secondaryCurrency:e.target.value}))}><option value="snowflakes">Płatki śniegu</option><option value="candy_canes">Laski cukrowe</option></select>
+            <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Waluta alternatywnej ceny
+              <select aria-label="Waluta alternatywnej ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryCurrency} onChange={e=>setShopDraft(d=>({...d,secondaryCurrency:e.target.value}))}><option value="snowflakes">Płatki śniegu</option><option value="candy_canes">Laski cukrowe</option></select>
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={shopDraft.active} onChange={e=>setShopDraft(d=>({...d,active:e.target.checked}))}/>Aktywny</label>
           <Button onClick={()=>saveShopItem.mutate()} disabled={saveShopItem.isPending||!shopDraft.id||!shopDraft.name.trim()||!Number.isSafeInteger(Number(shopDraft.price))||Number(shopDraft.price)<=0||!Number.isSafeInteger(Number(shopDraft.secondaryPrice))||Number(shopDraft.secondaryPrice)<0}>Dodaj / zapisz przedmiot</Button>
-          <div className="space-y-2">{(shopCatalog.data??[]).map((item:any)=><div key={item.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.id} · {item.price} {item.currency}{item.secondary_price ? " + "+item.secondary_price+" "+item.secondary_currency : ""}</p></div><Button size="sm" variant="outline" onClick={()=>setShopDraft({id:item.id,name:item.name,description:item.description||"",price:String(item.price),currency:item.currency,secondaryPrice:String(item.secondary_price||0),secondaryCurrency:item.secondary_currency||"snowflakes",active:item.active})}>Edytuj</Button></div>)}</div>
+          <div className="space-y-2">{(shopCatalog.data??[]).map((item:any)=><div key={item.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{item.name}</p><p className="text-xs text-muted-foreground">{item.id} · {item.price} {item.currency}{item.secondary_price ? " lub "+item.secondary_price+" "+item.secondary_currency : ""}</p></div><Button size="sm" variant="outline" onClick={()=>setShopDraft({id:item.id,name:item.name,description:item.description||"",price:String(item.price),currency:item.currency,secondaryPrice:String(item.secondary_price||0),secondaryCurrency:item.secondary_currency||"snowflakes",active:item.active})}>Edytuj</Button></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "shop" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
           <h3 className="font-semibold">Worki prezentów — nagrody i szanse</h3>
