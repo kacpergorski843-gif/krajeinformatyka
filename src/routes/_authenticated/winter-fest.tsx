@@ -661,14 +661,14 @@ function WinterFest() {
       <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
       {m.id === "daily_gift" ? <div className="mt-3 space-y-2">{!approved ? <><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><select id="winter-gift-country" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={giftRecipientCountryId} onChange={(e) => setGiftRecipientCountryId(e.target.value)}><option value="">Wybierz kraj</option>{(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}</select><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : "Wyślij prezent"}</Button></> : <Button className="w-full" variant={claimed ? "outline" : "default"} disabled={claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano nagrodę" : "Odbierz nagrodę"}</Button>}</div> : m.id === "permanent_country_quiz" ? (
-        {missionCompletion(m) ? (
+        missionCompletion(m) ? (
           <p className="mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-3 text-center text-sm font-medium text-muted-foreground">Wróć po kolejny quiz jutro</p>
         ) : (
           <Button className="mt-3 w-full" disabled={startQuiz.isPending || !!quizSession} onClick={() => startQuiz.mutate()}>
             {startQuiz.isPending ? "Przygotowanie…" : "Wykonaj quiz"}
           </Button>
-        )}
-      ) : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
+        )
+      ) : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>
     </article>;
   };
 
