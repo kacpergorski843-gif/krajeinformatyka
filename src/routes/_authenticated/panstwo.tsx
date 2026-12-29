@@ -171,6 +171,7 @@ function MyCountry() {
                 <span>{title.title_name}</span>
               </p>
             ))}
+          </div>
           <label className="mt-3 inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">
             {flagSaving ? "Wgrywanie flagi…" : "Zmień flagę"}
             <input
