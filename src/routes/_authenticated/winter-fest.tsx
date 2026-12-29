@@ -1124,13 +1124,13 @@ function WinterFest() {
               <input aria-label="Cena przedmiotu" type="number" min="1" step="1" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" placeholder="Wpisz cenę" value={shopDraft.price} onChange={e=>setShopDraft(d=>({...d,price:e.target.value}))}/>
             </label>
             <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Waluta ceny
-              <select aria-label="Waluta ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.currency} onChange={e=>setShopDraft(d=>({...d,currency:e.target.value}))}><option value="candy_canes">Laski cukrowe</option><option value="snowflakes">Płatki śniegu</option><option value="country_kr">KR państwa</option></select>
+              <select aria-label="Waluta ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.currency} onChange={e=>setShopDraft(d=>({...d,currency:e.target.value,secondaryPrice:e.target.value==="country_kr"?"0":d.secondaryPrice}))}><option value="candy_canes">Laski cukrowe</option><option value="snowflakes">Płatki śniegu</option><option value="country_kr">KR państwa</option></select>
             </label>
             <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Alternatywna cena (0 = brak)
-              <input aria-label="Alternatywna cena" type="number" min="0" step="1" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryPrice} onChange={e=>setShopDraft(d=>({...d,secondaryPrice:e.target.value}))}/>
+              <input aria-label="Alternatywna cena" type="number" min="0" step="1" disabled={shopDraft.currency==="country_kr"} className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground disabled:opacity-50" value={shopDraft.secondaryPrice} onChange={e=>setShopDraft(d=>({...d,secondaryPrice:e.target.value}))}/>
             </label>
             <label className="grid min-w-0 gap-1 text-xs font-medium text-muted-foreground">Waluta alternatywnej ceny
-              <select aria-label="Waluta alternatywnej ceny" className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground" value={shopDraft.secondaryCurrency} onChange={e=>setShopDraft(d=>({...d,secondaryCurrency:e.target.value}))}><option value="snowflakes">Płatki śniegu</option><option value="candy_canes">Laski cukrowe</option></select>
+              <select aria-label="Waluta alternatywnej ceny" disabled={shopDraft.currency==="country_kr"} className="h-10 min-w-0 w-full rounded-lg border bg-background px-3 text-sm text-foreground disabled:opacity-50" value={shopDraft.secondaryCurrency} onChange={e=>setShopDraft(d=>({...d,secondaryCurrency:e.target.value}))}><option value="snowflakes">Płatki śniegu</option><option value="candy_canes">Laski cukrowe</option></select>
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={shopDraft.active} onChange={e=>setShopDraft(d=>({...d,active:e.target.checked}))}/>Aktywny</label>
