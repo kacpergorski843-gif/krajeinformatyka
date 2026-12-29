@@ -152,24 +152,25 @@ function MyCountry() {
 
   return (
     <AppShell me={me} title="Państwo">
-      <section className="mb-8 flex items-center gap-5 border-b border-border pb-6 sm:gap-7">
+      <section className="country-identity mb-8 flex items-center gap-5 border-b border-border pb-6 sm:gap-7">
         <CountryFlag
           flag={country.flag}
           alt={"Flaga państwa " + country.name}
           className="h-[6rem] w-[9rem] shrink-0 rounded-lg text-5xl shadow-sm sm:h-[7.5rem] sm:w-[10.75rem]"
         />
-        <div className="min-w-0 flex-1">
-          <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
-          {regionTitles?.some((title) => title.title_name === "Władca Zimy") ? (
-            <p className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label="Władca Zimy">
-              <span>Władca Zimy</span>
-            </p>
-          ) : null}
-          {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
-            <p key={title.title_id} className="winter-holiday-title mt-2 inline-flex items-center gap-2" aria-label={title.title_name}>
-              <span>{title.title_name}</span>
-            </p>
-          ))}
+        <div className="country-identity-copy min-w-0 flex-1">
+          <h2 className="country-identity-name break-words font-display text-2xl font-semibold tracking-tight sm:text-3xl">{country.name}</h2>
+          <div className="country-title-list">
+            {regionTitles?.some((title) => title.title_name === "Władca Zimy") ? (
+              <p className="winter-holiday-title inline-flex items-center gap-2" aria-label="Władca Zimy">
+                <span>Władca Zimy</span>
+              </p>
+            ) : null}
+            {countryTitles?.filter((title) => new Date(title.expires_at).getTime() > Date.now()).map((title) => (
+              <p key={title.title_id} className="winter-holiday-title inline-flex items-center gap-2" aria-label={title.title_name}>
+                <span>{title.title_name}</span>
+              </p>
+            ))}
           <label className="mt-3 inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">
             {flagSaving ? "Wgrywanie flagi…" : "Zmień flagę"}
             <input
