@@ -668,7 +668,7 @@ function WinterFest() {
             {startQuiz.isPending ? "Przygotowanie…" : "Wykonaj quiz"}
           </Button>
         )
-      ) : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>
+      ) : <Button className="mt-3 w-full" variant={claimed ? "outline" : "default"} disabled={!approved || claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano" : "Odbierz"}</Button>}
     </article>;
   };
 
