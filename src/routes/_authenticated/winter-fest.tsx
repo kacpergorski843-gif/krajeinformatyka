@@ -128,6 +128,27 @@ function WinterFest() {
       return data ?? { snowflakes: 0, candy_canes: 0 };
     },
   });
+  const quizVisibility = useQuery({
+    queryKey: ["winter_quiz_visibility"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("winter_fest_feature_flags").select("quiz_visible").eq("event_id", "winter_fest_2026").maybeSingle();
+      if (error) throw error;
+      return data?.quiz_visible === true;
+    },
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+  const updateQuizVisibility = useMutation({
+    mutationFn: async (visible: boolean) => {
+      const { error } = await (supabase as any).rpc("winter_fest_admin_set_quiz_visibility", { p_visible: visible });
+      if (error) throw error;
+    },
+    onSuccess: async (_data, visible) => {
+      await qc.invalidateQueries({ queryKey: ["winter_quiz_visibility"] });
+      toast.success(visible ? "Quiz jest widoczny dla graczy" : "Quiz został ukryty");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Nie udało się zmienić widoczności quizu"),
+  });
   const quizQuestions = useQuery({
     queryKey: ["winter_quiz_admin_questions"],
     enabled: !!me?.isAdmin && tab === "admin",
@@ -655,6 +676,7 @@ function WinterFest() {
   };
   const isMissionApproved = (m: Mission) => !!missionCompletion(m) || isMissionClaimed(m);
   const missionCard = (m: Mission) => {
+    if (m.id === "permanent_country_quiz" && quizVisibility.data !== true) return null;
     const claimed = isMissionClaimed(m);
     const approved = isMissionApproved(m) || claimed;
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
@@ -737,9 +759,9 @@ function WinterFest() {
         </div> : null}
         <div id="winter-daily-mission" className="scroll-mt-24 space-y-3"><h3 className="text-lg font-semibold">Misja dzienna</h3>
 
-          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misje dzienne.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : assignedDailyMissions.some((mission) => !isMissionClaimed(mission)) ? <div className="grid gap-3 sm:grid-cols-2">{assignedDailyMissions.filter((mission) => !isMissionClaimed(mission)).map(missionCard)}</div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz już nowych ani zaległych misji dziennych.</p>}
+          {!me?.countryId ? <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Przypisz kraj do konta, aby zobaczyć misje dzienne.</p> : dailyMissionAssignment.isLoading ? <p className="text-sm text-muted-foreground">Ładowanie misji…</p> : dailyMissionAssignment.error ? <p className="text-sm text-destructive">{(dailyMissionAssignment.error as Error).message}</p> : assignedDailyMissions.some((mission) => (mission.id !== "permanent_country_quiz" || quizVisibility.data === true) && !isMissionClaimed(mission)) ? <div className="grid gap-3 sm:grid-cols-2">{assignedDailyMissions.filter((mission) => (mission.id !== "permanent_country_quiz" || quizVisibility.data === true) && !isMissionClaimed(mission)).map(missionCard)}</div> : <p className="rounded-xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">Nie masz już nowych ani zaległych misji dziennych.</p>}
         </div>
-        <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.filter((mission) => !isMissionClaimed(mission)).map(missionCard)}</div></div>
+        <div id="winter-permanent-missions" className="space-y-3"><h3 className="text-lg font-semibold">Misje stałe</h3><div className="grid gap-3 sm:grid-cols-2">{permanentMissions.filter((mission) => (mission.id !== "permanent_country_quiz" || quizVisibility.data === true) && !isMissionClaimed(mission)).map(missionCard)}</div></div>
 
 
       </div> : null}
@@ -1152,6 +1174,10 @@ function WinterFest() {
           <div className="space-y-2">{(lootPool.data??[]).map((r:any)=><div key={r.id} className="flex min-w-0 flex-col items-stretch justify-between gap-3 rounded-xl border p-3 text-sm sm:flex-row sm:items-center"><div className="min-w-0 break-words"><p className="break-words font-medium">{formatWinterTitle(r.name)} · {r.weight}%</p><p className="text-xs text-muted-foreground">{r.id} · {r.active?"Aktywna":"Nieaktywna"}</p></div><Button size="sm" variant="outline" onClick={()=>setLootDraft({id:r.id,name:r.name,type:r.reward_type,weight:String(r.weight),payload:JSON.stringify(r.payload,null,2),active:r.active})}>Edytuj</Button></div>)}</div>
         </div>
         <div className={`${winterAdminSection === "quiz" ? "" : "hidden"} rounded-2xl border border-border/70 bg-card p-4 space-y-3`}>
+          <div className="rounded-xl border border-border/70 bg-card p-3 space-y-3">
+            <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">Widoczność quizu</h3><p className="text-xs text-muted-foreground">{quizVisibility.data === true ? "Quiz jest widoczny dla graczy." : "Quiz jest tymczasowo ukryty dla graczy."}</p></div><Button type="button" variant={quizVisibility.data === true ? "outline" : "default"} disabled={quizVisibility.isLoading || quizVisibility.isError || updateQuizVisibility.isPending} onClick={() => updateQuizVisibility.mutate(quizVisibility.data !== true)}>{updateQuizVisibility.isPending ? "Zapisywanie…" : quizVisibility.data === true ? "Ukryj quiz" : "Pokaż quiz"}</Button></div>
+            {quizVisibility.isError ? <p className="text-xs text-destructive">Nie udało się odczytać ustawienia widoczności quizu.</p> : null}
+          </div>
           <div className="rounded-xl border border-border/70 p-3 space-y-3">
             <div><h3 className="font-semibold">Reset quizu kraju</h3><p className="text-xs text-muted-foreground">Usuwa dzisiejsze podejścia quizowe wszystkich graczy wybranego kraju. Gracze będą mogli rozpocząć quiz ponownie.</p></div>
             <div className="relative">
