@@ -70,12 +70,12 @@ function WinterFest() {
     refetchOnWindowFocus: true,
     enabled: !!me,
   });
-  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2027-01-06T23:00:00.000Z"));
   useEffect(() => {
     if (winterFestDeadlinePassed) return;
     const timeout = window.setTimeout(
       () => setWinterFestDeadlinePassed(true),
-      Math.max(0, Date.parse("2026-12-31T23:00:00.000Z") - Date.now()),
+      Math.max(0, Date.parse("2027-01-06T23:00:00.000Z") - Date.now()),
     );
     return () => window.clearTimeout(timeout);
   }, [winterFestDeadlinePassed]);
@@ -758,7 +758,7 @@ function WinterFest() {
     </AppShell>;
   }
 
-  if (eventEnded && !me?.isMainAdmin) {
+  if (eventEnded) {
     return null;
   }
 
