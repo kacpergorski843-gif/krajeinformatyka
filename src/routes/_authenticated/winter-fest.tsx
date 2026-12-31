@@ -342,6 +342,25 @@ function WinterFest() {
       return (data ?? []).filter((entry: any) => Number(entry.quantity) > 0);
     },
   });
+  const december31EntryGift = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase as any).rpc("winter_fest_claim_december_31_entry_gift");
+      if (error) throw error;
+      return data as { status: "granted" | "already_received"; inventory_id?: string };
+    },
+    onSuccess: async (data) => {
+      if (data.status === "granted") {
+        toast.success("Prezent na 31 grudnia czeka w Twoim ekwipunku: darmowy worek prezentów!");
+      }
+      await qc.invalidateQueries({ queryKey: ["winter_inventory", me?.userId] });
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Nie udało się odebrać darmowego worka prezentów"),
+  });
+  useEffect(() => {
+    if (me?.userId && winterFestAccess.data === true) {
+      december31EntryGift.mutate();
+    }
+  }, [me?.userId, winterFestAccess.data]);
   const sendCountryGift = useMutation({
     mutationFn: async () => {
       if (!giftRecipientCountryId) throw new Error("Wybierz kraj, do którego wysłać prezent");
