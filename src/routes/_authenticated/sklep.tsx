@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -120,6 +120,11 @@ function Shop() {
   const { data: country } = useQuery(publicCountryQuery(countryId));
   const { data: regions } = useQuery(regionsQuery(countryId));
   const [item, setItem] = useState<ShopItem | null>(null);
+  useEffect(() => {
+    if (winterFestAccess.data === false && item?.code === "nuclear_plant") {
+      setItem(null);
+    }
+  }, [winterFestAccess.data, item]);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [factoryTargets, setFactoryTargets] = useState<Array<{ region_id: string; slot_index: number }>>([]);
   const [qtyText, setQtyText] = useState("1");
