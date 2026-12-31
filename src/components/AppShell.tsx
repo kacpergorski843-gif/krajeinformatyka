@@ -56,7 +56,7 @@ export function AppShell({ me, title, subtitle, children }: {
     enabled: !!me,
   });
   useEffect(() => {
-    if (!me?.userId) return;
+    if (!me?.userId || winterFestDeadlinePassed) return;
     let cancelled = false;
     void (async () => {
       const { data, error } = await (supabase as any).rpc("winter_fest_grant_christmas_visit_reward");
@@ -69,14 +69,14 @@ export function AppShell({ me, title, subtitle, children }: {
       }
     })();
     return () => { cancelled = true; };
-  }, [me?.userId, queryClient]);
+  }, [me?.userId, queryClient, winterFestDeadlinePassed]);
 
-  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2026-12-31T23:00:00.000Z"));
+  const [winterFestDeadlinePassed, setWinterFestDeadlinePassed] = useState(Date.now() >= Date.parse("2027-01-06T23:00:00.000Z"));
   useEffect(() => {
     if (winterFestDeadlinePassed) return;
     const timeout = window.setTimeout(
       () => setWinterFestDeadlinePassed(true),
-      Math.max(0, Date.parse("2026-12-31T23:00:00.000Z") - Date.now()),
+      Math.max(0, Date.parse("2027-01-06T23:00:00.000Z") - Date.now()),
     );
     return () => window.clearTimeout(timeout);
   }, [winterFestDeadlinePassed]);
@@ -125,7 +125,7 @@ export function AppShell({ me, title, subtitle, children }: {
   const items = [
     ...visibleNav,
     ...(me?.isAdmin ? [{ to: "/admin", label: "Administracja", icon: ShieldHalf } as const] : []),
-    ...(!winterFestEnded || me?.isMainAdmin ? [{ to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true }] : []),
+    ...(!winterFestEnded ? [{ to: "/winter-fest", label: "Winter Fest", icon: Trophy, winterFest: true }] : []),
     ...(winterFestInventoryVisible ? [{ to: "/winter-fest", search: { inventory: "1" }, label: "Ekwipunek", icon: ShoppingCart }] : []),
   ];
 
