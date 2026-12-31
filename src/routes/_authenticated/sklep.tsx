@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Panel, SectionTitle } from "@/components/stat";
@@ -95,6 +96,19 @@ function firstFreeSlot(region: RegionWithSlots): number | null {
 
 function Shop() {
   const { data: me } = useQuery(meQuery);
+  const winterFestAccess = useQuery({
+    queryKey: ["winter_fest_access_allowed"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("winter_fest_access_allowed");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    enabled: !!me,
+  });
   const { data: countries } = useQuery({
     ...countriesQuery,
     enabled: !!me?.isAdmin,
@@ -203,7 +217,7 @@ function Shop() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const allItems = shop ?? [];
+  const allItems = (shop ?? []).filter((i) => i.code !== "nuclear_plant" || winterFestAccess.data === true);
   const factories = allItems.filter((i) => i.building?.startsWith("factory_"));
   const mines = allItems.filter((i) => i.building?.startsWith("mine_"));
   const forts = allItems.filter((i) => i.building?.startsWith("fort_"));
