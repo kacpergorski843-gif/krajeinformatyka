@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Rocket, ShieldCheck, Crosshair, Target, ChevronLeft, ChevronRight, LoaderCircle, Search, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -98,6 +98,19 @@ function Arsenal() {
   const [countrySearch, setCountrySearch] = useState("");
 
   const { data: me } = useQuery(meQuery);
+  const winterFestAccess = useQuery({
+    queryKey: ["winter_fest_access_allowed"],
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("winter_fest_access_allowed");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    enabled: !!me,
+  });
   const { data: countries } = useQuery(countriesQuery);
   const { data: allRegions, isPending: allRegionsPending } = useQuery({
     ...allRegionsQuery,
@@ -110,7 +123,7 @@ function Arsenal() {
   const country = countries?.find((c) => c.country_id === me?.countryId);
   const { data: reindeerRocketStock = 0 } = useQuery({
     queryKey: ["reindeer_rocket_stock", me?.countryId],
-    enabled: !!me?.countryId,
+    enabled: !!me?.countryId && winterFestAccess.data === true,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("winter_fest_country_rockets").select("quantity").eq("country_id", me!.countryId!).maybeSingle();
       if (error) throw new Error(error.message);
@@ -118,8 +131,19 @@ function Arsenal() {
     },
   });
 
+  const availableMissiles = winterFestAccess.data === true ? MISSILES : MISSILES.filter((m) => m.code !== "reindeer_rocket");
+  useEffect(() => {
+    if (winterFestAccess.data === false && missile === "reindeer_rocket") {
+      setMissile(null);
+      setStep(1);
+      setSlotIds([]);
+      setPhase("wizard");
+      setResult(null);
+    }
+  }, [winterFestAccess.data, missile]);
+
   const count = missile === "reindeer_rocket" ? 1 : Math.min(100, Math.max(1, Math.floor(Number(countText) || 0) || 1));
-  const spec = MISSILES.find((m) => m.code === missile) ?? null;
+  const spec = availableMissiles.find((m) => m.code === missile) ?? null;
   const region = (allRegions ?? []).find((r) => r.id === regionId) ?? null;
   const enemyCountries = (countries ?? []).filter((c) => c.country_id !== me?.countryId);
   const enemyRegions = (allRegions ?? []).filter((r) => r.country_id === targetCountry);
@@ -199,7 +223,7 @@ function Arsenal() {
         <Stat label="Rakiety I" value={units(country?.missile_1 ?? 0)} tone="primary" />
         <Stat label="Rakiety II" value={units(country?.missile_2 ?? 0)} tone="primary" />
         <Stat label="Rakiety III" value={units(country?.missile_3 ?? 0)} tone="primary" />
-        <Stat label="Rakiety Renifera" value={units(reindeerRocketStock)} tone="primary" />
+        {winterFestAccess.data === true ? <Stat label="Rakiety Renifera" value={units(reindeerRocketStock)} tone="primary" /> : null}
       </div>
 
       <div className="arsenal-heading"><div><p className="label-hud">Operacje rakietowe</p><SectionTitle>Nowy wystrzał</SectionTitle></div><div className="arsenal-live"><span /> Arsenał gotowy</div></div>
@@ -229,7 +253,7 @@ function Arsenal() {
           {step === 1 ? (
             <>
               <div className="grid gap-4 sm:grid-cols-3">
-                {MISSILES.map((m) => (
+                {availableMissiles.map((m) => (
                   <Button variant="ghost"
                     key={m.code}
                     type="button"
