@@ -869,11 +869,11 @@ function MaintenanceTab() {
         <div className="flex flex-col gap-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="label-hud">TYMCZASOWA BLOKADA ROZGRYWKI</p>
-            <h3 className="mt-1 text-sm font-semibold">Tryb Winter Fest — tylko event i podgląd</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Wstrzymuje zwykłe zakupy, budowanie, ataki, transfery, rynek, umowy i dobowe wypłaty. Winter Fest i podgląd państw oraz regionów pozostają dostępne.</p>
+            <h3 className="mt-1 text-sm font-semibold">Tryb WINTER Fest</h3>
+            <p className="mt-1 text-xs text-muted-foreground">Po włączeniu blokuje zwykłe operacje gry. Po wyłączeniu przywraca normalną rozgrywkę. Od 7 stycznia funkcje wydarzenia będą zamknięte, a ekwipunek pozostanie dostępny.</p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="text-xs text-muted-foreground">{current.gameplayLock ? "Blokada włączona" : "Blokada wyłączona"}</span>
+            <span className="text-xs text-muted-foreground">{current.gameplayLock ? "Tryb włączony" : "Tryb wyłączony"}</span>
             <Switch
               checked={current.gameplayLock}
               disabled={mode.isLoading || mode.isError || update.isPending}
@@ -882,7 +882,7 @@ function MaintenanceTab() {
                 setDraft(next);
                 update.mutate(next);
               }}
-              aria-label="Włącz blokadę zwykłej rozgrywki"
+              aria-label="Włącz tryb WINTER Fest"
             />
           </div>
         </div>
