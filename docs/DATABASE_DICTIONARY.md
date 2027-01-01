@@ -1,12 +1,13 @@
 # Słownik bazy danych — KrajeInformatyka
 
-> Snapshot schematu docelowej bazy Supabase `okgm...`, odczyt tylko do odczytu.
+> Snapshot tabel bazowych docelowej bazy Supabase `okgm...`, odczyt tylko do odczytu.
 
 ## Zakres
-- Obiekty tabelaryczne z kolumnami: **63** (zawiera tabele bazowe; widoki należy odróżniać na podstawie katalogu PostgreSQL).
+- Tabele bazowe: **58**.
+- Widoki nie są tabelami bazowymi i nie są uwzględnione w tej liście.
 - Kolumny podano w kolejności z katalogu `information_schema`; typy są typami SQL.
 - Opisy biznesowe są podane wyłącznie tam, gdzie istnieje potwierdzenie w kodzie lub dokumentacji. W pozostałych przypadkach opis oznaczono jako wymagający weryfikacji.
-- `nullable` nie jest walidacją biznesową; `numeric` nie określa jednostki bez potwierdzenia w logice gry.
+- `nullable` i typ SQL nie definiują samodzielnie walidacji ani jednostek biznesowych.
 
 ### `admin_actions`
 
@@ -65,14 +66,8 @@
 ### `countries`
 
 - **Moduł:** Stan podstawowy gry.
-- **Opis:** Państwa i ich podstawowy stan gry. Potwierdzone w kodzie i dokumentacji projektu.
+- **Opis:** Państwa i ich podstawowy stan gry.
 - **Kolumny:** id (uuid), name (text), flag (text), balance (numeric), coal (numeric), oil (numeric), copper (numeric), iron (numeric), uranium (numeric), aa_defense (numeric), missile_1 (numeric), missile_2 (numeric), missile_3 (numeric), soldier_packs (numeric), tank_packs (numeric), created_at (timestamp with time zone), indestructible_buildings (boolean)
-
-### `country_stats`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** country_id (uuid), name (text), flag (text), balance (numeric), coal (numeric), oil (numeric), copper (numeric), iron (numeric), uranium (numeric), aa_defense (numeric), missile_1 (numeric), missile_2 (numeric), missile_3 (numeric), soldier_packs (numeric), tank_packs (numeric), war_votes (numeric), regions_count (bigint), gross_income (numeric), coal_upkeep (numeric), coal_prod (numeric), oil_prod (numeric), copper_prod (numeric), iron_prod (numeric), uranium_prod (numeric), forts (bigint), military_value (numeric), fort_votes (integer), total_votes (integer), vote_potential (numeric), region_aa_total (numeric)
 
 ### `country_suggestions`
 
@@ -95,7 +90,7 @@
 ### `economy_runs`
 
 - **Moduł:** Ekonomia i administracja.
-- **Opis:** Historia uruchomień cykli ekonomicznych; nie jest sama w sobie źródłem sald.
+- **Opis:** Historia uruchomień cykli ekonomicznych.
 - **Kolumny:** id (uuid), run_date (date), ran_at (timestamp with time zone), triggered_by (uuid), summary (jsonb), run_number (smallint)
 
 ### `main_admin_test_sessions`
@@ -122,12 +117,6 @@
 - **Opis:** Oferty na rynku gry; wykorzystywane przez aplikację.
 - **Kolumny:** id (uuid), seller_country_id (uuid), resource (text), quantity_total (numeric), quantity_remaining (numeric), unit_price (numeric), created_at (timestamp with time zone), expires_at (timestamp with time zone), status (text), total_price_remaining (numeric)
 
-### `market_price_history`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** resource (text), created_at (timestamp with time zone), unit_price (numeric), quantity (numeric), total_price (numeric)
-
 ### `market_sales`
 
 - **Moduł:** Rynek i umowy.
@@ -136,13 +125,13 @@
 
 ### `missile_strikes`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Działania wojskowe i aktywność.
 - **Opis:** Rejestr uderzeń rakietowych.
 - **Kolumny:** id (uuid), attacker_country_id (uuid), defender_country_id (uuid), region_id (uuid), region_name (text), missile_code (text), result (text), aa_defense (numeric), destroyed (jsonb), actor_id (uuid), created_at (timestamp with time zone), region_aa (numeric), required_aa (numeric), salvo_index (integer)
 
 ### `player_activity`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Działania wojskowe i aktywność.
 - **Opis:** Aktywność graczy.
 - **Kolumny:** user_id (uuid), last_seen_at (timestamp with time zone)
 
@@ -151,18 +140,6 @@
 - **Moduł:** Stan podstawowy gry.
 - **Opis:** Profile użytkowników aplikacji.
 - **Kolumny:** id (uuid), email (text), display_name (text), country_id (uuid), created_at (timestamp with time zone), username (text)
-
-### `public_ranking`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** country_id (uuid), name (text), flag (text), gross_income (numeric), military_value (numeric), war_votes (numeric), regions_count (integer)
-
-### `region_control_state`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** region_id (uuid), region_name (text), owner_country_id (uuid), owner_country_name (text), controller_country_id (uuid), controller_country_name (text), is_occupied (boolean)
 
 ### `region_occupations`
 
@@ -179,7 +156,7 @@
 ### `regions`
 
 - **Moduł:** Stan podstawowy gry.
-- **Opis:** Regiony należące do państw; część modelu terytorialnego gry.
+- **Opis:** Regiony należące do państw.
 - **Kolumny:** id (uuid), country_id (uuid), name (text), created_at (timestamp with time zone), aa_defense (numeric), owner_country_id (uuid)
 
 ### `shop_items`
@@ -191,13 +168,13 @@
 ### `transactions`
 
 - **Moduł:** Ekonomia i administracja.
-- **Opis:** Historia operacji ekonomicznych. Nie traktować automatycznie jako źródła aktualnego salda.
+- **Opis:** Historia operacji ekonomicznych; nie utożsamiać automatycznie ze źródłem salda.
 - **Kolumny:** id (uuid), country_id (uuid), kind (text), label (text), amount_kr (numeric), details (jsonb), actor_id (uuid), created_at (timestamp with time zone)
 
 ### `user_roles`
 
 - **Moduł:** Stan podstawowy gry.
-- **Opis:** Przypisania ról aplikacyjnych użytkownikom; role projektu obejmują PLAYER, ADMIN i MAIN_ADMIN.
+- **Opis:** Przypisania ról aplikacyjnych użytkownikom (PLAYER, ADMIN, MAIN_ADMIN).
 - **Kolumny:** id (uuid), user_id (uuid), role (USER-DEFINED)
 
 ### `winter_fest_activity_sessions`
@@ -380,13 +357,7 @@
 - **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
 - **Kolumny:** user_id (uuid), snowflakes (bigint), candy_canes (bigint), updated_at (timestamp with time zone)
 
-### `world_country_stats`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** country_id (uuid), name (text), flag (text), balance (numeric), coal (numeric), oil (numeric), copper (numeric), iron (numeric), uranium (numeric), aa_defense (numeric), missile_1 (numeric), missile_2 (numeric), missile_3 (numeric), soldier_packs (numeric), tank_packs (numeric), war_votes (numeric), fort_votes (integer), total_votes (integer), regions_count (bigint), gross_income (numeric), coal_upkeep (numeric), coal_prod (numeric), oil_prod (numeric), copper_prod (numeric), iron_prod (numeric), uranium_prod (numeric), forts (bigint), military_value (numeric), vote_potential (numeric), region_aa_total (numeric)
-
-## Zasady bezpieczeństwa interpretacji
+## Zasady interpretacji
 
 - Nie usuwaj tabel ani kolumn na podstawie braku rekordów lub braku prostego odwołania w UI.
 - Przed zmianą sprawdź zależności FK, funkcje SQL/RPC, triggery, RLS, cron, Realtime i wywołania aplikacji.
