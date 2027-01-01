@@ -49,7 +49,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
         ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
         ...(!publishableKey ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
       ];
-      throw new Error(`Missing Supabase environment variable(s): ${missing.join(', ')}. Configure them in Cloudflare.`);
+      throw new Error(`Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`);
     }
 
     const request = getRequest();
