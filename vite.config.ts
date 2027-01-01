@@ -6,15 +6,6 @@ const appBuildId =
   process.env.COMMIT_REF ??
   Date.now().toString(36);
 
-const supabaseUrl =
-  process.env.VITE_SUPABASE_URL ??
-  process.env.SUPABASE_URL ??
-  "https://okgmokxndszzsugqlypm.supabase.co";
-const supabasePublishableKey =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.SUPABASE_PUBLISHABLE_KEY ??
-  "sb_publishable_IYBCath5vUd8LqCszqOZOQ_fPwTlKYY";
-
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
@@ -23,8 +14,6 @@ export default defineConfig({
     plugins: [mcpPlugin()],
     define: {
       __APP_BUILD_ID__: JSON.stringify(appBuildId),
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl),
-      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(supabasePublishableKey),
     },
   },
 });
