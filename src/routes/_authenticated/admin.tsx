@@ -81,6 +81,7 @@ import {
 import type { CountryStats, MissileStrike, RegionWithSlots, ShopItem } from "@/lib/api";
 import { big,
   BUILDING_LABELS,
+  big,
   MISSILE_LABELS,
   RESOURCE_LABELS,
   ROLE_LABELS,
