@@ -14,7 +14,7 @@ const supabaseUrl =
 const supabasePublishableKey =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
   process.env.SUPABASE_PUBLISHABLE_KEY ??
-  "";
+  "sb_publishable_7_r097eJVu-A2-HUG8GAQg_Mjd83qW4";
 
 export default defineConfig({
   tanstackStart: {
