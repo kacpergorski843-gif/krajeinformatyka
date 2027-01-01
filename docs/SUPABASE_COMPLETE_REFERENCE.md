@@ -351,3 +351,103 @@ Liczby w tabelach różnią się między źródłem legacy a targetem, szczegól
 - Triggery: **43 unikalne triggery**. Widok `information_schema.triggers` zwraca 102 wiersze zdarzeń, ponieważ trigger wielozdarzeniowy/na wielu tabelach pojawia się w wielu wierszach — nie jest to 102 odrębnych triggerów.
 - Widoki: wszystkie pięć ma potwierdzone `security_invoker=true` i właściciela `postgres`. `country_stats` ma SELECT dla `anon` i `authenticated`; pozostałe cztery mają SELECT dla `authenticated`, ale nie dla `anon`. To ogranicza ryzyko domyślnego omijania RLS przez widok właściciela, ale nadal trzeba sprawdzić bazowe uprawnienia/RLS i intencję publicznego dostępu do `country_stats`.
 - Sygnatury funkcji wymienione w projekcie komentarzy SQL zostały zweryfikowane przez `to_regprocedure`; wszystkie 30 wskazanych sygnatur istnieje w katalogu w momencie kontroli. Treść komentarzy nadal wymaga review biznesowego przed zastosowaniem.
+
+
+## Zamknięcie analizy semantycznej — 2027-01-01
+
+Ta sekcja domyka dokumentację referencyjną na podstawie ponownego odczytu definicji wszystkich 148 sygnatur PostgreSQL oraz przeszukania kodu aplikacji. Nie jest to certyfikat bezpieczeństwa ani wynik testów runtime.
+
+### 1. Przegląd zachowania funkcji — mapa modułów i skutków
+
+Każda sygnatura została odczytana z `pg_proc` wraz z `pg_get_functiondef`, typem zwracanym, volatility, `prosecdef`, `proconfig` (search_path) i EXECUTE dla `anon`/ `authenticated`. Pełna lista sygnatur znajduje się wyżej. Funkcje pogrupowano semantycznie:
+
+| Rodzina | Kontrakt / dane wejściowe | Główne skutki / zależności |
+|---|---|---|
+| `admin_*` | UUID użytkownika/państwa/regionu, wartości zasobów, JSON patch/konfiguracja, parametry treści | administracja profilami, rolami, krajami, regionami, okupacją, umowami, bonusami, sklepem, stronami CMS; część zapisuje `admin_actions` i/lub `transactions`; mutacje są chronione rolą admina i często gameplay lockiem |
+| `build_*`, `upgrade_*`, `demolish_slot` | region, indeks slotu, kod produktu, lista celów JSON | walidacja możliwości zarządzania krajem, dostępności slotu, kosztów `shop_items`; aktualizacje `region_slots` i `transactions`; batch deleguje do logiki pojedynczych slotów |
+| `purchase_*`, `charge_country` | państwo, kod przedmiotu, ilość / klucz idempotencji | zakupy jednostek/AA/elektrowni i pobieranie zasobów; zmiany bilansu/zasobów i dziennik transakcji |
+| `transfer_*` | kraje źródłowy/docelowy, zasób/ilość, przy transferze wojsk także regiony | walidacja kontroli kraju i zasobów; aktualizacje obu stron i rejestr transakcji |
+| `market_*` | ID oferty/negocjacji, ilość, cena jednostkowa lub łączna, akcja | tworzenie/aktualizacja/anulowanie ofert, negocjacje, zakupy i sprzedaż; blokady wierszy przy realizacji, rozliczenia zasobów, `market_sales`, audyt przez triggery; `market_expire_offers` jest także wywoływane cronem |
+| `run_daily_economy` | data cyklu | nalicza cykl ekonomiczny na podstawie budynków, aktywności, bonusów i reguł kraju; zapisuje `economy_runs` oraz `transactions`; harmonogram jest w cron, nie w aplikacji web |
+| `run_bilateral_agreements` | data cyklu | wybiera należne aktywne umowy, wykonuje transfery zasobów, rejestruje wykonania w `bilateral_agreement_runs`; wywoływana z cron |
+| `launch_*` | kraj, kod rakiety, region/sloty, tryb/liczba | weryfikacja dostępu i zasobów wojskowych, tworzenie `missile_strikes` i aktualizacja zasobów/obrony; wariant salwy różni się liczbą celów/uderzeń |
+| `winter_fest_*` | identyfikatory sesji/misji/przedmiotu, JSON odpowiedzi/targetu, waluta, klucz idempotencji | osobny subsystem eventu: portfele/ledger, zakupy, claimy, ekwipunek, nagrody, quiz, misje, głosowania, aktywności, rankingi i administracja; operacje mutujące sprawdzają okno eventu i/lub tożsamość/rolę |
+| funkcje triggerów | rekord `NEW/OLD` i `TG_OP` | automatyczne synchronizacje, guardy, audyt, aktywność i event; nie są zwykłymi RPC klienta |
+| helpery auth/odczytu | zwykle UUID lub brak argumentów | `is_admin`, `has_role`, `my_country_id`, `main_admin_exists`, `active_income_bonus`, `gameplay_lock_*` — wspólne kontrole/odczyty wykorzystywane przez RLS i funkcje biznesowe |
+
+**Istotne reguły kontraktów:**
+- Warianty `*_total` na rynku przyjmują cenę całkowitą; warianty bez sufiksu posługują się ceną jednostkową. To osobne kontrakty API.
+- `winter_fest_purchase` ma dwie sygnatury; wariant z `p_payment_currency` pozwala jawnie wskazać walutę, a krótszy wariant deleguje/ustawia domyślną ścieżkę. Zachować oba overloady.
+- Operacje eventowe używające `p_idempotency_key` opierają ochronę przed powtórnym naliczeniem o klucz żądania. Klient musi zachować ten klucz przy ponawianiu tej samej operacji, nie generować nowego dla retry.
+- Funkcje z `RETURNS trigger` uruchamiają się przez trigger DB, a nie przez `supabase.rpc`.
+- `admin_purge_player`, `admin_delete_country`, `admin_reset_update_log` i `reverse_last_daily_economy` mają skutki destrukcyjne/odwracające; nie uruchamiać ich w ramach testów dokumentacji.
+
+### 2. Call-sites — potwierdzone w repozytorium aplikacji
+
+Wyszukiwanie literalne `.rpc(` zwróciło bezpośrednie wywołania w następujących plikach. Lista poniżej zawiera nazwy RPC rozpoznane w kodzie; nie należy wnioskować, że pozostałe funkcje są nieużywane — mogą być wywoływane przez SQL/cron/trigger lub dynamiczny dispatch.
+
+| Plik | Potwierdzone RPC / rola |
+|---|---|
+| `src/components/AppShell.tsx` | `winter_fest_grant_christmas_visit_reward` — nagroda za wizytę |
+| `src/components/admin/AdminAppUiEditor.tsx` | `admin_save_app_ui_setting` |
+| `src/components/admin/AdminContentStudio.tsx` | `admin_content_save_page`, `admin_content_delete_page` |
+| `src/components/CountrySuggestions.tsx` | `suggest_country`, `cancel_country_suggestion`, `admin_review_country_suggestion` |
+| `src/lib/admin-export.functions.ts` | `is_admin`, `has_role` — autoryzacja eksportu |
+| `src/lib/admin.functions.ts` | `is_admin`, `has_role`, `admin_purge_player` |
+| `src/lib/api.ts` | `main_admin_exists`, `admin_list_users` |
+| `src/lib/deviceBinding.ts` | `claim_device` |
+| `src/routes/auth.tsx` | `username_taken`, `suggest_country` |
+| `src/routes/_authenticated/route.tsx` | `record_player_activity` |
+| `src/routes/_authenticated/admin.tsx` | `main_admin_switch_test_country`, `admin_set_country_flag`, `admin_occupy_region`, `admin_revert_region_occupation`, `claim_main_admin`, `admin_create_country`, `admin_adjust_country`, `admin_assign_country`, `admin_create_region`, `admin_delete_region`, `demolish_slot`, `admin_set_region_aa`, `admin_delete_country`, `admin_grant_building`, `set_user_role`, `admin_upsert_shop_item`, `admin_toggle_shop_item` |
+| `src/routes/_authenticated/panstwo.tsx` | `claim_main_admin` |
+| `src/routes/_authenticated/regiony.tsx` | `upgrade_building_in_slot`, `build_in_slot`, `rename_region`, `demolish_slot` |
+| `src/routes/_authenticated/winter-fest.tsx` | quiz, ranking, daily mission, shop, gift, inventory, mission, wallet and event-admin RPC; includes dynamic wallet RPC dispatch |
+
+**Dynamic RPC dispatch:** `winter-fest.tsx` constructs `rpcName` based on `adminWalletMode` and passes `args` to `rpc(rpcName,args)`. This is not a missing call-site: the mode selects the admin wallet grant/set operations. The two concrete server functions are `winter_fest_admin_adjust_wallet` and `winter_fest_admin_set_country_wallet` or their country/user variants depending on selected admin scope; verify the exact branch in UI before changing either contract. The grep found one dynamic `rpcName` dispatch site.
+
+Dodatkowo wyszukiwanie `rpc(` wykazało call-sites w `rynek.tsx`, `umowy.tsx`, `transfer.tsx` i `sklep.tsx` poprzez wspólny helper `rpc` z `src/lib/api.ts`. Wskazuje to na dodatkowe wywołania rynku, umów, transferów i zakupów, które nie są widoczne w literalnym `supabase.rpc(` grep.
+
+### 3. JSON/JSONB — kontrakty potwierdzone i granice
+
+| Pole | Potwierdzony kształt / walidacja | Konsument lub producent |
+|---|---|---|
+| `admin_content_pages.blocks` | JSON array, maks. 100 bloków; typy `heading`, `text`, `notice`, `button`, `divider`, `stat`; limity długości tekstu/label/value/href sprawdzane przez RPC | `admin_content_save_page`, AdminContentStudio |
+| `winter_fest_quiz_questions.options` | tablica opcji; `correct_option` smallint, wartość -1 oznacza „wszystkie poprawne” w UI | `winter_fest_admin_save_quiz_question`, `winter-fest.tsx` |
+| `winter_fest_submit_country_quiz.p_answers` | tablica obiektów `{question_id, answer}`; odpowiedzi liczbowe | klient quizu i RPC submit |
+| `winter_fest_item_uses.target` | obiekt docelowy zależny od typu przedmiotu; nie ma jednego globalnego schematu | `winter_fest_use_item` |
+| `winter_fest_loot_rewards.payload` | payload zależny od typu nagrody; UI rozpoznaje m.in. `item_id`, `building_id`, `reward_id` | otwieranie worka/nagrody i rozmieszczanie inventory |
+| `winter_fest_inventory.metadata`, `winter_fest_country_inventory.metadata`, `winter_fest_effects.metadata`, `winter_fest_shop_items.metadata` | metadane zależne od item_type/efektu; nie sprowadzać do jednego interfejsu | event shop, inventory i efekty |
+| `transactions.details`, `admin_actions.details`, `app_update_log.details`, `market_audit_events.details`, `winter_fest_audit_log.details` | obiekty zdarzeń zależne od `kind/action/event_type`; wymagają wariantów per zdarzenie | historia ekonomii, admina, rynku i eventu |
+| `economy_runs.summary` | podsumowanie cyklu ekonomicznego; pola zależne od wersji implementacji ekonomii | `run_daily_economy`, panel/admin |
+| `missile_strikes.destroyed` | zapis szczegółów zniszczeń; typ JSONB, renderowany jako wynik ataku | `launch_*`, GameAlerts |
+| `winter_fest_activity_sessions.result`, `winter_fest_item_uses.result`, `winter_fest_gift_openings.rewards`, `winter_fest_quiz_reset_archive.archived_sessions` | wynik/archiwum złożone, różne kontrakty | aktywności, przedmioty, nagrody, reset quizu |
+| `app_ui_settings.settings`, `winter_fest_events.settings` | konfiguracja UI/eventu; klucze zależą od konkretnego komponentu i wersji | ustawienia UI i event config |
+
+Nie wszystkie klucze JSON zostały tu spisane, ponieważ część zależy od wariantu nagrody, itemu, typu transakcji albo historycznej wersji funkcji. Dokumentacja wskazuje granice kontraktu i źródła; nie wymyśla wspólnego schematu dla heterogenicznych JSONB.
+
+### 4. Pola tekstowe typu status/kind/action — potwierdzone wartości
+
+- `country_suggestions.status`: UI jawnie obsługuje `PENDING`, `ACCEPTED`, `REJECTED`.
+- `admin_content_pages.scope_type`: `global`, `event`; `status`: `draft`, `published`, `archived`; `access_level`: `public`, `authenticated`, `admin`. Walidowane w `admin_content_save_page`.
+- `winter_fest_missions.mission_type`: `daily`, `permanent`; `verification`: `automatic`, `admin` — typy TS w UI.
+- `winter_fest_shop_items.currency` / `winter_fest_transactions.currency`: UI używa `snowflakes`, `candy_canes`.
+- `winter_fest_claim_december_31_entry_gift` zwraca status `granted` albo `already_received`.
+- `transactions.kind`, `admin_actions.action`, `market_audit_events.event_type`, `market_offers.status`, `market_negotiations.status`, `bilateral_agreements.status`, `bilateral_agreement_runs.status`, `missile_strikes.result`, `region_occupations.event_type`, `winter_fest_activity_sessions.status`, `winter_fest_mission_submissions.status` są kolumnami tekstowymi, nie enumami SQL. Nie wpisywać niepełnej listy wartości jako zamkniętego słownika; nowe i historyczne wartości mogą być wprowadzane przez inne funkcje/migracje.
+
+### 5. RLS i bezpieczeństwo — finalne ustalenia oraz ograniczenia testów
+
+- 206 polityk obejmuje 56 tabel; 58/58 tabel ma RLS enabled. Dwie tabele bez polityk to default-deny dla zwykłych ról: `device_account_bindings`, `main_admin_test_sessions`.
+- Przykładowe zasady własności: profile/role własne lub admin; `ai_advisor_conversations` i `ai_advisor_memory` tylko właściciel; sugestie własne lub admin; umowy tylko strony/admin; transakcje tylko własne państwo/admin; rynek tylko uczestnicy/admin; Winter Fest inventory/wallet/claims/transactions owner-read, z osobnymi politykami admin-read historii.
+- `admin_content_pages` SELECT dopuszcza opublikowane strony public/authenticated oraz adminów; status i access_level są sprawdzane w predykacie.
+- Polityki RESTRICTIVE Winter Fest nakładają dodatkowy warunek okna eventu. Nie usuwać ani nie łączyć ich automatycznie.
+- Wszystkie 5 widoków ma `security_invoker=true`. `country_stats` ma SELECT dla anon i authenticated; pozostałe cztery wyłącznie authenticated.
+- Funkcje SECURITY DEFINER zostały przejrzane pod kątem występowania typowych wywołań `auth.uid()`, `is_admin()`, `has_role()`, `assert_can_manage()` i ustawienia search_path. To przegląd statyczny; brak tekstowego tokenu nie dowodzi braku zabezpieczenia, a obecność tokenu nie dowodzi poprawności kontroli.
+- Nie wykonano testów impersonacji ról ani testów CRUD RLS na produkcyjnych danych. Tego nie należy robić na aktywnej bazie bez odizolowanego konta testowego/środowiska i planu sprzątnięcia.
+
+### 6. Kryterium zamknięcia dokumentacji
+
+**Zamknięte jako zadanie dokumentacyjne:** inwentarz tabel/kolumn, relacji, funkcji/sygnatur, funkcji/triggerów, widoków, polityk, cron, głównych call-sites, dynamicznego RPC dispatch, głównych kontraktów JSONB i potwierdzonych statusów. Dokumentacja ma wskazane ograniczenia i niepewności.
+
+**Nie jest częścią zamknięcia dokumentacji i nie została wykonana:** zmiana ACL/RLS, naprawianie potencjalnych błędów logiki, testy penetracyjne, testy regresji gry, porównanie pełnych UUID legacy-target, migracja lub wdrożenie. To osobne prace operacyjne/programistyczne, nie „sprzątanie dokumentacji”.
+
+Po tym wpisie nie planuję kolejnych zmian dokumentacyjnych w ramach tej części, chyba że przyszła zmiana kodu/bazy zmieni kontrakt. Wszystkie istniejące uwagi „wymaga potwierdzenia” pozostają jawne i nie są przedstawiane jako fakty.
