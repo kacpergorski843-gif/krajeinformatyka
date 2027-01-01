@@ -134,20 +134,36 @@ export function timeToDailyCycle(now: Date = new Date()): string {
   return [h, m, s].map((x) => String(x).padStart(2, "0")).join(":");
 }
 
-/** Bezpieczna konwersja do BigInt — obsługuje liczby JS i zapis wykładniczy (np. 1e+30). */
+/** Bezpieczna konwersja do BigInt; obsługuje też notację wykładniczą JS (np. 1e+30). */
 export function big(v: unknown): bigint {
   if (typeof v === "bigint") return v;
   if (v === null || v === undefined || v === "") return 0n;
-  if (typeof v === "number") return Number.isFinite(v) ? BigInt(Math.trunc(v).toLocaleString("fullwide", { useGrouping: false })) : 0n;
-  const s = String(v).trim();
+
+  const s = (typeof v === "number"
+    ? (Number.isFinite(v) ? String(Math.trunc(v)) : "0")
+    : String(v).trim());
+
   if (/^-?\d+$/.test(s)) return BigInt(s);
-  const m = /^(-?)(\d+)(?:\.(\d*))?e\+?(\d+)$/i.exec(s);
-  if (m) {
-    const frac = m[3] ?? "";
-    const exp = Number(m[4]);
-    const digits = (m[2] + frac.padEnd(exp, "0").slice(0, exp)).replace(/^0+(?=\d)/, "");
-    return BigInt(m[1] + digits);
+
+  // Zachowaj dokładność całkowitej części zapisanej jako tekst.
+  const decimal = /^(-?)(\d+)\.\d+$/.exec(s);
+  if (decimal) return BigInt(decimal[1] + decimal[2]);
+
+  // Rozwiń zapis wykładniczy bez przekazywania go bezpośrednio do BigInt.
+  const scientific = /^(-?)(\d+)(?:\.(\d*))?[eE]([+-]?\d+)$/.exec(s);
+  if (scientific) {
+    const sign = scientific[1];
+    const integer = scientific[2];
+    const fraction = scientific[3] ?? "";
+    const exponent = Number(scientific[4]);
+    const digits = integer + fraction;
+    const decimalPosition = integer.length + exponent;
+    if (decimalPosition <= 0) return 0n;
+    const expanded = decimalPosition >= digits.length
+      ? digits + "0".repeat(decimalPosition - digits.length)
+      : digits.slice(0, decimalPosition);
+    return BigInt(sign + (expanded.replace(/^0+(?=\d)/, "") || "0"));
   }
-  const n = Number(s);
-  return Number.isFinite(n) ? big(n) : 0n;
+
+  return 0n;
 }
