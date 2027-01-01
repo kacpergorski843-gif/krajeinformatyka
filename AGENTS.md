@@ -11,7 +11,7 @@
 - Keep player activity in one authenticated-layout controller using the guard's validated identity and a server-stamped, owner-scoped SQL heartbeat; this avoids session-read races and device-clock spoofing.
 
 ## Deployment
-- The application is a TanStack Start server-rendered app hosted on Cloudflare Workers.
-- Public Supabase configuration belongs in build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables.
-- Server-only credentials belong in Cloudflare Worker secrets. Never put a service-role/secret key in browser code, Git, or logs.
+- The application is a TanStack Start server-rendered app hosted and deployed through Lovable.
+- Public Supabase configuration belongs in Lovable build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables.
+- Server-only credentials belong in Lovable Cloud secrets. Never put a service-role/secret key in browser code, Git, or logs.
 - Do not deploy or change the production database without explicit approval.
