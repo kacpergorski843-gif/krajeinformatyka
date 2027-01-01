@@ -403,7 +403,10 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,  RankingPublicznyRoute: RankingPublicznyRoute,  ApiAppVersionRoute: ApiAppVersionRoute,}
+  AuthRoute: AuthRoute,
+  RankingPublicznyRoute: RankingPublicznyRoute,
+  ApiAppVersionRoute: ApiAppVersionRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
