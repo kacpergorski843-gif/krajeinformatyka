@@ -20,8 +20,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const EMAIL_DOMAIN = "okgmokxndszzsugqlypm.supabase.co";
-const LEGACY_EMAIL_DOMAIN = "nationdynamics.internal";
+const EMAIL_DOMAIN = "nationdynamics.internal";
 
 function normalizeUsername(raw: string) { return raw.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "-").replace(/^[.\-_]+|[.\-_]+$/g, ""); }
 
@@ -54,10 +53,10 @@ function AuthPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); const formData = new FormData(e.currentTarget as HTMLFormElement); const enteredUsername = String(formData.get("username") ?? username); const enteredPassword = String(formData.get("password") ?? password); setUsername(enteredUsername); setPassword(enteredPassword); const clean = normalizeUsername(enteredUsername); if (clean.length < 3) { toast.error("Nazwa użytkownika musi mieć co najmniej 3 znaki (litery, cyfry, . _ -)"); usernameRef.current?.focus(); return; }
     if (mode === "signup" && countryName.trim().length < 2) { toast.error("Podaj nazwę proponowanego państwa (minimum 2 znaki)"); return; }
-    const email = `${clean}@${EMAIL_DOMAIN}`; const legacyEmail = `${clean}@${LEGACY_EMAIL_DOMAIN}`; setBusy(true);
+    const email = `${clean}@${EMAIL_DOMAIN}`; setBusy(true);
     try {
       const { supabase } = await import("@/integrations/supabase/client");
-      if (mode === "login") { let { error } = await supabase.auth.signInWithPassword({ email, password: enteredPassword }); if (error) { const legacy = await supabase.auth.signInWithPassword({ email: legacyEmail, password: enteredPassword }); error = legacy.error; } if (error) throw new Error(error.message.toLowerCase().includes("invalid login") ? "Nieprawidłowa nazwa użytkownika lub hasło" : error.message); toast.success("Zalogowano"); goNext(); }
+      if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password: enteredPassword }); if (error) throw new Error(error.message.toLowerCase().includes("invalid login") ? "Nieprawidłowa nazwa użytkownika lub hasło" : error.message); toast.success("Zalogowano"); goNext(); }
       else { const { data: taken } = await supabase.rpc("username_taken", { p_username: clean }); if (taken) throw new Error("Ta nazwa użytkownika jest już zajęta"); const { error } = await supabase.auth.signUp({ email, password: enteredPassword, options: { data: { username: clean, display_name: enteredUsername.trim() || clean } } }); if (error) { const msg = error.message.toLowerCase(); throw new Error(msg.includes("already registered") || msg.includes("already been registered") ? "Ta nazwa użytkownika jest już zajęta" : error.message); } const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: enteredPassword }); if (signInError) throw signInError; const { error: suggestionError } = await supabase.rpc("suggest_country", { p_name: countryName.trim(), p_note: "" }); if (suggestionError) { toast.error(`Konto utworzone, ale nie udało się wysłać propozycji państwa: ${suggestionError.message}`); } else { toast.success("Zgłoszenie wysłane. Poczekaj na akceptację administratora."); } await router.navigate({ to: "/panstwo" }); }
     } catch (err) { toast.error(err instanceof Error ? err.message : "Nie udało się wykonać operacji"); } finally { setBusy(false); }
   }
