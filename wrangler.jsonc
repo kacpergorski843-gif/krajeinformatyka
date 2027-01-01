@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2027-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "SUPABASE_URL": "https://okgmokxndszzsugqlypm.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_IYBCath5vUd8LqCszqOZOQ_fPwTlKYY"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

@@ -1,100 +1,63 @@
-import { createMiddleware } from '@tanstack/react-start'
-import { getRequest } from '@tanstack/react-start/server'
-import { createClient } from '@supabase/supabase-js'
-import type { Database } from './types'
+import { env } from "cloudflare:workers";
+import { createMiddleware } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
 
-type RuntimeGlobals = typeof globalThis & {
-  process?: { env?: Record<string, string | undefined> };
-  __env__?: Record<string, unknown>;
+type WorkerBindings = {
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
 };
 
-function runtimeEnv(name: string): string | undefined {
-  const globals = globalThis as RuntimeGlobals;
-  const value = globals.__env__?.[name] ?? globals.process?.env?.[name];
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+function workerEnv(name: keyof WorkerBindings): string | undefined {
+  const value = (env as unknown as WorkerBindings)[name];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function isNewSupabaseApiKey(value: string): boolean {
-  return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
-}
-
-function createSupabaseFetch(supabaseKey: string): typeof fetch {
+function createSupabaseFetch(apiKey: string): typeof fetch {
   return (input, init) => {
     const headers = new Headers(
-      typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
+      typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
     );
-
-    if (init?.headers) {
-      new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-    }
-
-    if (isNewSupabaseApiKey(supabaseKey) && headers.get('Authorization') === `Bearer ${supabaseKey}`) {
-      headers.delete('Authorization');
-    }
-
-    headers.set('apikey', supabaseKey);
+    if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    if (
+      (apiKey.startsWith("sb_publishable_") || apiKey.startsWith("sb_secret_")) &&
+      headers.get("Authorization") === `Bearer ${apiKey}`
+    ) headers.delete("Authorization");
+    headers.set("apikey", apiKey);
     return fetch(input, { ...init, headers });
   };
 }
 
-export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
+export const requireSupabaseAuth = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
-    const supabaseUrl = runtimeEnv('SUPABASE_URL') ?? runtimeEnv('VITE_SUPABASE_URL');
-    const publishableKey =
-      runtimeEnv('SUPABASE_PUBLISHABLE_KEY') ??
-      runtimeEnv('VITE_SUPABASE_PUBLISHABLE_KEY');
-
+    const supabaseUrl = workerEnv("SUPABASE_URL");
+    const publishableKey = workerEnv("SUPABASE_PUBLISHABLE_KEY");
     if (!supabaseUrl || !publishableKey) {
-      const missing = [
-        ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
-        ...(!publishableKey ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-      ];
-      throw new Error(`Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`);
+      throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY Cloudflare Worker binding");
+    }
+    if (supabaseUrl !== "https://okgmokxndszzsugqlypm.supabase.co") {
+      throw new Error("Supabase auth binding points to an unexpected project");
     }
 
     const request = getRequest();
-    if (!request?.headers) {
-      throw new Error('Unauthorized: No request headers available');
-    }
-
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader) {
-      throw new Error('Unauthorized: No authorization header provided');
-    }
-    if (!authHeader.startsWith('Bearer ')) {
-      throw new Error('Unauthorized: Only Bearer tokens are supported');
-    }
-
-    const token = authHeader.slice('Bearer '.length);
-    if (!token || token.split('.').length !== 3) {
-      throw new Error('Unauthorized: Invalid token');
-    }
+    const authHeader = request?.headers.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) throw new Error("Unauthorized");
+    const token = authHeader.slice("Bearer ".length);
+    if (!token || token.split(".").length !== 3) throw new Error("Unauthorized");
 
     const supabase = createClient<Database>(supabaseUrl, publishableKey, {
       global: {
         fetch: createSupabaseFetch(publishableKey),
         headers: { Authorization: `Bearer ${token}` },
       },
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
+      auth: { persistSession: false, autoRefreshToken: false },
     });
-
     const { data, error } = await supabase.auth.getClaims(token);
-    if (error || !data?.claims) {
-      throw new Error('Unauthorized: Invalid token');
-    }
-    if (!data.claims.sub) {
-      throw new Error('Unauthorized: No user ID found in token');
-    }
+    if (error || !data?.claims?.sub) throw new Error("Unauthorized: Invalid token");
 
     return next({
-      context: {
-        supabase,
-        userId: data.claims.sub,
-        claims: data.claims,
-      },
+      context: { supabase, userId: data.claims.sub, claims: data.claims },
     });
   },
 );
