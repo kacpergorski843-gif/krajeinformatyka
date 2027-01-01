@@ -79,7 +79,7 @@ import {
   transactionsQuery,
 } from "@/lib/api";
 import type { CountryStats, MissileStrike, RegionWithSlots, ShopItem } from "@/lib/api";
-import { big,
+import {
   BUILDING_LABELS,
   big,
   MISSILE_LABELS,
