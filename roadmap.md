@@ -1,5 +1,13 @@
 # Roadmap
 
+## Current request: Lovable startup diagnosis
+- [x] Check current logs, environment presence, backend health and browser behaviour without modifying database data or schema.
+- [x] Compare the live checkout on main with GitHub main (0809595); retain current application code rather than overwrite unrelated differences.
+- [x] Disable the remote Cloudflare development session that fails without a Cloudflare API token; leave production bindings and backend configuration unchanged.
+- [x] Set a supported compatibility date only for development; the preview binary rejects Wrangler's production date 2026-12-14 (maximum supported: 2026-09-25).
+- [x] Verify post-change build OK and production compilation; browser tests pass for homepage, working auth controls and protected-page redirect. Latest startup has neither remote-session nor Worker compatibility failures; production compatibility date and AI binding remain unchanged. Preview instrumentation still emits non-blocking data-tsd-source hydration warnings.
+- [ ] Confirm the external Lovable preview URL with an authorised editor session — blocked: unauthenticated requests receive HTTP 401 before reaching the application.
+
 ## Current request: real player activity and daily payouts
 - [x] Audit activity writers, legacy migrations, live economy function, RLS and schedule metadata; production activity table was missing and economy used login timestamps.
 - [x] Apply heartbeat-only activity and once-per-day eligibility to the shared production database; table/function read back successfully.

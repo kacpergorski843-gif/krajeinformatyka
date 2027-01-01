@@ -14,4 +14,5 @@
 - The application is a TanStack Start server-rendered app hosted on Cloudflare Workers.
 - Public Supabase configuration belongs in build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables.
 - Server-only credentials belong in Cloudflare Worker secrets. Never put a service-role/secret key in browser code, Git, or logs.
+- Disable remote Cloudflare bindings in the Vite development plugin so Lovable preview starts without a Cloudflare API token; keep production bindings in Wrangler unchanged.
 - Do not deploy or change the production database without explicit approval.
