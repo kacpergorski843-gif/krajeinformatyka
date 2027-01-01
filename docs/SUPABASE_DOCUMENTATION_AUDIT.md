@@ -160,3 +160,12 @@ Powyższe grupowanie nie jest kompletną specyfikacją zasad eventu. Warunki cza
 - [Przewodnik deweloperski AI](AI_DEVELOPER_GUIDE.md).
 
 Ten audyt jest read-only. Nie wykonano `COMMENT ON`, DDL, zmian danych, polityk, uprawnień, triggerów ani harmonogramów. Nie usuwać obiektów na podstawie samej nazwy, zerowej liczby rekordów lub braku prostego odwołania. Najpierw przygotować komentarze SQL jako plik migracji do przeglądu, potem dopiero — po akceptacji — rozważyć ich zastosowanie. Zachować wszystkie mechaniki gry i zgodność sygnatur RPC.
+
+
+## Uzupełnienie audytu — 2027-01-01
+
+Dodano [pełny dokument referencyjny Supabase](SUPABASE_COMPLETE_REFERENCE.md), który konsoliduje sześć obszarów: komplet sygnatur 148 funkcji, potwierdzone przykłady call-sites, semantykę kluczowych tabel i relacji, RLS/ACL/widoki, triggery/cron oraz zgodność repozytorium i migracji.
+
+Korekta po ponownym odczycie katalogu funkcji: 145 SECURITY DEFINER; 8 funkcji z EXECUTE dla anon; 118 dla authenticated; 7 SECURITY DEFINER dostępnych dla anon i 115 dla authenticated. To nowszy snapshot niż poprzednie wartości w tym audycie.
+
+Ważne ograniczenie: pełna lista sygnatur jest zinwentaryzowana, lecz semantyczny opis każdej z 148 funkcji, pełne dynamiczne call-sites, wszystkie statusy tekstowe i komplet kontraktów JSONB nadal wymagają dalszego mapowania. Nie oznaczono niezweryfikowanych elementów jako gotowych.
