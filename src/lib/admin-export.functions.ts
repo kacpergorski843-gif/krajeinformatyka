@@ -29,12 +29,107 @@ const EXPORT_TABLES = [
 
 type ExportTable = (typeof EXPORT_TABLES)[number];
 
+type CountryExportSummary = {
+  id: string;
+  country: string;
+  balance_kr: string;
+  coal: string;
+  oil: string;
+  copper: string;
+  iron: string;
+  uranium: string;
+  regions_count: number;
+  buildings_count: number;
+  buildings: Record<string, number>;
+};
+
+type ExportSummary = {
+  countries_count: number;
+  total_balance_kr: string;
+  total_resources: Record<string, string>;
+  regions_count: number;
+  buildings_count: number;
+  buildings_by_type: Record<string, number>;
+  countries: CountryExportSummary[];
+};
+
 type ExportResult = {
   generated_at: string;
+  summary: ExportSummary;
   tables: Record<string, any[]>;
   errors: { table: string; message: string }[];
   auth_users: any[];
 };
+
+function buildExportSummary(tables: Record<string, any[]>): ExportSummary {
+  const countries = tables.countries ?? [];
+  const regions = tables.regions ?? [];
+  const slots = tables.region_slots ?? [];
+  const resourceKeys = ["coal", "oil", "copper", "iron", "uranium"] as const;
+  const totalResources: Record<string, bigint> = Object.fromEntries(
+    resourceKeys.map((key) => [key, 0n]),
+  );
+  let totalBalance = 0n;
+  const regionCounts = new Map<string, number>();
+  const regionCountry = new Map<string, string>();
+  const buildingCounts = new Map<string, number>();
+  const countryBuildings = new Map<string, Map<string, number>>();
+
+  for (const region of regions) {
+    const countryId = String(region.country_id ?? "");
+    const regionId = String(region.id ?? "");
+    regionCounts.set(countryId, (regionCounts.get(countryId) ?? 0) + 1);
+    regionCountry.set(regionId, countryId);
+  }
+
+  for (const slot of slots) {
+    const building = String(slot.building ?? "unknown");
+    const countryId = regionCountry.get(String(slot.region_id ?? "")) ?? "";
+    buildingCounts.set(building, (buildingCounts.get(building) ?? 0) + 1);
+    if (!countryBuildings.has(countryId)) countryBuildings.set(countryId, new Map());
+    const perCountry = countryBuildings.get(countryId)!;
+    perCountry.set(building, (perCountry.get(building) ?? 0) + 1);
+  }
+
+  const countrySummaries = countries.map((country) => {
+    const balance = BigInt(String(country.balance ?? 0));
+    totalBalance += balance;
+    const resources: Record<string, string> = {};
+    for (const key of resourceKeys) {
+      const amount = BigInt(String(country[key] ?? 0));
+      totalResources[key] += amount;
+      resources[key] = amount.toString();
+    }
+    const buildings = Object.fromEntries(
+      [...(countryBuildings.get(String(country.id)) ?? new Map()).entries()].sort(([a], [b]) =>
+        a.localeCompare(b),
+      ),
+    );
+    return {
+      id: String(country.id),
+      country: String(country.name ?? "Bez nazwy"),
+      balance_kr: balance.toString(),
+      ...resources,
+      regions_count: regionCounts.get(String(country.id)) ?? 0,
+      buildings_count: Object.values(buildings).reduce((sum, count) => sum + count, 0),
+      buildings,
+    };
+  }).sort((a, b) => a.country.localeCompare(b.country, "pl"));
+
+  return {
+    countries_count: countries.length,
+    total_balance_kr: totalBalance.toString(),
+    total_resources: Object.fromEntries(
+      resourceKeys.map((key) => [key, totalResources[key].toString()]),
+    ),
+    regions_count: regions.length,
+    buildings_count: slots.length,
+    buildings_by_type: Object.fromEntries(
+      [...buildingCounts.entries()].sort(([a], [b]) => a.localeCompare(b)),
+    ),
+    countries: countrySummaries,
+  };
+}
 
 async function readAllRows(table: ExportTable): Promise<{ rows: any[]; error?: string }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -125,6 +220,7 @@ export const exportApplicationData = createServerFn({ method: "POST" })
 
     return {
       generated_at: new Date().toISOString(),
+      summary: buildExportSummary(tables),
       tables,
       errors,
       auth_users,
