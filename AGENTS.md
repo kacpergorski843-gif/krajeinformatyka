@@ -12,6 +12,8 @@
 
 ## Deployment
 - The application is a TanStack Start server-rendered app hosted and deployed through Lovable.
-- Public Supabase configuration belongs in Lovable build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables.
+- Use the Supabase project provisioned for this Lovable project (Lovable Cloud) as the application database and auth provider. Do not hardcode a different Supabase project URL or API key in Vite config.
+- Public browser configuration is supplied through Lovable build-time `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` variables; server runtime uses matching `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values.
 - Server-only credentials belong in Lovable Cloud secrets. Never put a service-role/secret key in browser code, Git, or logs.
+- Existing account usernames map to the `@nationdynamics.internal` auth email domain in the Lovable Cloud database; preserve that mapping unless a deliberate account migration is performed.
 - Do not deploy or change the production database without explicit approval.

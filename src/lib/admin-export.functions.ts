@@ -101,8 +101,8 @@ function buildExportSummary(tables: Record<string, any[]>): ExportSummary {
       totalResources[key] += amount;
       resources[key] = amount.toString();
     }
-    const buildings = Object.fromEntries(
-      [...(countryBuildings.get(String(country.id)) ?? new Map()).entries()].sort(([a], [b]) =>
+    const buildings: Record<string, number> = Object.fromEntries(
+      [...(countryBuildings.get(String(country.id)) ?? new Map<string, number>()).entries()].sort(([a], [b]) =>
         a.localeCompare(b),
       ),
     );
@@ -110,9 +110,13 @@ function buildExportSummary(tables: Record<string, any[]>): ExportSummary {
       id: String(country.id),
       country: String(country.name ?? "Bez nazwy"),
       balance_kr: balance.toString(),
-      ...resources,
+      coal: resources.coal,
+      oil: resources.oil,
+      copper: resources.copper,
+      iron: resources.iron,
+      uranium: resources.uranium,
       regions_count: regionCounts.get(String(country.id)) ?? 0,
-      buildings_count: Object.values(buildings).reduce((sum, count) => sum + count, 0),
+      buildings_count: Object.values(buildings).reduce<number>((sum, count) => sum + count, 0),
       buildings,
     };
   }).sort((a, b) => a.country.localeCompare(b.country, "pl"));
