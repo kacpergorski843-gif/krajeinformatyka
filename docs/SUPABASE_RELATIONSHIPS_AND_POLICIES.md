@@ -82,3 +82,12 @@ RLS jest włączony na wszystkich 58 tabelach bazowych schematu `public`. W inwe
 - Dokument opisuje definicje widoków, przypisania triggerów i widoczne metadane RLS; nie zastępuje testów autoryzacji.
 - Pełna analiza wyrażeń polityk RLS, grantów funkcji i wywołań aplikacyjnych pozostaje osobnym krokiem.
 - Nie wykonano żadnych zmian w bazie.
+
+
+## Uzupełnienie 2027-01-01 — widoki, RLS i triggery
+
+Szczegółowy opis pięciu widoków, polityk, funkcji SECURITY DEFINER i triggerów znajduje się w [SUPABASE_COMPLETE_REFERENCE.md](SUPABASE_COMPLETE_REFERENCE.md). Widoki potwierdzone w katalogu: `country_stats`, `market_price_history`, `public_ranking`, `region_control_state`, `world_country_stats`. Należy sprawdzić `security_invoker`/właściciela i granty widoków przed zmianą uprawnień.
+
+RLS pozostaje włączone na 58/58 tabelach. Tabele `device_account_bindings` i `main_admin_test_sessions` mają RLS bez polityk w snapshotcie — interpretować jako domyślny deny, nie automatyczny błąd. Polityki RESTRICTIVE Winter Fest nie są duplikatami do usunięcia bez analizy łączenia z PERMISSIVE.
+
+Nie zmieniono żadnej polityki, ACL, triggera ani widoku.
