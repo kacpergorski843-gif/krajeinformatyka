@@ -199,6 +199,27 @@ function compareWholeNumbers(a: string, b: string): number {
 
 type ApplicationExport = {
   generated_at: string;
+  summary: {
+    countries_count: number;
+    total_balance_kr: string;
+    total_resources: Record<string, string>;
+    regions_count: number;
+    buildings_count: number;
+    buildings_by_type: Record<string, number>;
+    countries: {
+      id: string;
+      country: string;
+      balance_kr: string;
+      coal: string;
+      oil: string;
+      copper: string;
+      iron: string;
+      uranium: string;
+      regions_count: number;
+      buildings_count: number;
+      buildings: Record<string, number>;
+    }[];
+  };
   tables: Record<string, unknown[]>;
   errors: { table: string; message: string }[];
   auth_users: unknown[];
@@ -910,28 +931,70 @@ function EconomyCountdownTab() {
 
 function AdminDataExportButton() {
   const exportData = useServerFn(exportApplicationData);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<"json" | "csv" | null>(null);
 
-  const handleExport = async () => {
-    setPending(true);
+  const getExport = async () => await exportData() as ApplicationExport;
+  const reportRows = (data: ApplicationExport) => {
+    const headers = [
+      "Państwo", "Saldo KR", "Węgiel", "Ropa", "Miedź", "Żelazo", "Uran",
+      "Liczba regionów", "Liczba budynków", "Budynki (typ: liczba)",
+    ];
+    const rows = data.summary.countries.map((country) => [
+      country.country,
+      country.balance_kr,
+      country.coal,
+      country.oil,
+      country.copper,
+      country.iron,
+      country.uranium,
+      String(country.regions_count),
+      String(country.buildings_count),
+      JSON.stringify(country.buildings),
+    ]);
+    const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    return [
+      ["Podsumowanie globalne"],
+      ["Liczba państw", String(data.summary.countries_count)],
+      ["Łączne saldo KR", data.summary.total_balance_kr],
+      ["Liczba regionów", String(data.summary.regions_count)],
+      ["Liczba budynków", String(data.summary.buildings_count)],
+      ["Zasoby łącznie", JSON.stringify(data.summary.total_resources)],
+      ["Budynki według typu", JSON.stringify(data.summary.buildings_by_type)],
+      [],
+      headers,
+      ...rows,
+    ].map((row) => row.map((value) => csvCell(String(value ?? ""))).join(";")).join("\r\n");
+  };
+
+  const handleExport = async (format: "json" | "csv") => {
+    setPending(format);
     try {
-      const data = await exportData() as ApplicationExport;
+      const data = await getExport();
       const date = new Date().toISOString().slice(0, 10);
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json;charset=utf-8",
-      });
-      downloadBlob(blob, `nation-dynamics-pelny-eksport-${date}.json`);
+      if (format === "json") {
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: "application/json;charset=utf-8",
+        });
+        downloadBlob(blob, `nation-dynamics-pelny-eksport-${date}.json`);
+      } else {
+        const blob = new Blob(["\\uFEFF", reportRows(data)], {
+          type: "text/csv;charset=utf-8",
+        });
+        downloadBlob(blob, `nation-dynamics-zestawienie-krajow-${date}.csv`);
+      }
 
       if (data.errors.length) {
-        toast.error(`Pobrano niepełny eksport. Problemy: ${data.errors.map((item) => item.table).join(", ")}`);
-      } else {
+        toast.error(`Eksport zawiera braki. Problemy: ${data.errors.map((item) => item.table).join(", ")}`);
+      } else if (format === "json") {
         const rows = Object.values(data.tables).reduce((total, table) => total + table.length, 0);
-        toast.success(`Pobrano wszystkie dane: ${rows} rekordów z ${Object.keys(data.tables).length} tabel.`);
+        toast.success(`Pobrano ${rows} rekordów z ${Object.keys(data.tables).length} tabel.`);
+      } else {
+        toast.success(`Pobrano zestawienie: ${data.summary.countries_count} państw, ${data.summary.regions_count} regionów i ${data.summary.buildings_count} budynków.`);
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Nie udało się przygotować eksportu danych");
     } finally {
-      setPending(false);
+      setPending(null);
     }
   };
 
@@ -940,13 +1003,19 @@ function AdminDataExportButton() {
       <div className="min-w-0">
         <p className="label-hud">KOPIA DANYCH APLIKACJI</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Pełny plik JSON z rekordami tabel i listą kont użytkowników.
+          Pełny JSON bazy lub zestawienie CSV: KR, zasoby, regiony i budynki każdego państwa.
         </p>
       </div>
-      <Button className="shrink-0" onClick={() => void handleExport()} disabled={pending}>
-        <FileDown />
-        {pending ? "Pobieranie…" : "Pobierz wszystkie dane"}
-      </Button>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <Button variant="outline" onClick={() => void handleExport("csv")} disabled={pending !== null}>
+          <FileDown />
+          {pending === "csv" ? "Pobieranie…" : "Zestawienie CSV"}
+        </Button>
+        <Button onClick={() => void handleExport("json")} disabled={pending !== null}>
+          <FileDown />
+          {pending === "json" ? "Pobieranie…" : "Wszystkie dane JSON"}
+        </Button>
+      </div>
     </div>
   );
 }
