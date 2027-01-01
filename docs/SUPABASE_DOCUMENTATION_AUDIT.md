@@ -10,9 +10,9 @@
 | Kolumny tabel bazowych | 547 | typy ujęte w słowniku |
 | Komentarze tabel (`COMMENT ON TABLE`) | 0/58 | do uzupełnienia |
 | Komentarze kolumn (`COMMENT ON COLUMN`) | 2/547 | do uzupełnienia |
-| Widoki | 5 | wymagają osobnego katalogu |
+| Widoki | 5 | opisane w katalogu relacji |
 | Komentarze widoków | 0/5 | do uzupełnienia |
-| Funkcje publiczne | 148 | wymagają katalogu |
+| Funkcje publiczne | 148 | katalog roboczy w tym dokumencie |
 | Komentarze funkcji | 0/148 | do uzupełnienia |
 
 Komentarze są częścią metadanych PostgreSQL i będą widoczne w narzędziach bazodanowych. Słownik Markdown jest pomocny, ale nie zastępuje komentarzy w katalogu bazy.
@@ -153,9 +153,10 @@ Powyższe grupowanie nie jest kompletną specyfikacją zasad eventu. Warunki cza
 - `admin_reset_update_log` i `admin_purge_player` są operacjami o potencjalnie szerokich skutkach; opisać wymagane role, zakres usuwania i zależności.
 - `active_income_bonus` zwraca jeden najwcześniej kończący się aktywny bonus globalnie lub przypisany do kraju; trzeba potwierdzić, czy globalny wybór jest zgodny z regułami produktu, zanim opis zostanie uznany za pełną specyfikację.
 
-## 7. Zasady kolejnych prac
+## 7. Powiązane dokumenty i zasady kolejnych prac
 
-- Ten audyt jest read-only. Nie wykonano `COMMENT ON`, DDL, zmian danych, polityk, uprawnień, triggerów ani harmonogramów.
-- Nie usuwać obiektów na podstawie samej nazwy, zerowej liczby rekordów lub braku prostego odwołania.
-- Najpierw przygotować komentarze SQL jako plik migracji do przeglądu, potem dopiero — po akceptacji — rozważyć ich zastosowanie.
-- Zachować wszystkie mechaniki gry i zgodność sygnatur RPC.
+- [Słownik tabel i kolumn](DATABASE_DICTIONARY.md).
+- [Mapa widoków, triggerów i RLS](SUPABASE_RELATIONSHIPS_AND_POLICIES.md).
+- [Przewodnik deweloperski AI](AI_DEVELOPER_GUIDE.md).
+
+Ten audyt jest read-only. Nie wykonano `COMMENT ON`, DDL, zmian danych, polityk, uprawnień, triggerów ani harmonogramów. Nie usuwać obiektów na podstawie samej nazwy, zerowej liczby rekordów lub braku prostego odwołania. Najpierw przygotować komentarze SQL jako plik migracji do przeglądu, potem dopiero — po akceptacji — rozważyć ich zastosowanie. Zachować wszystkie mechaniki gry i zgodność sygnatur RPC.
