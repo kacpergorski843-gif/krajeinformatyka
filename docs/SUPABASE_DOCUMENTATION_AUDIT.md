@@ -169,3 +169,10 @@ Dodano [pełny dokument referencyjny Supabase](SUPABASE_COMPLETE_REFERENCE.md), 
 Korekta po ponownym odczycie katalogu funkcji: 145 SECURITY DEFINER; 8 funkcji z EXECUTE dla anon; 118 dla authenticated; 7 SECURITY DEFINER dostępnych dla anon i 115 dla authenticated. To nowszy snapshot niż poprzednie wartości w tym audycie.
 
 Ważne ograniczenie: pełna lista sygnatur jest zinwentaryzowana, lecz semantyczny opis każdej z 148 funkcji, pełne dynamiczne call-sites, wszystkie statusy tekstowe i komplet kontraktów JSONB nadal wymagają dalszego mapowania. Nie oznaczono niezweryfikowanych elementów jako gotowych.
+
+
+## Status końcowy — 2027-01-01
+
+Dokumentacja referencyjna została uzupełniona i zamknięta w ramach PR #199. Szczegółowy dokument [SUPABASE_COMPLETE_REFERENCE.md](SUPABASE_COMPLETE_REFERENCE.md) zawiera: 148 sygnatur, przegląd definicji, mapę call-sites, dynamiczne RPC, kontrakty JSONB, potwierdzone statusy, RLS/ACL, widoki, triggery i cron.
+
+Nie oznaczamy jako wykonanych prac operacyjnych: testów RLS na izolowanym środowisku, testów regresji gry, audytu penetracyjnego ani porównania wszystkich UUID legacy-target. Nie zmieniono produkcyjnej bazy.
