@@ -9,11 +9,11 @@ const appBuildId =
 const supabaseUrl =
   process.env.VITE_SUPABASE_URL ??
   process.env.SUPABASE_URL ??
-  "https://kbcofzdboyzgsquvtzfq.supabase.co";
+  "https://okgmokxndszzsugqlypm.supabase.co";
 const supabasePublishableKey =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
   process.env.SUPABASE_PUBLISHABLE_KEY ??
-  "sb_publishable_7_r097eJVu-A2-HUG8GAQg_Mjd83qW4";
+  "sb_publishable_IYBCath5vUd8LqCszqOZOQ_fPwTlKYY";
 
 export default defineConfig({
   tanstackStart: {
