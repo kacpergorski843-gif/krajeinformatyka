@@ -102,3 +102,12 @@ Pełna lista 148 sygnatur (argumenty i typy zwracane) znajduje się teraz w [SUP
 Ponowny odczyt katalogu PostgreSQL wykazał 145 funkcji SECURITY DEFINER, 8 funkcji z EXECUTE dla anon, 118 dla authenticated; w tym 7 SECURITY DEFINER dostępnych anon i 115 SECURITY DEFINER dostępnych authenticated. Są to liczby na poziomie funkcji/OID, a nie liczby nazw. Nie należy porównywać ACL tylko po nazwie ani wykonywać hurtowego REVOKE.
 
 Pełna semantyczna dokumentacja każdej funkcji nadal wymaga przejścia przez wszystkie definicje i call-sites. Inwentarz sygnatur jest kompletny, ale nie jest równoznaczny z kompletnym opisem zachowania.
+
+
+## Finalizacja 2027-01-01
+
+Uzupełniono analizę definicji wszystkich 148 sygnatur o typ zwracany, volatility, SECURITY DEFINER, search_path, EXECUTE dla anon/authenticated oraz referencje do obiektów public. Szczegółowa mapa rodzin, skutków, call-sites i dynamicznego RPC dispatch znajduje się w [SUPABASE_COMPLETE_REFERENCE.md](SUPABASE_COMPLETE_REFERENCE.md).
+
+Potwierdzone call-sites w aplikacji: admin, CMS, sugestie państw, rejestracja, urządzenia, aktywność, regiony, panel państwa, Winter Fest oraz helpery API. Wspólny helper `rpc()` jest używany także w rynek/umowy/transfer/sklep; nie klasyfikować funkcji bez literalnego call-site jako nieużywanych.
+
+Dokumentacja tej części jest zamknięta. Testy runtime RLS i regresji gry oraz zmiany ACL/RLS/SQL nie należą do tego zamknięcia i nie zostały wykonane.
