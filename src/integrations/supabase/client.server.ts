@@ -45,7 +45,7 @@ function createSupabaseAdminClient() {
       ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
       ...(!serviceRoleKey ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
     ];
-    throw new Error(`Missing Supabase environment variable(s): ${missing.join(', ')}. Configure them as Cloudflare Worker variables/secrets.`);
+    throw new Error(`Missing Supabase environment variable(s): ${missing.join(', ')}. Configure them as Lovable Cloud secrets.`);
   }
 
   return createClient<Database>(supabaseUrl, serviceRoleKey, {
