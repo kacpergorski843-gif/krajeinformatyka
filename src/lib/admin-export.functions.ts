@@ -2,19 +2,29 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const EXPORT_TABLES = [
-  "profiles",
-  "user_roles",
-  "countries",
-  "regions",
-  "region_slots",
-  "transactions",
   "admin_actions",
-  "shop_items",
-  "economy_runs",
+  "app_maintenance_mode",
+  "app_update_log",
+  "bilateral_agreement_runs",
+  "bilateral_agreements",
+  "countries",
+  "country_suggestions",
   "economy_bonuses",
+  "economy_runs",
+  "main_admin_test_sessions",
+  "market_audit_events",
+  "market_negotiations",
+  "market_offers",
+  "market_sales",
   "missile_strikes",
+  "player_activity",
+  "profiles",
   "region_occupations",
-  "ai_advisor_conversations",
+  "region_slots",
+  "regions",
+  "shop_items",
+  "transactions",
+  "user_roles",
 ] as const;
 
 type ExportTable = (typeof EXPORT_TABLES)[number];
