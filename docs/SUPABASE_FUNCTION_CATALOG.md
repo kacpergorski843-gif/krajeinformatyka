@@ -93,3 +93,12 @@ Do ukończenia audytu trzeba jeszcze:
 5. dodać testy kontraktów RPC przed jakąkolwiek zmianą.
 
 Żadna funkcja, uprawnienie ani obiekt bazy nie został zmieniony.
+
+
+## Uzupełnienie audytu 2027-01-01 — inwentarz sygnatur i ACL
+
+Pełna lista 148 sygnatur (argumenty i typy zwracane) znajduje się teraz w [SUPABASE_COMPLETE_REFERENCE.md](SUPABASE_COMPLETE_REFERENCE.md). Rozkład: administracja 28 przeciążeń/27 nazw; core/other 46; rynek 16; harmonogram/ekonomia 2; Winter Fest 56 przeciążeń/55 nazw.
+
+Ponowny odczyt katalogu PostgreSQL wykazał 145 funkcji SECURITY DEFINER, 8 funkcji z EXECUTE dla anon, 118 dla authenticated; w tym 7 SECURITY DEFINER dostępnych anon i 115 SECURITY DEFINER dostępnych authenticated. Są to liczby na poziomie funkcji/OID, a nie liczby nazw. Nie należy porównywać ACL tylko po nazwie ani wykonywać hurtowego REVOKE.
+
+Pełna semantyczna dokumentacja każdej funkcji nadal wymaga przejścia przez wszystkie definicje i call-sites. Inwentarz sygnatur jest kompletny, ale nie jest równoznaczny z kompletnym opisem zachowania.
