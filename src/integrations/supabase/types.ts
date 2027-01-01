@@ -20,15 +20,16 @@ export type Database = {
           actor_id: string | null
           country_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
         }
         Update: {
@@ -36,7 +37,7 @@ export type Database = {
           actor_id?: string | null
           country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -73,18 +74,19 @@ export type Database = {
       app_maintenance_mode: {
         Row: {
           enabled: boolean
-          hide_site: boolean
           hidden_apps: string[]
+          hide_site: boolean
           id: number
           message_body: string
           message_title: string
           pages: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
-          hide_site?: boolean
           hidden_apps?: string[]
+          hide_site?: boolean
           id: number
           message_body?: string
           message_title?: string
@@ -93,8 +95,8 @@ export type Database = {
         }
         Update: {
           enabled?: boolean
-          hide_site?: boolean
           hidden_apps?: string[]
+          hide_site?: boolean
           id?: number
           message_body?: string
           message_title?: string
@@ -108,16 +110,17 @@ export type Database = {
           actor_id: string | null
           actor_label: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           source: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           actor_label?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           source?: string
           summary: string
@@ -126,7 +129,7 @@ export type Database = {
           actor_id?: string | null
           actor_label?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           source?: string
           summary?: string
@@ -141,6 +144,7 @@ export type Database = {
           run_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           agreement_id: string
           created_at?: string
@@ -195,6 +199,7 @@ export type Database = {
           next_run_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           a_amount?: number | null
           a_balance?: number
@@ -332,6 +337,7 @@ export type Database = {
           tank_packs: number
           uranium: number
         }
+        ComputedFields: never
         Insert: {
           aa_defense?: number
           balance?: number
@@ -384,6 +390,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country_id?: string | null
           created_at?: string
@@ -454,6 +461,7 @@ export type Database = {
           percent: number
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           country_id?: string | null
           created_at?: string
@@ -509,15 +517,16 @@ export type Database = {
           ran_at: string
           run_date: string
           run_number: number
-          summary: Json
+          summary: NonNullable<Json>
           triggered_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           ran_at?: string
           run_date: string
           run_number?: number
-          summary?: Json
+          summary?: NonNullable<Json>
           triggered_by?: string | null
         }
         Update: {
@@ -525,7 +534,7 @@ export type Database = {
           ran_at?: string
           run_date?: string
           run_number?: number
-          summary?: Json
+          summary?: NonNullable<Json>
           triggered_by?: string | null
         }
         Relationships: []
@@ -537,6 +546,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_test_country_id: string
           original_country_id?: string | null
@@ -613,7 +623,7 @@ export type Database = {
           actor_country_id: string | null
           counterparty_country_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           event_type: string
           id: number
           negotiation_id: string | null
@@ -622,11 +632,12 @@ export type Database = {
           resource: string | null
           total_price: number | null
         }
+        ComputedFields: never
         Insert: {
           actor_country_id?: string | null
           counterparty_country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type: string
           id?: never
           negotiation_id?: string | null
@@ -639,7 +650,7 @@ export type Database = {
           actor_country_id?: string | null
           counterparty_country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type?: string
           id?: never
           negotiation_id?: string | null
@@ -664,6 +675,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_country_id: string
           created_at?: string
@@ -741,6 +753,7 @@ export type Database = {
           total_price_remaining: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -808,6 +821,7 @@ export type Database = {
           total_price: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           buyer_country_id: string
           created_at?: string
@@ -903,7 +917,7 @@ export type Database = {
           attacker_country_id: string | null
           created_at: string
           defender_country_id: string | null
-          destroyed: Json
+          destroyed: NonNullable<Json>
           id: string
           missile_code: string
           region_aa: number | null
@@ -913,13 +927,14 @@ export type Database = {
           result: string
           salvo_index: number | null
         }
+        ComputedFields: never
         Insert: {
           aa_defense?: number
           actor_id?: string | null
           attacker_country_id?: string | null
           created_at?: string
           defender_country_id?: string | null
-          destroyed?: Json
+          destroyed?: NonNullable<Json>
           id?: string
           missile_code: string
           region_aa?: number | null
@@ -935,7 +950,7 @@ export type Database = {
           attacker_country_id?: string | null
           created_at?: string
           defender_country_id?: string | null
-          destroyed?: Json
+          destroyed?: NonNullable<Json>
           id?: string
           missile_code?: string
           region_aa?: number | null
@@ -1009,6 +1024,7 @@ export type Database = {
           last_seen_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_seen_at?: string
           user_id: string
@@ -1028,6 +1044,7 @@ export type Database = {
           id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           country_id?: string | null
           created_at?: string
@@ -1083,6 +1100,7 @@ export type Database = {
           previous_country_id: string
           region_id: string
         }
+        ComputedFields: never
         Insert: {
           current_country_id: string
           id?: string
@@ -1173,6 +1191,7 @@ export type Database = {
           region_id: string
           slot_index: number
         }
+        ComputedFields: never
         Insert: {
           building: Database["public"]["Enums"]["building_type"]
           built_at?: string | null
@@ -1209,6 +1228,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           aa_defense?: number
           country_id: string
@@ -1274,6 +1294,7 @@ export type Database = {
           sort_order: number
           upkeep_coal: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           building?: Database["public"]["Enums"]["building_type"] | null
@@ -1320,17 +1341,18 @@ export type Database = {
           amount_kr: number
           country_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           kind: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           amount_kr?: number
           country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           kind: string
           label: string
@@ -1340,7 +1362,7 @@ export type Database = {
           amount_kr?: number
           country_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           kind?: string
           label?: string
@@ -1382,6 +1404,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1429,6 +1452,7 @@ export type Database = {
           vote_potential: number | null
           war_votes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       market_price_history: {
@@ -1439,6 +1463,7 @@ export type Database = {
           total_price: number | null
           unit_price: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           quantity?: number | null
@@ -1465,6 +1490,7 @@ export type Database = {
           regions_count: number | null
           war_votes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       world_country_stats: {
@@ -1500,6 +1526,7 @@ export type Database = {
           vote_potential: number | null
           war_votes: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -1575,7 +1602,7 @@ export type Database = {
         Returns: Json
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           country_id: string
           country_name: string
@@ -1591,7 +1618,10 @@ export type Database = {
       }
       admin_purge_player: { Args: { p_user_id: string }; Returns: Json }
       admin_remove_income_bonus: { Args: { p_bonus_id: string }; Returns: Json }
-      admin_reset_update_log: { Args: never; Returns: Json }
+      admin_reset_update_log: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_revert_region_occupation: {
         Args: { p_region_id: string }
         Returns: Json
@@ -1628,17 +1658,28 @@ export type Database = {
         Args: { p_item_code: string; p_region_id: string; p_slot_index: number }
         Returns: Json
       }
+      build_mines_batch: {
+        Args: { p_item_code: string; p_targets: Json }
+        Returns: Json
+      }
       cancel_country_suggestion: { Args: { p_id: string }; Returns: undefined }
       charge_country: {
         Args: {
           p_country_id: string
-          p_item: Database["public"]["Tables"]["shop_items"]["Row"]
+          p_item: Omit<
+            Database["public"]["Tables"]["shop_items"]["Row"],
+            Database["public"]["Tables"]["shop_items"]["ComputedFields"]
+          >
           p_qty: number
         }
         Returns: undefined
       }
-      claim_main_admin: { Args: never; Returns: Json }
+      claim_main_admin: { Args: Record<PropertyKey, never>; Returns: Json }
       demolish_slot: { Args: { p_slot_id: string }; Returns: Json }
+      grant_starter_factories: {
+        Args: { p_country_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1668,7 +1709,7 @@ export type Database = {
         }
         Returns: Json
       }
-      main_admin_exists: { Args: never; Returns: boolean }
+      main_admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       main_admin_switch_test_country: {
         Args: { p_target: string }
         Returns: Json
@@ -1690,7 +1731,10 @@ export type Database = {
         Args: { p_quantity: number; p_resource: string; p_total_price: number }
         Returns: string
       }
-      market_expire_offers: { Args: never; Returns: number }
+      market_expire_offers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       market_is_offer_seller: { Args: { p_offer_id: string }; Returns: boolean }
       market_propose: {
         Args: { p_offer_id: string; p_quantity: number; p_unit_price: number }
@@ -1726,7 +1770,7 @@ export type Database = {
         Args: { p_offer_id: string; p_total_price: number }
         Returns: undefined
       }
-      my_country_id: { Args: never; Returns: string }
+      my_country_id: { Args: Record<PropertyKey, never>; Returns: string }
       purchase_aa: {
         Args: { p_country_id: string; p_qty?: number; p_region_id: string }
         Returns: Json
@@ -1735,12 +1779,18 @@ export type Database = {
         Args: { p_country_id: string; p_item_code: string; p_qty?: number }
         Returns: Json
       }
-      record_player_activity: { Args: never; Returns: string }
+      record_player_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       rename_region: {
         Args: { p_name: string; p_region_id: string }
         Returns: Json
       }
-      reverse_last_daily_economy: { Args: never; Returns: Json }
+      reverse_last_daily_economy: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       run_bilateral_agreements: { Args: { p_run_date?: string }; Returns: Json }
       run_daily_economy: { Args: { p_run_date?: string }; Returns: Json }
       set_user_role: {
