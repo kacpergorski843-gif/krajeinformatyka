@@ -91,3 +91,8 @@ Szczegółowy opis pięciu widoków, polityk, funkcji SECURITY DEFINER i trigger
 RLS pozostaje włączone na 58/58 tabelach. Tabele `device_account_bindings` i `main_admin_test_sessions` mają RLS bez polityk w snapshotcie — interpretować jako domyślny deny, nie automatyczny błąd. Polityki RESTRICTIVE Winter Fest nie są duplikatami do usunięcia bez analizy łączenia z PERMISSIVE.
 
 Nie zmieniono żadnej polityki, ACL, triggera ani widoku.
+
+
+## Finalizacja dokumentacji
+
+Pełna mapa funkcji i zachowania, kontrakty JSONB, statusy tekstowe oraz call-sites zostały rozszerzone w [SUPABASE_COMPLETE_REFERENCE.md](SUPABASE_COMPLETE_REFERENCE.md). Wszystkie 148 sygnatur pozostają odrębne, a funkcje triggerów są rozróżnione od RPC. RLS nie było zmieniane ani testowane destrukcyjnie na produkcji.
