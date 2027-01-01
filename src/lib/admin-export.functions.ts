@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { big } from "@/lib/format";
 
 const EXPORT_TABLES = [
   "admin_actions",
@@ -92,11 +93,11 @@ function buildExportSummary(tables: Record<string, any[]>): ExportSummary {
   }
 
   const countrySummaries = countries.map((country) => {
-    const balance = BigInt(String(country.balance ?? 0));
+    const balance = big(String(country.balance ?? 0));
     totalBalance += balance;
     const resources: Record<string, string> = {};
     for (const key of resourceKeys) {
-      const amount = BigInt(String(country[key] ?? 0));
+      const amount = big(String(country[key] ?? 0));
       totalResources[key] += amount;
       resources[key] = amount.toString();
     }
