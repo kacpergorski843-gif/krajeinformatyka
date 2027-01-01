@@ -342,3 +342,12 @@ Liczby w tabelach różnią się między źródłem legacy a targetem, szczegól
 - Nie usuwać obiektów na podstawie nazwy, zerowego row count, braku literalnego grep lub statusu „unused” indeksu bez analizy planów i obciążenia.
 - Projekt komentarzy SQL w `supabase/review-only/20270101_documentation_comments_draft.sql` jest wyłącznie materiałem do przeglądu. Sygnatury z tego pliku zostały sprawdzone przez `to_regprocedure` i istnieją w aktualnym katalogu. Nie wykonano ich na bazie.
 - W tym audycie nie wykonano DDL, DML, migracji, zmian RLS/ACL, triggerów, cron, deploy ani odłączenia Lovable.
+
+
+## Weryfikacja uzupełniająca katalogu — wyniki per obiekt
+
+- Inwentarz w sekcji 1 zawiera dokładnie **148 pozycji sygnatur**; liczba odpowiada liczbie funkcji publicznych zwróconych przez katalog PostgreSQL.
+- RLS: **206 polityk na 56 tabelach**; dwie pozostałe tabele publiczne mają RLS włączone bez polityk (`device_account_bindings`, `main_admin_test_sessions`).
+- Triggery: **43 unikalne triggery**. Widok `information_schema.triggers` zwraca 102 wiersze zdarzeń, ponieważ trigger wielozdarzeniowy/na wielu tabelach pojawia się w wielu wierszach — nie jest to 102 odrębnych triggerów.
+- Widoki: wszystkie pięć ma potwierdzone `security_invoker=true` i właściciela `postgres`. `country_stats` ma SELECT dla `anon` i `authenticated`; pozostałe cztery mają SELECT dla `authenticated`, ale nie dla `anon`. To ogranicza ryzyko domyślnego omijania RLS przez widok właściciela, ale nadal trzeba sprawdzić bazowe uprawnienia/RLS i intencję publicznego dostępu do `country_stats`.
+- Sygnatury funkcji wymienione w projekcie komentarzy SQL zostały zweryfikowane przez `to_regprocedure`; wszystkie 30 wskazanych sygnatur istnieje w katalogu w momencie kontroli. Treść komentarzy nadal wymaga review biznesowego przed zastosowaniem.
