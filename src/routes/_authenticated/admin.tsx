@@ -79,7 +79,7 @@ import {
   transactionsQuery,
 } from "@/lib/api";
 import type { CountryStats, MissileStrike, RegionWithSlots, ShopItem } from "@/lib/api";
-import {
+import { big,
   BUILDING_LABELS,
   MISSILE_LABELS,
   RESOURCE_LABELS,
@@ -184,7 +184,7 @@ function parseWholeNumber(value: unknown): bigint | null {
   const raw = String(value ?? "").trim();
   if (!/^\d+$/.test(raw)) return null;
   try {
-    return BigInt(raw);
+    return big(raw);
   } catch {
     return null;
   }
@@ -1444,8 +1444,8 @@ function RegionManagement({ country, regions, shopItems, regionName, onRegionNam
     </Panel>
     <Panel className="p-3"><div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"><Input value={regionName} onChange={(event) => onRegionName(event.target.value)} placeholder="Nazwa nowego regionu" /><Button disabled={!regionName.trim() || adding} onClick={onAdd}><PackagePlus />Dodaj region</Button></div></Panel>
     {loading ? <LoadingRows /> : regions.length === 0 ? <HudState icon={<Warehouse />} title="Brak regionów" description="Dodaj pierwszy region tego państwa." /> : <div className="space-y-3">{regions.map((region) => {
-      const income = region.slots.reduce((sum, slot) => sum + BigInt(itemByBuilding.get(slot.building)?.income_kr ?? "0"), 0n);
-      const production = region.slots.reduce<Record<string, bigint>>((totals, slot) => { const item = itemByBuilding.get(slot.building); if (item?.produces) totals[item.produces] = (totals[item.produces] ?? 0n) + BigInt(item.produces_amount); return totals; }, {});
+      const income = region.slots.reduce((sum, slot) => sum + big(itemByBuilding.get(slot.building)?.income_kr ?? "0"), 0n);
+      const production = region.slots.reduce<Record<string, bigint>>((totals, slot) => { const item = itemByBuilding.get(slot.building); if (item?.produces) totals[item.produces] = (totals[item.produces] ?? 0n) + big(item.produces_amount); return totals; }, {});
       return <Panel key={region.id} className="min-w-0 overflow-hidden p-0">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-border p-3"><div className="min-w-0"><p className="truncate font-semibold">{region.name}</p><p className="mt-1 text-xs text-muted-foreground">{region.slots.length}/9 slotów · <span className="text-success">+{fmtKR(income.toString())} / doba</span></p></div><Button size="icon" variant="ghost" className="text-destructive hover:text-destructive" aria-label={`Usuń region ${region.name}`} onClick={() => onRemoveRegion(region)}><Trash2 /></Button></div>
         <div className="grid gap-2 p-3 sm:grid-cols-3">{Array.from({ length: 9 }, (_, index) => {
@@ -1472,7 +1472,7 @@ function RegionManagement({ country, regions, shopItems, regionName, onRegionNam
 }
 function CountryHistory({ transactions, strikes, countryId, loading }: { transactions: TransactionRow[]; strikes: MissileStrike[]; countryId: string; loading: boolean }) {
   const [showZero, setShowZero] = useState(false);
-  const visible = transactions.filter((transaction) => showZero || BigInt(transaction.amount_kr || "0") !== 0n);
+  const visible = transactions.filter((transaction) => showZero || big(transaction.amount_kr || "0") !== 0n);
   if (loading) return <LoadingRows />;
   return <div className="space-y-4"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><SectionHeading icon={<History />} title="Historia państwa" description="Operacje ekonomiczne i rakietowe" /><div className="flex items-center gap-2"><Switch checked={showZero} onCheckedChange={setShowZero} /><span className="text-xs text-muted-foreground">Pokaż 0 KR</span></div></div><Panel className="divide-y divide-border p-0">{visible.map((transaction) => <TransactionItem key={transaction.id} transaction={transaction} country={undefined} />)}{visible.length === 0 ? <EmptyLine text="Brak operacji ekonomicznych." /> : null}</Panel><SectionTitle>Operacje rakietowe</SectionTitle><Panel className="divide-y divide-border p-0">{strikes.map((strike) => <div key={strike.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3"><div className="min-w-0"><p className="truncate text-sm">{strike.attacker_country_id === countryId ? "Atak" : "Obrona"}: {MISSILE_LABELS[strike.missile_code] ?? strike.missile_code} · {strike.region_name}</p><p className="text-xs text-muted-foreground">{dateTime(strike.created_at)} · OPL {units(strike.aa_defense)}</p></div><Badge variant={strike.result === "PRZECHWYCONA" ? "outline" : "destructive"} className={strike.result === "PRZECHWYCONA" ? "border-success/40 text-success" : ""}>{strike.result}</Badge></div>)}{strikes.length === 0 ? <EmptyLine text="Brak operacji rakietowych." /> : null}</Panel></div>;
 }
@@ -1882,7 +1882,7 @@ function ShopTab() {
                 </div>
                 <div className="rounded-lg bg-secondary/50 p-3">
                   <p className="text-sm text-muted-foreground">Dzienny efekt</p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-success">{BigInt(item.income_kr) !== 0n ? `+${fmtKR(item.income_kr)} KR` : item.produces ? `+${fmtNum(item.produces_amount)} ${RESOURCE_LABELS[item.produces] ?? item.produces}` : "Brak"}</p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-success">{big(item.income_kr) !== 0n ? `+${fmtKR(item.income_kr)} KR` : item.produces ? `+${fmtNum(item.produces_amount)} ${RESOURCE_LABELS[item.produces] ?? item.produces}` : "Brak"}</p>
                 </div>
               </div>
               <Button variant="outline" className="mt-4 h-11 w-full" onClick={() => setEdit(toForm(item))}>Edytuj produkt</Button>
@@ -2048,13 +2048,13 @@ function EconomyTab() {
   const runs = (runQuery.data ?? []) as unknown as EconomyRun[];
   const latestActiveRun = runs.find((entry) => !entry.summary?.["reversed_at"]);
   const totals = (countryQuery.data ?? []).reduce((sum, country) => ({
-    income: sum.income + BigInt(country.gross_income),
-    coal: sum.coal + BigInt(country.coal_prod),
-    oil: sum.oil + BigInt(country.oil_prod),
-    copper: sum.copper + BigInt(country.copper_prod),
-    iron: sum.iron + BigInt(country.iron_prod),
-    uranium: sum.uranium + BigInt(country.uranium_prod),
-    upkeep: sum.upkeep + BigInt(country.coal_upkeep),
+    income: sum.income + big(country.gross_income),
+    coal: sum.coal + big(country.coal_prod),
+    oil: sum.oil + big(country.oil_prod),
+    copper: sum.copper + big(country.copper_prod),
+    iron: sum.iron + big(country.iron_prod),
+    uranium: sum.uranium + big(country.uranium_prod),
+    upkeep: sum.upkeep + big(country.coal_upkeep),
   }), { income: 0n, coal: 0n, oil: 0n, copper: 0n, iron: 0n, uranium: 0n, upkeep: 0n });
 
   const invalidateEconomy = () => {
@@ -2128,7 +2128,7 @@ function EconomyTab() {
 
       <SectionTitle>Ostatnie rozliczenia</SectionTitle>
       <Panel className="divide-y divide-border p-0">
-        {runs.filter((entry) => BigInt(String(entry.summary?.["total_kr"] ?? 0)) !== 0n).map((entry) => (
+        {runs.filter((entry) => big(String(entry.summary?.["total_kr"] ?? 0)) !== 0n).map((entry) => (
           <div key={entry.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3">
             <div className="min-w-0">
               <p className="text-sm">Cykl {entry.run_date}</p>
@@ -2196,7 +2196,7 @@ function HistoryTab() {
   const countryQuery = useQuery(countriesQuery);
   const [hideZero, setHideZero] = useState(true);
   const countries = useMemo(() => new Map((countryQuery.data ?? []).map((country) => [country.country_id, country.name])), [countryQuery.data]);
-  const transactions = useMemo(() => ((txQuery.data ?? []) as unknown as TransactionRow[]).filter((transaction) => (!hideZero || BigInt(transaction.amount_kr || "0") !== 0n) && (filter === "all" || classifyTransaction(transaction) === filter)), [txQuery.data, hideZero, filter]);
+  const transactions = useMemo(() => ((txQuery.data ?? []) as unknown as TransactionRow[]).filter((transaction) => (!hideZero || big(transaction.amount_kr || "0") !== 0n) && (filter === "all" || classifyTransaction(transaction) === filter)), [txQuery.data, hideZero, filter]);
   const actions = useMemo(() => ((actionQuery.data ?? []) as unknown as AdminActionRow[]).filter(() => filter === "all" || filter === "adjustments"), [actionQuery.data, filter]);
   const strikes = useMemo(() => (strikeQuery.data ?? []).filter(() => filter === "all" || filter === "missiles"), [strikeQuery.data, filter]);
   const loading = txQuery.isLoading || actionQuery.isLoading || strikeQuery.isLoading;
@@ -2214,7 +2214,7 @@ function classifyTransaction(transaction: TransactionRow): HistoryFilter {
 
 function TransactionItem({ transaction, country }: { transaction: TransactionRow; country: string | undefined }) {
   const [open, setOpen] = useState(false);
-  const amount = BigInt(transaction.amount_kr || "0");
+  const amount = big(transaction.amount_kr || "0");
   const detailEntries = Object.entries(transaction.details ?? {});
   return <>
     <button type="button" onClick={() => setOpen(true)} className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 p-3 text-left transition hover:bg-secondary/30">
