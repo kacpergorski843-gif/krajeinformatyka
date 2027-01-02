@@ -1116,7 +1116,11 @@ function ResourceAdjustment(props: Omit<Parameters<typeof AdjustmentField>[0], "
   const productionKey = `${props.field}_prod` as keyof CountryStats;
   const production = String(props.country[productionKey] ?? "0");
   const upkeep = props.field === "coal" ? props.country.coal_upkeep : "0";
-  return <div className="space-y-1"><AdjustmentField {...props} /><p className="px-1 text-[11px] text-muted-foreground">Produkcja: <span className="text-success">+{fmtNum(production)}</span>{upkeep !== "0" ? <> · Zużycie: <span className="text-destructive">−{fmtNum(upkeep)}</span></> : null}</p></div>;
+  return <div className="space-y-1">
+    <p className="px-1 text-xs font-semibold uppercase tracking-wide text-foreground">Surowiec: {FIELD_LABELS[props.field]}</p>
+    <AdjustmentField {...props} />
+    <p className="px-1 text-[11px] text-muted-foreground">Produkcja: <span className="text-success">+{fmtNum(production)}</span>{upkeep !== "0" ? <> · Zużycie: <span className="text-destructive">−{fmtNum(upkeep)}</span></> : null}</p>
+  </div>;
 }
 
 function MilitaryAdjustment(props: Omit<Parameters<typeof AdjustmentField>[0], "field"> & { field: FieldKey }) {
