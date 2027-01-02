@@ -19,7 +19,7 @@ Komentarze są częścią metadanych PostgreSQL i będą widoczne w narzędziach
 
 ## 2. Co już jest dobrze opisane w repozytorium
 
-Plik `docs/DATABASE_DICTIONARY.md` zawiera listę 58 tabel bazowych, kolumny i typy SQL. Rozróżnia tabele od widoków, a niepotwierdzone znaczenie oznacza jako wymagające weryfikacji. To prawidłowa zasada — nie należy dopowiadać znaczenia na podstawie samej nazwy.
+Plik `docs/DATABASE_DICTIONARY.md` zawiera listę 56 tabel bazowych, kolumny i typy SQL. Rozróżnia tabele od widoków, a niepotwierdzone znaczenie oznacza jako wymagające weryfikacji. To prawidłowa zasada — nie należy dopowiadać znaczenia na podstawie samej nazwy.
 
 Szczególnie dobrze rozpoznane obszary:
 - stan gry: `countries`, `profiles`, `regions`, `region_slots`, `user_roles`;
@@ -36,7 +36,6 @@ Szczególnie dobrze rozpoznane obszary:
 | Rdzeń gry | `countries`, `regions`, `region_slots`, `region_occupations`, `country_suggestions` | główne obiekty rozpoznane; szczegóły historii okupacji i statusów sugestii do uzupełnienia |
 | Ekonomia | `economy_bonuses`, `economy_runs`, `transactions`, `shop_items` | przeznaczenie ogólne rozpoznane; jednostki, wartości statusów i formaty JSON wymagają słowników |
 | Działania wojskowe | `missile_strikes` i dane obrony/regionów | rejestr uderzeń rozpoznany; wartości `result`, `missile_code` i format `destroyed` wymagają słownika |
-| AI advisor | `ai_advisor_conversations`, `ai_advisor_memory` | nazwy wskazują rozmowy i pamięć doradcy; zakres przechowywania i cykl życia wymagają sprawdzenia kodu |
 | Winter Fest | wszystkie tabele `winter_fest_*` | moduł i główne podobszary rozpoznane; szczegóły nagród, walut, misji, quizów i efektów opisane niżej na poziomie funkcji |
 
 ## 4. Katalog funkcji — grupowanie na podstawie nazw i definicji SQL
@@ -130,7 +129,7 @@ Powyższe grupowanie nie jest kompletną specyfikacją zasad eventu. Warunki cza
 
 ## 5. Rzeczy do poprawy w dokumentacji
 
-1. Dodać komentarze tabel dla wszystkich 58 tabel.
+1. Dodać komentarze tabel dla wszystkich 56 tabel.
 2. Dodać komentarze kolumn, zaczynając od pól o nieoczywistych nazwach, JSON/JSONB, statusów, kwot, dat i identyfikatorów.
 3. Dodać komentarze do 5 widoków wraz z opisem źródłowych tabel.
 4. Dodać komentarze do funkcji (148), z rozróżnieniem RPC, helperów, funkcji triggerów i zadań cron.
