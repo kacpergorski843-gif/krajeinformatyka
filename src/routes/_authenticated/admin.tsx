@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { AdminContentStudio } from "@/components/admin/AdminContentStudio";
 import { AdminAppUiEditor } from "@/components/admin/AdminAppUiEditor";
 import { AdminDataExportButton } from "@/components/admin/AdminDataExportButton";
+import { AdminKpis } from "@/components/admin/AdminKpis";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -761,43 +762,6 @@ function MaintenanceTab() {
     </div>
   );
 }
-
-function AdminKpis() {
-  const countries = useQuery(countriesQuery);
-  const users = useQuery(adminUsersQuery);
-  const runs = useQuery(economyRunsQuery);
-  const userRows = (Array.isArray(users.data) ? users.data : []) as AdminUser[];
-  const latestRun = (runs.data ?? [])[0] as EconomyRun | undefined;
-  return <section className="grid min-w-0 gap-3 sm:grid-cols-3" aria-label="Najważniejsze wskaźniki">
-    <Kpi icon={<Building2 />} label="Państwa" value={String(countries.data?.length ?? 0)} hint="aktywnych rekordów" loading={countries.isLoading} />
-    <Kpi icon={<Users />} label="Gracze" value={String(userRows.length)} hint={`${userRows.filter((u) => u.country_id).length} z przypisanym państwem`} loading={users.isLoading} />
-    <CountdownKpi latestRun={latestRun} loading={runs.isLoading} />
-  </section>;
-}
-
-function useCycleCountdown() {
-  const [countdown, setCountdown] = useState(() => timeToDailyCycle());
-  useEffect(() => {
-    const timer = window.setInterval(() => setCountdown(timeToDailyCycle()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return countdown;
-}
-
-function CycleCountdown() {
-  const countdown = useCycleCountdown();
-  return <>{countdown}</>;
-}
-
-function CountdownKpi({ latestRun, loading }: { latestRun?: EconomyRun; loading: boolean }) {
-  const countdown = useCycleCountdown();
-  return <Kpi icon={<CalendarClock />} label="Cykl dobowy" value={countdown} hint={latestRun ? `Ostatni: ${dateTime(latestRun.ran_at)}` : "Brak wcześniejszych rozliczeń"} loading={loading} />;
-}
-
-function EconomyCountdownTab() {
-  return <EconomyTab />;
-}
-
 
 function AdminTab({ value, icon, children }: { value: string; icon: ReactNode; children: ReactNode }) {
   return (
