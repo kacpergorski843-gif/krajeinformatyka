@@ -27,7 +27,7 @@ $review$;
 -- gift from country inventory to personal inventory.
 DO $review$
 DECLARE d text;
-  v_old text := E'  if p_idempotency_key is null or length(p_idempotency_key)<8 or length(p_idempotency_key)>128 then raise exception ''Nieprawidłowy klucz operacji''; end if;\n  select country_id into v_user_country from public.profiles where id=v_user;';
+  v_old text := E'  if p_idempotency_key is null or length(p_idempotency_key)<8 or length(p_idempotency_key)>128 then raise exception ''Nieprawidłowy klucz operacji''; end if;\n  perform pg_advisory_xact_lock(hashtextextended(''winter_fest_country_gift:'' || v_user::text || '':'' || p_idempotency_key, 0));\n  select country_id into v_user_country from public.profiles where id=v_user;';
   v_new text := E'  if p_idempotency_key is null or length(p_idempotency_key)<8 or length(p_idempotency_key)>128 then raise exception ''Nieprawidłowy klucz operacji''; end if;\n  select country_id into v_user_country from public.profiles where id=v_user;\n  if v_user_country is null or v_user_country is distinct from p_country_id then raise exception ''Nie masz dostępu do ekwipunku tego kraju''; end if;\n\n  if exists (select 1 from public.winter_fest_gift_openings where event_id=''winter_fest_2026'' and user_id=v_user and idempotency_key=p_idempotency_key) then\n    return (select jsonb_build_object(''status'',''already_opened'',''opening_id'',id,''rewards'',rewards,''source_country_id'',p_country_id)\n      from public.winter_fest_gift_openings where event_id=''winter_fest_2026'' and user_id=v_user and idempotency_key=p_idempotency_key);\n  end if;';
 BEGIN
   SELECT pg_get_functiondef('public.winter_fest_open_country_gift(uuid,text)'::regprocedure) INTO d;
