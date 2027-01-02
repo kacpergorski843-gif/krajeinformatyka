@@ -1,36 +1,148 @@
-# Instrukcje dla programistów i agentów AI
+# Przewodnik dla agentów AI i programistów
 
-## Aktualna architektura i migracja
+Ten dokument jest punktem wejścia do pracy nad KrajeInformatyka. Ma umożliwić agentowi, który nie zna historii projektu, bezpieczne zrozumienie architektury, granic odpowiedzialności i sposobu wprowadzania zmian.
+
+## 1. Kontekst projektu
+
 - Repozytorium: `kacpergorski843-gif/krajeinformatyka`.
-- Docelowy backend migracji: Supabase project ref `okgmokxndszzsugqlypm`.
-- Aplikacja jest przenoszona z Lovable do infrastruktury Cloudflare + GitHub + Supabase.
-- Stary projekt Lovable (`kbco...`) pozostaje źródłem migracyjnym do czasu zakończenia migracji i jawnego odłączenia.
-- Starsze dokumenty mogą opisywać hosting Lovable; nie uznawaj ich automatycznie za aktualną konfigurację.
-- Klient przeglądarkowy korzysta z publicznych zmiennych build-time `VITE_SUPABASE_URL` i `VITE_SUPABASE_PUBLISHABLE_KEY`. Service-role/secret wyłącznie po stronie serwera.
+- Główna gałąź: `main`.
+- Docelowy projekt Supabase w trakcie migracji: `okgmokxndszzsugqlypm`.
+- Projekt jest przenoszony z wcześniejszego środowiska Lovable i starego backendu do układu GitHub + Cloudflare + Supabase.
+- Migracja jest procesem, a nie dowodem, że wszystkie historyczne integracje zostały już wyłączone. Nie usuwaj ich bez potwierdzenia.
+- Stare dokumenty, komentarze i pliki konfiguracyjne mogą opisywać poprzedni stan. Sprawdzaj aktualny kod, sekrety środowiska (bez odczytywania ich wartości) i stan usług.
 
-## Granice architektury
-- React + TanStack Router: interfejs i nawigacja.
-- TanStack Query: cache i odświeżanie danych.
-- TanStack Start Server Functions: operacje serwerowe.
-- PostgreSQL/Supabase: źródło prawdy dla danych gry i atomowych operacji biznesowych.
-- `src/lib/api.ts`: odczyty/mutacje używane przez UI.
-- `src/lib/*.functions.ts`: funkcje serwerowe.
-- `supabase/migrations/`: katalog kanoniczny, ale historia migracji jest niekompletna i ma nakładające się/nienumeryczne nazwy.
-- `drizzle/migrations/`: historyczny odpowiednik; nie stosować w ciemno.
+## 2. Kolejność czytania
 
-## Reguły bezpieczeństwa
-1. Nigdy nie umieszczaj service-role ani secret keys w kodzie przeglądarkowym, repozytorium, logach lub dokumentacji.
-2. Nie omijaj RPC i serwerowej walidacji przy modyfikacji ekonomii, wojska, rynku lub uprawnień.
-3. Nie ufaj roli ani identyfikatorom przesłanym przez klienta; autoryzację egzekwuj po stronie serwera i/lub RLS.
-4. Nie zmieniaj sygnatur RPC, RLS, triggerów, harmonogramów, stref czasowych ani kluczy cache bez analizy konsumentów i testów regresji.
-5. Nie usuwaj tabel/kolumn na podstawie samego braku rekordów lub prostego wyszukania w UI.
-6. Nie uruchamiaj `supabase db push`, migracji produkcyjnych, resetów, seedów ani operacji destrukcyjnych bez jawnej zgody właściciela.
-7. Nie odłączaj starego projektu Lovable, dopóki migracja danych i funkcji nie zostanie zweryfikowana.
+1. `AGENTS.md` — reguły nadrzędne.
+2. `README.md` — szybki start i mapa repozytorium.
+3. `docs/architecture.md` — przepływ danych i granice warstw.
+4. Dokument modułu w `docs/supabase/modules/` — jeżeli zmiana dotyczy bazy.
+5. `docs/DATABASE_DICTIONARY.md` i `docs/SUPABASE_FUNCTION_CATALOG.md` — nazwy obiektów i RPC.
+6. `docs/SUPABASE_MIGRATIONS_MANUAL.md` — przed pracą z migracjami.
 
-## Workflow
-- Przeczytaj `docs/architecture.md`, `docs/SUPABASE_MIGRATIONS_MANUAL.md`, `docs/DATABASE_DICTIONARY.md`.
-- Przed zmianą sprawdź kod, funkcje SQL, triggery, FK, RLS, cron i Realtime.
-- Zachowuj istniejące zachowanie gry i kompatybilność API.
-- Uruchom `npm run typecheck`, `npm run lint`, `npm run build` oraz odpowiednie testy.
-- Oznaczaj niepewność; nie wymyślaj znaczenia kolumn ani statusów.
-- Aktualizuj słownik danych po zatwierdzonych zmianach schematu.
+Indeks wszystkich materiałów: [docs/README.md](README.md).
+
+## 3. Architektura w skrócie
+
+- **React**: komponenty interfejsu.
+- **TanStack Router**: routing i układ tras.
+- **TanStack Query**: cache, pobieranie i unieważnianie danych.
+- **TanStack Start**: funkcje serwerowe i operacje wymagające zaufanego środowiska.
+- **Supabase Auth**: tożsamość i sesje.
+- **PostgreSQL/Supabase**: źródło prawdy dla danych gry, reguł domenowych i atomowych operacji.
+- **Cloudflare**: docelowa warstwa hostingu/infrastruktury w trakcie migracji; nie zakładaj, że domena lub deploy są gotowe tylko na podstawie plików konfiguracyjnych.
+
+Szczegóły oraz przepływy Realtime/cron opisuje [architecture.md](architecture.md).
+
+## 4. Układ kodu
+
+| Ścieżka | Przeznaczenie |
+|---|---|
+| `src/routes/` | Trasy i kompozycja ekranów |
+| `src/components/` | Komponenty UI |
+| `src/lib/api.ts` | Warstwa API wykorzystywana przez UI |
+| `src/lib/*.functions.ts` | Funkcje serwerowe TanStack Start |
+| `src/integrations/supabase/` | Klienci, middleware i integracja Supabase |
+| `src/hooks/` | Wspólne hooki |
+| `src/styles.css` | Globalne style i tokeny |
+| `supabase/migrations/` | Migracje schematu Supabase |
+| `drizzle/migrations/` | Historyczny katalog migracji Drizzle |
+| `docs/` | Dokumentacja techniczna i operacyjna |
+
+Przed utworzeniem nowego katalogu sprawdź, czy istnieje już moduł o tej odpowiedzialności. Nie twórz równoległych warstw API ani drugiego klienta bazy bez uzasadnienia.
+
+## 5. Granice odpowiedzialności
+
+### Interfejs
+
+UI prezentuje dane, obsługuje interakcje i wywołuje warstwę API. Nie jest miejscem egzekwowania reguł finansowych, wojskowych, ról ani własności danych.
+
+### Serwer
+
+Funkcje serwerowe weryfikują sesję i uprawnienia. Nigdy nie traktuj parametrów od klienta jako dowodu tożsamości lub roli.
+
+### Baza danych
+
+PostgreSQL odpowiada za integralność, ograniczenia, transakcje i atomowość operacji domenowych. Operacje obejmujące saldo, zasoby, zakupy, transfery lub rozliczenia nie mogą być rozbijane na nieskoordynowane mutacje klienta.
+
+### Migracje
+
+- `supabase/migrations/` jest głównym katalogiem migracji aplikacji.
+- Historia katalogu jest rozbudowana i zawiera stare nazewnictwo oraz potencjalne rozbieżności; nie zakładaj, że czysty replay jest bezpieczny.
+- `drizzle/migrations/` jest historycznym towarzyszącym katalogiem. Nie stosuj go automatycznie.
+- Przed migracją porównaj lokalne pliki, historię migracji projektu docelowego i aktualny schemat.
+- Nie wykonuj zmian DDL na produkcji bez jawnej zgody właściciela.
+
+## 6. Zasady bezpieczeństwa
+
+1. Nigdy nie umieszczaj `service_role`, `sb_secret_*`, tokenów ani haseł w kodzie klienta, repozytorium, logach lub dokumentacji.
+2. Przeglądarkowy klient może używać wyłącznie publicznego publishable key wraz z RLS.
+3. RLS musi odpowiadać faktycznemu modelowi dostępu; samo `TO authenticated` nie zapewnia kontroli własności rekordu.
+4. `SECURITY DEFINER` omija zwykły model uprawnień/RLS w zakresie uprawnień właściciela funkcji. Dla każdej takiej funkcji analizuj `search_path`, EXECUTE, walidację `auth.uid()`, role i zakres operacji.
+5. Nie ufaj `user_metadata` jako źródłu uprawnień.
+6. Widoki muszą mieć jawnie przeanalizowane zachowanie RLS; dla odpowiednich widoków Postgresa używaj `security_invoker = true`.
+7. Nie zmieniaj polityk, grantów, kluczy, funkcji uprzywilejowanych ani ustawień Auth bez osobnego audytu i testów.
+8. Nie odłączaj starego środowiska, dopóki migracja danych, logowania, RPC, cron i plików nie jest zweryfikowana.
+
+## 7. Standard czytelnego kodu
+
+- Nazwy opisują domenę i intencję; unikaj skrótów zrozumiałych wyłącznie dla autora.
+- Preferuj małe funkcje o jednej odpowiedzialności.
+- Oddzielaj odczyt danych od mutacji i efektów ubocznych.
+- Waliduj dane wejściowe na granicy zaufania.
+- Utrzymuj spójne typy kontraktów API; nie maskuj błędów przez szerokie `any` lub puste catch.
+- Nie dodawaj abstrakcji tylko po to, aby skrócić pojedynczy fragment kodu.
+- Nie formatuj hurtowo całego repozytorium, jeśli zmiana dotyczy jednego modułu.
+
+### Komentarze
+
+Komentarz powinien wyjaśniać **dlaczego**, nie przepisywać kodu.
+
+Dodawaj komentarze przy:
+- regułach domenowych, których nie da się wywnioskować z nazwy;
+- ograniczeniach kompatybilności i obejściach;
+- nietrywialnych warunkach brzegowych, kolejności operacji i blokadach;
+- granicach bezpieczeństwa, uprawnieniach i skutkach ubocznych;
+- zadaniach cron, strefach czasowych i ochronie przed podwójnym wykonaniem.
+
+Nie dodawaj komentarza do każdej linijki. Nie zostawiaj nieaktualnych komentarzy po zmianie logiki.
+
+### Dokumentowanie API
+
+Dla publicznych funkcji, serwerowych akcji i RPC dokumentuj:
+- cel i moduł domenowy;
+- parametry i kształt odpowiedzi;
+- wymagane role/tożsamość;
+- tabele odczytywane i modyfikowane;
+- skutki uboczne, transakcje i błędy;
+- wywołujące komponenty lub procesy w tle, jeśli są znane.
+
+## 8. Workflow każdej zmiany
+
+1. Sprawdź gałąź i commit bazowy.
+2. Określ zakres; nie mieszaj porządkowania dokumentacji z refaktoryzacją logiki.
+3. Przeczytaj moduł i wszystkie istotne wywołania/odbiorców zmienianego API.
+4. Wprowadź mały, odwracalny zestaw zmian na osobnej gałęzi.
+5. Dodaj lub popraw testy dla zachowania, które mogło się zmienić.
+6. Zaktualizuj dokumentację i komentarze.
+7. Uruchom:
+   - `bun run typecheck`
+   - `bun run lint`
+   - `bunx vitest run`
+   - `bun run build`
+8. W PR opisz: co zmieniono, czego celowo nie zmieniono, ryzyka, wyniki testów i ograniczenia walidacji.
+9. Nie scalaj i nie wdrażaj bez zgody właściciela.
+
+## 9. Czego nie robić bez zgody
+
+- produkcyjne migracje, `db push`, reset lub seed bazy;
+- usuwanie tabel, kolumn, funkcji, triggerów, polityk, cronów lub danych;
+- zmiany ról, RLS, grantów i `SECURITY DEFINER`;
+- deploy Cloudflare Worker/Pages lub Edge Functions;
+- zmiany DNS, domen, sekretów i zmiennych produkcyjnych;
+- odłączanie Lovable/starego backendu;
+- zmiany ekonomii, balansu gry i harmonogramów.
+
+## 10. Zgłaszanie niepewności
+
+Jeżeli kod, dokumentacja i środowisko nie są zgodne, opisz rozbieżność z dokładnymi ścieżkami/nazwami obiektów. Nie zgaduj. Preferuj odczyt i test na środowisku nieprodukcyjnym zamiast naprawy „na ślepo”.
