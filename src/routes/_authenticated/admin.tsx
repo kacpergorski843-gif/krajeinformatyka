@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { AdminContentStudio } from "@/components/admin/AdminContentStudio";
 import { AdminAppUiEditor } from "@/components/admin/AdminAppUiEditor";
-import { useServerFn } from "@tanstack/react-start";
+import { AdminDataExportButton } from "@/components/admin/AdminDataExportButton";
+import { AdminKpis } from "@/components/admin/AdminKpis";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDeferredValue, useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -24,7 +26,6 @@ import {
   Shield,
   ShieldAlert,
   ShoppingCart,
-  Truck,
   Trash2,
   UserCog,
   Users,
@@ -37,7 +38,6 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { FlagImagePicker } from "@/components/FlagImagePicker";
 import { supabase } from "@/integrations/supabase/client";
 import { deletePlayerAccount, getMaintenanceMode, setMaintenanceMode } from "@/lib/admin.functions";
-import { exportApplicationData } from "@/lib/admin-export.functions";
 
 import { Panel, SectionTitle } from "@/components/stat";
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +78,8 @@ import {
   strikesQuery,
   transactionsQuery,
 } from "@/lib/api";
+import { FIELD_LABELS, MILITARY_FIELDS, MILITARY_ICONS, RESOURCE_FIELDS, compareWholeNumbers, parseWholeNumber } from "@/lib/admin-types";
+import type { AdminActionRow, AdminUser, EconomyRun, FieldKey, TransactionRow } from "@/lib/admin-types";
 import type { CountryStats, MissileStrike, RegionWithSlots, ShopItem } from "@/lib/api";
 import {
   BUILDING_LABELS,
@@ -106,137 +108,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPanel,
 });
 
-type AdminUser = {
-  id: string;
-  email: string | null;
-  display_name: string | null;
-  country_id: string | null;
-  country_name: string | null;
-  role: "PLAYER" | "ADMIN" | "MAIN_ADMIN" | null;
-};
-
-type TransactionRow = {
-  id: string;
-  country_id: string | null;
-  kind: string;
-  label: string;
-  amount_kr: string;
-  created_at: string;
-  details?: Record<string, unknown>;
-};
-
-type AdminActionRow = {
-  id: string;
-  action: string;
-  created_at: string;
-  country_id: string | null;
-  details: Record<string, unknown>;
-};
-
-type EconomyRun = {
-  id: string;
-  run_date: string;
-  ran_at: string;
-  summary: Record<string, unknown>;
-};
-
-type FieldKey =
-  | "balance"
-  | "coal"
-  | "oil"
-  | "copper"
-  | "iron"
-  | "uranium"
-  | "aa_defense"
-  | "missile_1"
-  | "missile_2"
-  | "missile_3"
-  | "soldier_packs"
-  | "tank_packs";
-
-const FIELD_LABELS: Record<FieldKey, string> = {
-  balance: "Skarbiec",
-  coal: "Węgiel",
-  oil: "Ropa",
-  copper: "Miedź",
-  iron: "Żelazo",
-  uranium: "Uran",
-  aa_defense: "Obrona OPL",
-  missile_1: "Rakiety I",
-  missile_2: "Rakiety II",
-  missile_3: "Rakiety III",
-  soldier_packs: "Żołnierze",
-  tank_packs: "Czołgi",
-};
-
-const RESOURCE_FIELDS: FieldKey[] = ["coal", "oil", "copper", "iron", "uranium"];
-const MILITARY_FIELDS: FieldKey[] = ["soldier_packs", "tank_packs", "missile_1", "missile_2", "missile_3"];
-
-const MILITARY_ICONS: Record<string, typeof Shield> = {
-  soldier_packs: Users,
-  tank_packs: Truck,
-  aa_defense: Radar,
-  missile_1: Rocket,
-  missile_2: Rocket,
-  missile_3: Rocket,
-};
-
-function parseWholeNumber(value: unknown): bigint | null {
-  const raw = String(value ?? "").trim();
-  if (!/^\d+$/.test(raw)) return null;
-  try {
-    return big(raw);
-  } catch {
-    return null;
-  }
-}
-
-function compareWholeNumbers(a: string, b: string): number {
-  const left = parseWholeNumber(a) ?? 0n;
-  const right = parseWholeNumber(b) ?? 0n;
-  return left === right ? 0 : left > right ? 1 : -1;
-}
-
-
-type ApplicationExport = {
-  generated_at: string;
-  summary: {
-    countries_count: number;
-    total_balance_kr: string;
-    total_resources: Record<string, string>;
-    regions_count: number;
-    buildings_count: number;
-    buildings_by_type: Record<string, number>;
-    countries: {
-      id: string;
-      country: string;
-      balance_kr: string;
-      coal: string;
-      oil: string;
-      copper: string;
-      iron: string;
-      uranium: string;
-      regions_count: number;
-      buildings_count: number;
-      buildings: Record<string, number>;
-    }[];
-  };
-  tables: Record<string, unknown[]>;
-  errors: { table: string; message: string }[];
-  auth_users: unknown[];
-};
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
 
 function Update4Tools() {
   const { data: countries, isLoading: countriesLoading } = useQuery(countriesQuery);
@@ -892,19 +763,6 @@ function MaintenanceTab() {
   );
 }
 
-function AdminKpis() {
-  const countries = useQuery(countriesQuery);
-  const users = useQuery(adminUsersQuery);
-  const runs = useQuery(economyRunsQuery);
-  const userRows = (Array.isArray(users.data) ? users.data : []) as AdminUser[];
-  const latestRun = (runs.data ?? [])[0] as EconomyRun | undefined;
-  return <section className="grid min-w-0 gap-3 sm:grid-cols-3" aria-label="Najważniejsze wskaźniki">
-    <Kpi icon={<Building2 />} label="Państwa" value={String(countries.data?.length ?? 0)} hint="aktywnych rekordów" loading={countries.isLoading} />
-    <Kpi icon={<Users />} label="Gracze" value={String(userRows.length)} hint={`${userRows.filter((u) => u.country_id).length} z przypisanym państwem`} loading={users.isLoading} />
-    <CountdownKpi latestRun={latestRun} loading={runs.isLoading} />
-  </section>;
-}
-
 function useCycleCountdown() {
   const [countdown, setCountdown] = useState(() => timeToDailyCycle());
   useEffect(() => {
@@ -919,105 +777,8 @@ function CycleCountdown() {
   return <>{countdown}</>;
 }
 
-function CountdownKpi({ latestRun, loading }: { latestRun?: EconomyRun; loading: boolean }) {
-  const countdown = useCycleCountdown();
-  return <Kpi icon={<CalendarClock />} label="Cykl dobowy" value={countdown} hint={latestRun ? `Ostatni: ${dateTime(latestRun.ran_at)}` : "Brak wcześniejszych rozliczeń"} loading={loading} />;
-}
-
 function EconomyCountdownTab() {
   return <EconomyTab />;
-}
-
-
-function AdminDataExportButton() {
-  const exportData = useServerFn(exportApplicationData);
-  const [pending, setPending] = useState<"json" | "csv" | null>(null);
-
-  const getExport = async () => await exportData() as ApplicationExport;
-  const reportRows = (data: ApplicationExport) => {
-    const headers = [
-      "Państwo", "Saldo KR", "Węgiel", "Ropa", "Miedź", "Żelazo", "Uran",
-      "Liczba regionów", "Liczba budynków", "Budynki (typ: liczba)",
-    ];
-    const rows = data.summary.countries.map((country) => [
-      country.country,
-      country.balance_kr,
-      country.coal,
-      country.oil,
-      country.copper,
-      country.iron,
-      country.uranium,
-      String(country.regions_count),
-      String(country.buildings_count),
-      JSON.stringify(country.buildings),
-    ]);
-    const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
-    return [
-      ["Podsumowanie globalne"],
-      ["Liczba państw", String(data.summary.countries_count)],
-      ["Łączne saldo KR", data.summary.total_balance_kr],
-      ["Liczba regionów", String(data.summary.regions_count)],
-      ["Liczba budynków", String(data.summary.buildings_count)],
-      ["Zasoby łącznie", JSON.stringify(data.summary.total_resources)],
-      ["Budynki według typu", JSON.stringify(data.summary.buildings_by_type)],
-      [],
-      headers,
-      ...rows,
-    ].map((row) => row.map((value) => csvCell(String(value ?? ""))).join(";")).join("\r\n");
-  };
-
-  const handleExport = async (format: "json" | "csv") => {
-    setPending(format);
-    try {
-      const data = await getExport();
-      const date = new Date().toISOString().slice(0, 10);
-      if (format === "json") {
-        const blob = new Blob([JSON.stringify(data, null, 2)], {
-          type: "application/json;charset=utf-8",
-        });
-        downloadBlob(blob, `nation-dynamics-pelny-eksport-${date}.json`);
-      } else {
-        const blob = new Blob(["\\uFEFF", reportRows(data)], {
-          type: "text/csv;charset=utf-8",
-        });
-        downloadBlob(blob, `nation-dynamics-zestawienie-krajow-${date}.csv`);
-      }
-
-      if (data.errors.length) {
-        toast.error(`Eksport zawiera braki. Problemy: ${data.errors.map((item) => item.table).join(", ")}`);
-      } else if (format === "json") {
-        const rows = Object.values(data.tables).reduce((total, table) => total + table.length, 0);
-        toast.success(`Pobrano ${rows} rekordów z ${Object.keys(data.tables).length} tabel.`);
-      } else {
-        toast.success(`Pobrano zestawienie: ${data.summary.countries_count} państw, ${data.summary.regions_count} regionów i ${data.summary.buildings_count} budynków.`);
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Nie udało się przygotować eksportu danych");
-    } finally {
-      setPending(null);
-    }
-  };
-
-  return (
-    <div className="flex min-w-0 flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <p className="label-hud">KOPIA DANYCH APLIKACJI</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Pełny JSON bazy lub zestawienie CSV: KR, zasoby, regiony i budynki każdego państwa.
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <Button variant="outline" onClick={() => void handleExport("csv")} disabled={pending !== null}>
-          <FileDown />
-          {pending === "csv" ? "Pobieranie…" : "Zestawienie CSV"}
-        </Button>
-        <Button onClick={() => void handleExport("json")} disabled={pending !== null}>
-          <FileDown />
-          {pending === "json" ? "Pobieranie…" : "Wszystkie dane JSON"}
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function AdminTab({ value, icon, children }: { value: string; icon: ReactNode; children: ReactNode }) {
