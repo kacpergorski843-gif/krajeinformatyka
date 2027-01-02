@@ -1,7 +1,7 @@
 import { Radar, Rocket, Shield, Truck, Users } from "lucide-react";
 import { big } from "@/lib/format";
 
-type AdminUser = {
+export type AdminUser = {
   id: string;
   email: string | null;
   display_name: string | null;
@@ -10,7 +10,7 @@ type AdminUser = {
   role: "PLAYER" | "ADMIN" | "MAIN_ADMIN" | null;
 };
 
-type TransactionRow = {
+export type TransactionRow = {
   id: string;
   country_id: string | null;
   kind: string;
@@ -20,7 +20,7 @@ type TransactionRow = {
   details?: Record<string, unknown>;
 };
 
-type AdminActionRow = {
+export type AdminActionRow = {
   id: string;
   action: string;
   created_at: string;
@@ -28,14 +28,14 @@ type AdminActionRow = {
   details: Record<string, unknown>;
 };
 
-type EconomyRun = {
+export type EconomyRun = {
   id: string;
   run_date: string;
   ran_at: string;
   summary: Record<string, unknown>;
 };
 
-type FieldKey =
+export type FieldKey =
   | "balance"
   | "coal"
   | "oil"
@@ -49,7 +49,7 @@ type FieldKey =
   | "soldier_packs"
   | "tank_packs";
 
-const FIELD_LABELS: Record<FieldKey, string> = {
+export const FIELD_LABELS: Record<FieldKey, string> = {
   balance: "Skarbiec",
   coal: "Węgiel",
   oil: "Ropa",
@@ -64,10 +64,10 @@ const FIELD_LABELS: Record<FieldKey, string> = {
   tank_packs: "Czołgi",
 };
 
-const RESOURCE_FIELDS: FieldKey[] = ["coal", "oil", "copper", "iron", "uranium"];
-const MILITARY_FIELDS: FieldKey[] = ["soldier_packs", "tank_packs", "missile_1", "missile_2", "missile_3"];
+export const RESOURCE_FIELDS: FieldKey[] = ["coal", "oil", "copper", "iron", "uranium"];
+export const MILITARY_FIELDS: FieldKey[] = ["soldier_packs", "tank_packs", "missile_1", "missile_2", "missile_3"];
 
-const MILITARY_ICONS: Record<string, typeof Shield> = {
+export const MILITARY_ICONS: Record<string, typeof Shield> = {
   soldier_packs: Users,
   tank_packs: Truck,
   aa_defense: Radar,
@@ -76,7 +76,7 @@ const MILITARY_ICONS: Record<string, typeof Shield> = {
   missile_3: Rocket,
 };
 
-function parseWholeNumber(value: unknown): bigint | null {
+export function parseWholeNumber(value: unknown): bigint | null {
   const raw = String(value ?? "").trim();
   if (!/^\d+$/.test(raw)) return null;
   try {
@@ -86,14 +86,14 @@ function parseWholeNumber(value: unknown): bigint | null {
   }
 }
 
-function compareWholeNumbers(a: string, b: string): number {
+export function compareWholeNumbers(a: string, b: string): number {
   const left = parseWholeNumber(a) ?? 0n;
   const right = parseWholeNumber(b) ?? 0n;
   return left === right ? 0 : left > right ? 1 : -1;
 }
 
 
-type ApplicationExport = {
+export type ApplicationExport = {
   generated_at: string;
   summary: {
     countries_count: number;
