@@ -227,7 +227,6 @@ export interface FileRouteTypes {
     | '/_authenticated/sklep'
     | '/_authenticated/swiat'
     | '/_authenticated/transfer'
-    | '/_authenticated/umowy'
     | '/_authenticated/winter-fest'
     | '/_authenticated/strony/$slug'
     | '/api/app-version'
@@ -340,10 +339,6 @@ declare module '@tanstack/react-router' {
       path: '/transfer'
       fullPath: '/transfer'
       preLoaderRoute: typeof AuthenticatedTransferRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/umowy': {
-      id: '/_authenticated/umowy'
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/winter-fest': {
