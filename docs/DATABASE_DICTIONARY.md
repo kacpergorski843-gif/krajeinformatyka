@@ -51,18 +51,6 @@
 - **Opis:** Dziennik aktualizacji aplikacji.
 - **Kolumny:** id (uuid), source (text), actor_id (uuid), actor_label (text), summary (text), details (jsonb), created_at (timestamp with time zone)
 
-### `bilateral_agreement_runs`
-
-- **Moduł:** Rynek i umowy.
-- **Opis:** Rejestr wykonań umów; dalsza weryfikacja zależności harmonogramu jest wymagana.
-- **Kolumny:** id (uuid), agreement_id (uuid), run_date (date), status (text), created_at (timestamp with time zone)
-
-### `bilateral_agreements`
-
-- **Moduł:** Rynek i umowy.
-- **Opis:** Umowy dwustronne między państwami; mechanika jest używana przez aplikację.
-- **Kolumny:** id (uuid), country_a_id (uuid), country_b_id (uuid), a_resource (text), a_amount (numeric), b_resource (text), b_amount (numeric), interval_days (integer), next_run_date (date), ends_at (date), status (text), created_by (uuid), cancelled_by (uuid), cancelled_at (timestamp with time zone), created_at (timestamp with time zone), a_balance (numeric), a_coal (numeric), a_oil (numeric), a_copper (numeric), a_iron (numeric), a_uranium (numeric), b_balance (numeric), b_coal (numeric), b_oil (numeric), b_copper (numeric), b_iron (numeric), b_uranium (numeric)
-
 ### `countries`
 
 - **Moduł:** Stan podstawowy gry.
@@ -101,25 +89,25 @@
 
 ### `market_audit_events`
 
-- **Moduł:** Rynek i umowy.
+- **Moduł:** Rynek.
 - **Opis:** Zdarzenia audytowe rynku.
 - **Kolumny:** id (bigint), offer_id (uuid), negotiation_id (uuid), event_type (text), actor_country_id (uuid), counterparty_country_id (uuid), resource (text), quantity (numeric), total_price (numeric), details (jsonb), created_at (timestamp with time zone)
 
 ### `market_negotiations`
 
-- **Moduł:** Rynek i umowy.
+- **Moduł:** Rynek.
 - **Opis:** Dane negocjacji rynkowych; występują odwołania w kodzie.
 - **Kolumny:** id (uuid), offer_id (uuid), buyer_country_id (uuid), quantity (numeric), unit_price (numeric), last_offer_by (text), status (text), expires_at (timestamp with time zone), created_at (timestamp with time zone), updated_at (timestamp with time zone), total_price (numeric)
 
 ### `market_offers`
 
-- **Moduł:** Rynek i umowy.
+- **Moduł:** Rynek.
 - **Opis:** Oferty na rynku gry; wykorzystywane przez aplikację.
 - **Kolumny:** id (uuid), seller_country_id (uuid), resource (text), quantity_total (numeric), quantity_remaining (numeric), unit_price (numeric), created_at (timestamp with time zone), expires_at (timestamp with time zone), status (text), total_price_remaining (numeric)
 
 ### `market_sales`
 
-- **Moduł:** Rynek i umowy.
+- **Moduł:** Rynek.
 - **Opis:** Historia sprzedaży na rynku.
 - **Kolumny:** id (uuid), offer_id (uuid), seller_country_id (uuid), buyer_country_id (uuid), resource (text), quantity (numeric), unit_price (numeric), total_price (numeric), created_at (timestamp with time zone)
 

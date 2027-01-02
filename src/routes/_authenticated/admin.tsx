@@ -660,7 +660,6 @@ const MAINTENANCE_PAGES = [
   { path: "/masterki", label: "Masterki" },
   { path: "/arsenal", label: "Arsenał" },
   { path: "/transfer", label: "Transfer" },
-  { path: "/umowy", label: "Umowy" },
 ] as const;
 
 const HIDEABLE_APPS = [
