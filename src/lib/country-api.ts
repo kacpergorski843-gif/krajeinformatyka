@@ -1,3 +1,9 @@
+async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>) {
+  const { data, error } = await p;
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
