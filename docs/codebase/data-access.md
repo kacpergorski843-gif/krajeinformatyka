@@ -2,7 +2,7 @@
 
 ## Odpowiedzialność
 
-`src/lib/api.ts` jest współdzieloną warstwą zapytań i mutacji używanych przez UI. Łączy TanStack Query z klientem Supabase i udostępnia typy odpowiedzi, query options, wywołania RPC oraz normalizację danych.
+`src/lib/api.ts` pozostaje kompatybilnym, współdzielonym punktem importu query options i typów używanych przez UI. Moduł rynku został wydzielony do `src/lib/market-api.ts`, a jego eksporty są nadal re-eksportowane z `api.ts`. Oba moduły łączą TanStack Query z klientem Supabase.
 
 ## Kluczowe elementy
 
