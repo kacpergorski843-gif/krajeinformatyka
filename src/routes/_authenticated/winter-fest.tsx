@@ -77,6 +77,7 @@ function WinterFest() {
   const [placingInventoryId,setPlacingInventoryId]=useState("");
   const [placementRegionId,setPlacementRegionId]=useState("");
   const [giftRecipientCountryId,setGiftRecipientCountryId]=useState("");
+  const [giftCountryPickerOpen, setGiftCountryPickerOpen] = useState(false);
 
   const wallet = useQuery({
     queryKey: ["winter_wallet", me?.userId],
@@ -660,7 +661,18 @@ function WinterFest() {
     return <article key={m.id} className="rounded-2xl border border-border/70 bg-card p-4">
       <div className="min-w-0"><h3 className="font-semibold">{m.title}</h3><p className="mt-1 text-sm text-muted-foreground">{m.description}</p></div>
       <p className="mt-3 text-xs text-muted-foreground">Nagroda: {m.snowflakes_reward} ❄️ · {m.candy_reward} <img src="/winter-candy.svg" alt="" aria-hidden="true" className="inline-block h-4 w-4 align-[-3px]" /></p>
-      {m.id === "daily_gift" ? <div className="mt-3 space-y-2">{!approved ? <><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><select id="winter-gift-country" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={giftRecipientCountryId} onChange={(e) => setGiftRecipientCountryId(e.target.value)}><option value="">Wybierz kraj</option>{(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <option key={country.id} value={country.id}>{country.flag ? country.flag + " " : ""}{country.name}</option>)}</select><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : "Wyślij prezent"}</Button></> : <Button className="w-full" variant={claimed ? "outline" : "default"} disabled={claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano nagrodę" : "Odbierz nagrodę"}</Button>}</div> : m.id === "permanent_country_quiz" ? (
+      {m.id === "daily_gift" ? <div className="mt-3 space-y-2">{!approved ? <><label className="text-sm font-medium" htmlFor="winter-gift-country">Wybierz kraj, do którego wysłać prezent</label><div className="relative">
+                <button id="winter-gift-country" type="button" aria-haspopup="listbox" aria-expanded={giftCountryPickerOpen} onClick={() => setGiftCountryPickerOpen((open) => !open)} className="flex min-h-11 w-full items-center gap-3 rounded-md border border-input bg-background px-3 py-2 text-left text-sm">
+                  {(() => { const selected = (countriesForGift.data ?? []).find((country) => country.id === giftRecipientCountryId); return selected ? <>{selected.flag?.startsWith("http") ? <img src={selected.flag} alt="" className="h-5 w-7 shrink-0 rounded-sm object-cover" loading="lazy" /> : selected.flag ? <span className="shrink-0 text-lg">{selected.flag}</span> : <span className="h-5 w-7 shrink-0 rounded-sm bg-muted" />}<span className="min-w-0 flex-1 truncate">{selected.name}</span></> : <span className="flex-1 text-muted-foreground">Wybierz kraj</span>; })()}
+                  <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${giftCountryPickerOpen ? "rotate-90" : ""}`} />
+                </button>
+                {giftCountryPickerOpen ? <div role="listbox" aria-labelledby="winter-gift-country" className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-lg">
+                  {(countriesForGift.data ?? []).filter((country) => country.id !== me?.countryId).map((country) => <button key={country.id} type="button" role="option" aria-selected={giftRecipientCountryId === country.id} onClick={() => { setGiftRecipientCountryId(country.id); setGiftCountryPickerOpen(false); }} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-accent ${giftRecipientCountryId === country.id ? "bg-accent" : ""}`}>
+                    {country.flag?.startsWith("http") ? <img src={country.flag} alt="" className="h-5 w-7 shrink-0 rounded-sm object-cover" loading="lazy" /> : country.flag ? <span className="shrink-0 text-lg">{country.flag}</span> : <span className="h-5 w-7 shrink-0 rounded-sm bg-muted" />}
+                    <span className="min-w-0 truncate">{country.name}</span>
+                  </button>)}
+                </div> : null}
+              </div><Button className="w-full" disabled={!giftRecipientCountryId || sendCountryGift.isPending} onClick={() => sendCountryGift.mutate()}>{sendCountryGift.isPending ? "Wysyłanie…" : "Wyślij prezent"}</Button></> : <Button className="w-full" variant={claimed ? "outline" : "default"} disabled={claimed || claimMission.isPending} onClick={() => claimMission.mutate(m.id)}>{claimed ? "Odebrano nagrodę" : "Odbierz nagrodę"}</Button>}</div> : m.id === "permanent_country_quiz" ? (
         missionCompletion(m) ? (
           <p className="mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-3 text-center text-sm font-medium text-muted-foreground">Wróć po kolejny quiz jutro</p>
         ) : (
