@@ -58,7 +58,7 @@ DO $review$
 DECLARE v_definition text;
   v_old_decl text := 'DECLARE v_id uuid;';
   v_new_decl text := 'DECLARE v_id uuid; v_country_id uuid;';
-  v_old_check text := E'  IF EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND country_id IS NOT NULL) THEN\n    RAISE EXCEPTION ''Masz już przypisane państwo'';\n  END IF;';
+  v_old_check text := E'  IF EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND country_id IS NOT NULL) THEN\n    RAISE EXCEPTION ''Masz już przypisane państwo''; END IF;';
   v_new_check text := E'  SELECT country_id INTO v_country_id\n  FROM public.profiles WHERE id = auth.uid() FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION ''Nie znaleziono profilu''; END IF;\n  IF v_country_id IS NOT NULL THEN\n    RAISE EXCEPTION ''Masz już przypisane państwo'';\n  END IF;';
 BEGIN
   SELECT pg_get_functiondef('public.suggest_country(text,text)'::regprocedure)
