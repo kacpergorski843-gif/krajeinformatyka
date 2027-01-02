@@ -6,8 +6,6 @@ const EXPORT_TABLES = [
   "admin_actions",
   "app_maintenance_mode",
   "app_update_log",
-  "bilateral_agreement_runs",
-  "bilateral_agreements",
   "countries",
   "country_suggestions",
   "economy_bonuses",
