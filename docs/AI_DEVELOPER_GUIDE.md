@@ -6,10 +6,10 @@ Ten dokument jest punktem wejścia do pracy nad KrajeInformatyka. Ma umożliwić
 
 - Repozytorium: `kacpergorski843-gif/krajeinformatyka`.
 - Główna gałąź: `main`.
-- Docelowy projekt Supabase w trakcie migracji: `okgmokxndszzsugqlypm`.
-- Projekt jest przenoszony z wcześniejszego środowiska Lovable i starego backendu do układu GitHub + Cloudflare + Supabase.
-- Migracja jest procesem, a nie dowodem, że wszystkie historyczne integracje zostały już wyłączone. Nie usuwaj ich bez potwierdzenia.
-- Stare dokumenty, komentarze i pliki konfiguracyjne mogą opisywać poprzedni stan. Sprawdzaj aktualny kod, sekrety środowiska (bez odczytywania ich wartości) i stan usług.
+- Aktywny projekt Supabase aplikacji: `okgmokxndszzsugqlypm`.
+- Repozytorium i domyślna konfiguracja aplikacji wskazują na projekt docelowy; poprzedni projekt Lovable (`kbcofzdboyzgsquvtzfq`) nie jest już domyślnym backendem.
+- Przy wdrożeniach sprawdzaj, czy build-time `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` oraz serwerowe `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` wskazują na ten sam projekt. Nie odczytuj ani nie loguj sekretów.
+- Historyczne migracje i dokumenty mogą opisywać poprzedni stan. Nie uruchamiaj ich automatycznie.
 
 ## 2. Kolejność czytania
 
