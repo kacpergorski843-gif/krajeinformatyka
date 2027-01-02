@@ -77,7 +77,7 @@ import {
   strikesQuery,
   transactionsQuery,
 } from "@/lib/api";
-import { FIELD_LABELS, MILITARY_FIELDS, MILITARY_ICONS, RESOURCE_FIELDS, compareWholeNumbers } from "@/lib/admin-types";
+import { FIELD_LABELS, MILITARY_FIELDS, MILITARY_ICONS, RESOURCE_FIELDS, compareWholeNumbers, parseWholeNumber } from "@/lib/admin-types";
 import type { AdminActionRow, AdminUser, ApplicationExport, EconomyRun, FieldKey, TransactionRow } from "@/lib/admin-types";
 import type { CountryStats, MissileStrike, RegionWithSlots, ShopItem } from "@/lib/api";
 import {
