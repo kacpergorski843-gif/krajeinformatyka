@@ -19,7 +19,7 @@ Ten katalog opisuje **kod aplikacji** (React, TanStack Start, TanStack Router, T
 | Powłoka aplikacji | `src/routes/__root.tsx` | HTML shell, provider React Query, obsługa błędów i globalne elementy UI |
 | Routing | `src/routes/README.md`, `src/routes/` | Trasy TanStack Router, layouty i granice dostępu |
 | Sesja i dostęp | `src/routes/_authenticated/route.tsx`, `src/integrations/supabase/` | Weryfikacja użytkownika, kontekst sesji i ochrona tras |
-| Dostęp do danych | `src/lib/api.ts`, `src/lib/market-api.ts` | Wspólne query options oraz wydzielone zapytania i kontrakty rynku |
+| Dostęp do danych | `src/lib/api.ts`, `src/lib/market-api.ts`, `src/lib/region-api.ts` | Wspólne query options oraz wydzielone zapytania rynku i regionów |
 | Funkcje serwerowe | `src/lib/*.functions.ts` | Operacje wykonywane po stronie serwera; autoryzacja musi być weryfikowana serwerowo |
 | Administracja | `src/routes/_authenticated/admin.tsx`, `src/components/admin/`, `src/lib/admin*.functions.ts` | Panel administracyjny, narzędzia i operacje administracyjne |
 | Państwa i sugestie | `src/components/CountrySuggestions.tsx`, `src/lib/api.ts` | Zgłaszanie i moderacja propozycji państw oraz odświeżanie danych |
