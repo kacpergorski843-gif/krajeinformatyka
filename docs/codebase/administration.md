@@ -5,6 +5,7 @@
 - `src/routes/_authenticated/admin.tsx` — główna trasa panelu administracyjnego.
 - `src/components/admin/AdminContentStudio.tsx` — edycja treści administracyjnych.
 - `src/components/admin/AdminAppUiEditor.tsx` — ustawienia UI aplikacji.
+- `src/components/admin/AdminDataExportButton.tsx` — pobieranie pełnego eksportu JSON i zestawienia CSV.
 - `src/components/CountrySuggestions.tsx` — widok propozycji państw dla gracza oraz zakładka moderacji.
 - `src/lib/admin-types.ts` — wspólne typy danych administracyjnych, definicje pól zasobów/wojska i pomocnicze porównywanie liczb całkowitych.\n- `src/lib/admin.functions.ts` — funkcje serwerowe związane z administracją.
 - `src/lib/admin-export.functions.ts` — eksport danych aplikacji.
@@ -18,7 +19,7 @@ Panel agreguje dane o użytkownikach, państwach, regionach, sklepie, transakcja
 - Weryfikuj role w funkcji serwerowej / bazie, nie na podstawie stanu komponentu.
 - Operacje destrukcyjne muszą zachować istniejące potwierdzenia, audyt i walidację.
 - Nie zmieniaj payloadów RPC ani kolejności invalidation przy czyszczeniu JSX.
-- Eksport danych i usuwanie kont wymagają osobnego przeglądu prywatności, uprawnień i atomowości.
+- Eksport danych i usuwanie kont wymagają osobnego przeglądu prywatności, uprawnień i atomowości. Komponent eksportu pozostaje cienką warstwą UI; właściwe pobranie danych nadal wykonuje `admin-export.functions.ts`.
 
 ## Dług techniczny
 
