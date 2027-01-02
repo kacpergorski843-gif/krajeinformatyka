@@ -17,7 +17,7 @@ Supabase jest wspólną warstwą danych i transakcji gry. Moduły są granicami 
 | `military` | `missile_strikes` | Operacje rakietowe i ich zapis |
 | `market` | `market_offers`, `market_negotiations`, `market_sales`, `market_audit_events` | Oferty, negocjacje, sprzedaż i audyt rynku |
 | `shop` | `shop_items` | Katalog sklepu; wykonanie zakupu może delegować do ekonomii/wojska |
-| `activity` | `player_activity` | Ślad aktywności gracza |
+| `activity` | `player_activity` | Heartbeat zalogowanych graczy i sygnał ostatniej aktywności |
 | `events` | wszystkie `winter_fest_*` | Stan wydarzenia, misje, quizy, nagrody, ekwipunek, tytuły i ranking |
 | `administration` | `user_roles`, `admin_actions`, `admin_content_pages`, `app_maintenance_mode`, `app_ui_settings`, `app_update_log`, `main_admin_test_sessions` | Role, panel, treści, ustawienia, testowy kontekst, audyt i tryb konserwacji |
 | `ai_advisor` | `ai_advisor_conversations`, `ai_advisor_memory` | Rozmowy i pamięć doradcy |
@@ -69,7 +69,7 @@ Liczby są migawką odczytu, a nie stałymi projektu. Nie należy porównywać i
 | `territory` | Szczegółowa dokumentacja regionów, slotów, okupacji, RLS i RPC — patrz [territory.md](modules/territory.md) |
 | `military` | Szczegółowa dokumentacja arsenału, OPL, historii ataków i RPC — patrz [military.md](modules/military.md) |
 | `market` | Szczegółowa dokumentacja ofert, negocjacji, sprzedaży, audytu, RLS, RPC i cron — patrz [market.md](modules/market.md) |
-| `events` | Szczegółowa mapa Winter Fest: tabele, RLS, RPC, triggery, ledger i zależności — patrz [events.md](modules/events.md) |
+| `activity` | Szczegółowa dokumentacja heartbeatów, RLS, RPC i zależności ekonomicznych — patrz [activity.md](modules/activity.md) |\n| `events` | Szczegółowa mapa Winter Fest: tabele, RLS, RPC, triggery, ledger i zależności — patrz [events.md](modules/events.md) |
 | `administration` | Panel, role, uprzywilejowane RPC, audyt, konserwacja, eksport i bezpieczeństwo — patrz [administration.md](modules/administration.md) |
 | Pozostałe moduły | Przypisanie tabel wykonane; pełne opisy obiektów do opracowania |
 | Pełny katalog ACL funkcji | Do opracowania dla wszystkich 148 sygnatur |
