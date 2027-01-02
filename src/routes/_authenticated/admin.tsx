@@ -763,6 +763,24 @@ function MaintenanceTab() {
   );
 }
 
+function useCycleCountdown() {
+  const [countdown, setCountdown] = useState(() => timeToDailyCycle());
+  useEffect(() => {
+    const timer = window.setInterval(() => setCountdown(timeToDailyCycle()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return countdown;
+}
+
+function CycleCountdown() {
+  const countdown = useCycleCountdown();
+  return <>{countdown}</>;
+}
+
+function EconomyCountdownTab() {
+  return <EconomyTab />;
+}
+
 function AdminTab({ value, icon, children }: { value: string; icon: ReactNode; children: ReactNode }) {
   return (
     <TabsTrigger value={value} className="gap-2 rounded-sm py-2.5 data-[state=active]:bg-secondary data-[state=active]:text-primary [&_svg]:size-4">
