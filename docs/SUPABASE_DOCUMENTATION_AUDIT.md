@@ -24,7 +24,6 @@ Plik `docs/DATABASE_DICTIONARY.md` zawiera listę 58 tabel bazowych, kolumny i t
 Szczególnie dobrze rozpoznane obszary:
 - stan gry: `countries`, `profiles`, `regions`, `region_slots`, `user_roles`;
 - ekonomia i administracja: `economy_bonuses`, `economy_runs`, `transactions`, `admin_actions`;
-- rynek i umowy: `market_offers`, `market_sales`, `market_negotiations`, `market_audit_events`, `bilateral_agreements`, `bilateral_agreement_runs`;
 - aktywność i działania wojskowe: `player_activity`, `missile_strikes`, `region_occupations`;
 - Winter Fest: tabele z prefiksem `winter_fest_`.
 
@@ -36,7 +35,6 @@ Szczególnie dobrze rozpoznane obszary:
 | Tożsamość i dostęp | `profiles`, `user_roles`, `device_account_bindings`, `main_admin_test_sessions` | profile i role rozpoznane; powiązania urządzeń wymagają potwierdzenia dokładnej reguły |
 | Rdzeń gry | `countries`, `regions`, `region_slots`, `region_occupations`, `country_suggestions` | główne obiekty rozpoznane; szczegóły historii okupacji i statusów sugestii do uzupełnienia |
 | Ekonomia | `economy_bonuses`, `economy_runs`, `transactions`, `shop_items` | przeznaczenie ogólne rozpoznane; jednostki, wartości statusów i formaty JSON wymagają słowników |
-| Rynek i umowy | `market_*`, `bilateral_agreements`, `bilateral_agreement_runs` | przeznaczenie ogólne rozpoznane; stany i reguły rozliczeń wymagają opisania |
 | Działania wojskowe | `missile_strikes` i dane obrony/regionów | rejestr uderzeń rozpoznany; wartości `result`, `missile_code` i format `destroyed` wymagają słownika |
 | AI advisor | `ai_advisor_conversations`, `ai_advisor_memory` | nazwy wskazują rozmowy i pamięć doradcy; zakres przechowywania i cykl życia wymagają sprawdzenia kodu |
 | Winter Fest | wszystkie tabele `winter_fest_*` | moduł i główne podobszary rozpoznane; szczegóły nagród, walut, misji, quizów i efektów opisane niżej na poziomie funkcji |
@@ -56,7 +54,6 @@ Funkcje rozpoznane po definicjach:
 - `admin_create_country_for_user` — tworzy/przypisuje państwo dla wskazanego użytkownika.
 - `admin_create_region`, `admin_delete_region`, `admin_delete_country` — operacje administracyjne na regionach i państwach.
 - `admin_occupy_region`, `admin_revert_region_occupation` — administracyjne zajęcie regionu i cofnięcie ostatniej okupacji.
-- `admin_create_bilateral_agreement`, `admin_create_bilateral_agreement_v2`, `admin_cancel_bilateral_agreement` — zarządzanie umowami dwustronnymi; warianty tworzenia mają różne modele parametrów.
 - `admin_review_country_suggestion` — rozpatruje sugestię państwa.
 - `admin_grant_building` — przyznaje budynki w slotach.
 - `admin_start_income_bonus`, `admin_remove_income_bonus`, `admin_list_active_income_bonuses` — administracja bonusami dochodu.
@@ -102,7 +99,6 @@ Pozostałe funkcje z rodziny `admin_*` należy opisywać po analizie całej defi
 - `market_is_offer_seller` — pomocniczo sprawdza sprzedawcę oferty.
 - `market_audit_offer_event`, `market_audit_sale_event`, `market_audit_negotiation_event` — funkcje triggerów rejestrujące zdarzenia audytowe rynku.
 - `transfer_resource`, `transfer_military` — transfer zasobów i transfer wojskowy między państwami.
-- `run_bilateral_agreements` — realizuje należne wykonania umów dwustronnych.
 - `reverse_last_daily_economy` — odwraca ostatni cykl ekonomiczny; operacja administracyjna wymagająca ostrożności.
 
 ### Ekonomia
@@ -141,7 +137,6 @@ Powyższe grupowanie nie jest kompletną specyfikacją zasad eventu. Warunki cza
 5. Udokumentować wartości enumów i pól tekstowych używanych jako status/type/kind/action.
 6. Opisać kontrakty JSON/JSONB: `details`, `metadata`, `settings`, `blocks`, `result`, `destroyed` itp.
 7. Dodać mapę: tabela → funkcje SQL → triggery → polityki RLS → wywołania aplikacji.
-8. Weryfikować funkcje o podobnych nazwach i wersjach, np. `admin_create_bilateral_agreement` i `_v2`, `market_buy` i `market_buy_total`, `winter_fest_purchase` z dwiema sygnaturami. Nie oznaczać ich jako duplikatów bez porównania zachowania i użycia.
 
 ## 6. Obserwacje wymagające dalszego przeglądu (nie są automatycznie błędami)
 
