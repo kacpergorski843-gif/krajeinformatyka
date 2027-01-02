@@ -3,7 +3,7 @@
 > Snapshot tabel bazowych docelowej bazy Supabase `okgm...`, odczyt tylko do odczytu.
 
 ## Zakres
-- Tabele bazowe: **58**.
+- Tabele bazowe: **56** (po usunięciu modułu AI Advisor).
 - Widoki nie są tabelami bazowymi i nie są uwzględnione w tej liście.
 - Kolumny podano w kolejności z katalogu `information_schema`; typy są typami SQL.
 - Opisy biznesowe są podane wyłącznie tam, gdzie istnieje potwierdzenie w kodzie lub dokumentacji. W pozostałych przypadkach opis oznaczono jako wymagający weryfikacji.
@@ -20,18 +20,6 @@
 - **Moduł:** Moduł do potwierdzenia.
 - **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
 - **Kolumny:** id (uuid), scope_type (text), scope_id (text), slug (text), title (text), description (text), status (text), access_level (text), sort_order (integer), blocks (jsonb), created_by (uuid), updated_by (uuid), created_at (timestamp with time zone), updated_at (timestamp with time zone)
-
-### `ai_advisor_conversations`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** id (uuid), user_id (uuid), country_id (uuid), role (text), content (text), created_at (timestamp with time zone)
-
-### `ai_advisor_memory`
-
-- **Moduł:** Moduł do potwierdzenia.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
-- **Kolumny:** id (uuid), user_id (uuid), country_id (uuid), memory (text), created_at (timestamp with time zone)
 
 ### `app_maintenance_mode`
 
