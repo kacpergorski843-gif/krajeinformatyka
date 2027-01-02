@@ -133,152 +133,6 @@ export type Database = {
         }
         Relationships: []
       }
-        Row: {
-          a_amount: number | null
-          a_balance: number
-          a_coal: number
-          a_copper: number
-          a_iron: number
-          a_oil: number
-          a_resource: string | null
-          a_uranium: number
-          b_amount: number | null
-          b_balance: number
-          b_coal: number
-          b_copper: number
-          b_iron: number
-          b_oil: number
-          b_resource: string | null
-          b_uranium: number
-          cancelled_at: string | null
-          cancelled_by: string | null
-          country_a_id: string
-          country_b_id: string
-          created_at: string
-          created_by: string | null
-          ends_at: string
-          id: string
-          interval_days: number
-          next_run_date: string
-          status: string
-        }
-        Insert: {
-          a_amount?: number | null
-          a_balance?: number
-          a_coal?: number
-          a_copper?: number
-          a_iron?: number
-          a_oil?: number
-          a_resource?: string | null
-          a_uranium?: number
-          b_amount?: number | null
-          b_balance?: number
-          b_coal?: number
-          b_copper?: number
-          b_iron?: number
-          b_oil?: number
-          b_resource?: string | null
-          b_uranium?: number
-          cancelled_at?: string | null
-          cancelled_by?: string | null
-          country_a_id: string
-          country_b_id: string
-          created_at?: string
-          created_by?: string | null
-          ends_at: string
-          id?: string
-          interval_days: number
-          next_run_date: string
-          status?: string
-        }
-        Update: {
-          a_amount?: number | null
-          a_balance?: number
-          a_coal?: number
-          a_copper?: number
-          a_iron?: number
-          a_oil?: number
-          a_resource?: string | null
-          a_uranium?: number
-          b_amount?: number | null
-          b_balance?: number
-          b_coal?: number
-          b_copper?: number
-          b_iron?: number
-          b_oil?: number
-          b_resource?: string | null
-          b_uranium?: number
-          cancelled_at?: string | null
-          cancelled_by?: string | null
-          country_a_id?: string
-          country_b_id?: string
-          created_at?: string
-          created_by?: string | null
-          ends_at?: string
-          id?: string
-          interval_days?: number
-          next_run_date?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bilateral_agreements_country_a_id_fkey"
-            columns: ["country_a_id"]
-            isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_a_id_fkey"
-            columns: ["country_a_id"]
-            isOneToOne: false
-            referencedRelation: "country_stats"
-            referencedColumns: ["country_id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_a_id_fkey"
-            columns: ["country_a_id"]
-            isOneToOne: false
-            referencedRelation: "public_ranking"
-            referencedColumns: ["country_id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_a_id_fkey"
-            columns: ["country_a_id"]
-            isOneToOne: false
-            referencedRelation: "world_country_stats"
-            referencedColumns: ["country_id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_b_id_fkey"
-            columns: ["country_b_id"]
-            isOneToOne: false
-            referencedRelation: "countries"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_b_id_fkey"
-            columns: ["country_b_id"]
-            isOneToOne: false
-            referencedRelation: "country_stats"
-            referencedColumns: ["country_id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_b_id_fkey"
-            columns: ["country_b_id"]
-            isOneToOne: false
-            referencedRelation: "public_ranking"
-            referencedColumns: ["country_id"]
-          },
-          {
-            foreignKeyName: "bilateral_agreements_country_b_id_fkey"
-            columns: ["country_b_id"]
-            isOneToOne: false
-            referencedRelation: "world_country_stats"
-            referencedColumns: ["country_id"]
-          },
-        ]
-      }
       countries: {
         Row: {
           aa_defense: number
@@ -1479,9 +1333,44 @@ export type Database = {
         Args: { p_country_id: string; p_user_id: string }
         Returns: Json
       }
-
-
-
+      admin_cancel_bilateral_agreement: {
+        Args: { p_agreement_id: string }
+        Returns: Json
+      }
+      admin_create_bilateral_agreement: {
+        Args: {
+          p_a_amount: number
+          p_a_resource: string
+          p_b_amount: number
+          p_b_resource: string
+          p_country_a_id: string
+          p_country_b_id: string
+          p_ends_at: string
+          p_interval_days: number
+        }
+        Returns: string
+      }
+      admin_create_bilateral_agreement_v2: {
+        Args: {
+          p_a_balance: number
+          p_a_coal: number
+          p_a_copper: number
+          p_a_iron: number
+          p_a_oil: number
+          p_a_uranium: number
+          p_b_balance: number
+          p_b_coal: number
+          p_b_copper: number
+          p_b_iron: number
+          p_b_oil: number
+          p_b_uranium: number
+          p_country_a_id: string
+          p_country_b_id: string
+          p_ends_at: string
+          p_interval_days: number
+        }
+        Returns: string
+      }
       admin_create_country: {
         Args: { p_flag?: string; p_name: string }
         Returns: string
@@ -1673,7 +1562,14 @@ export type Database = {
         Returns: Json
       }
       reverse_last_daily_economy: { Args: never; Returns: Json }
-
+      run_daily_economy: { Args: { p_run_date?: string }; Returns: Json }
+      set_user_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: Json
+      }
       suggest_country: {
         Args: { p_name: string; p_note?: string }
         Returns: string
