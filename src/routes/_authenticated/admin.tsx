@@ -1028,7 +1028,7 @@ function CountryDashboard({ country, users, onClose }: { country: CountryStats |
   const countryStrikes = (strikes.data ?? []).filter((strike) => strike.attacker_country_id === country.country_id || strike.defender_country_id === country.country_id);
 
   return (
-    <Dialog open={!!country} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={!!country} modal={false} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="admin-dialog flex max-h-[94dvh] w-[calc(100%-1rem)] max-w-5xl min-w-0 flex-col gap-0 overflow-hidden p-0 sm:w-[calc(100%-2rem)]">
         <div className="border-b border-border bg-secondary/30 p-4 pr-12 sm:p-5 sm:pr-12">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
