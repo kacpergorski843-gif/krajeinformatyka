@@ -17,11 +17,8 @@ Projekt: `okgmokxndszzsugqlypm`. Dane sygnatur, typów zwracanych, języka, SECU
 | `active_income_bonus()` | Zwraca JSONB z najwcześniej kończącym się aktywnym bonusem ekonomicznym lub obiekt z zerowym bonusem. SECURITY DEFINER, pusty search_path, EXECUTE dla anon i authenticated. |
 | `admin_adjust_country(uuid,jsonb,text)` | Zmienia whitelistę pól państwa, pomija `aa_defense`, synchronizuje AA i zapisuje różnicę w `admin_actions` oraz `transactions`. Wymaga administratora i respektuje blokadę rozgrywki. |
 | `admin_assign_country(uuid,uuid)` | Przypisuje państwo do profilu użytkownika i zapisuje działanie administracyjne; sprawdza administratora i blokadę rozgrywki. |
-| `admin_cancel_bilateral_agreement(uuid)` | Blokuje rekord umowy, wymaga statusu ACTIVE, ustawia CANCELLED i zapisuje akcję admina. |
 | `admin_content_save_page(...)` | Tworzy/aktualizuje stronę treści; waliduje zakres, slug, tytuł, status, poziom dostępu i strukturę bloków JSON. |
 | `admin_content_delete_page(uuid)` | Usuwa stronę treści po sprawdzeniu roli ADMIN/MAIN_ADMIN. |
-| `admin_create_bilateral_agreement(...)` | Tworzy umowę dwustronną w modelu zasób+kwota dla każdej strony; waliduje zasoby, kwoty, interwał i datę końca. |
-| `admin_create_bilateral_agreement_v2(...)` | Tworzy umowę w modelu osobnych kwot dla sześciu zasobów każdej strony; inny kontrakt niż starszy wariant. |
 | `admin_create_country(text,text)` | Tworzy państwo, przyznaje fabryki startowe i zapisuje akcję administracyjną. |
 | `admin_review_country_suggestion(uuid,boolean)` | Rozpatruje sugestię kraju — dokładny efekt zależy od parametru akceptacji. |
 | `admin_purge_player(uuid)` | Operacja usuwania danych gracza; traktować jako destrukcyjną i wymagać osobnej procedury zatwierdzania. |
@@ -35,7 +32,6 @@ Projekt: `okgmokxndszzsugqlypm`. Dane sygnatur, typów zwracanych, języka, SECU
 | `market_buy(uuid,numeric)`, `market_buy_total(uuid,numeric)` | Dwa warianty zakupu rynkowego; pierwszy INVOKER, drugi DEFINER. Nie traktować jako równoważnych bez porównania definicji i wywołań. |
 | `market_expire_offers()` | Wygasza oferty rynku; funkcja używana przez harmonogram. |
 | `run_daily_economy(date)` | Uruchamia cykl ekonomiczny dla daty. |
-| `run_bilateral_agreements(date)` | Realizuje należne wykonania umów dwustronnych dla daty. |
 | `transfer_resource(...)`, `transfer_military(...)` | Transfer zasobów i transfer wojskowy między państwami. |
 | `sync_country_aa(uuid)`, `tg_sync_country_aa()` | Synchronizacja obrony AA; druga funkcja jest triggerem. |
 | `stamp_player_activity()` | Trigger aktualizujący znacznik aktywności. |
@@ -52,13 +48,11 @@ Projekt: `okgmokxndszzsugqlypm`. Dane sygnatur, typów zwracanych, języka, SECU
 Poniższe grupowanie opiera się na sygnaturach, nazwach i przypięciach triggerów. Dla każdej pozycji należy zachować pełną sygnaturę z katalogu bazy; nie wyciągać wniosków o logice wyłącznie z nazwy.
 
 ### Administracja, kraje, regiony, role i sklep
-`admin_adjust_country`, `admin_assign_country`, `admin_cancel_bilateral_agreement`, `admin_content_delete_page`, `admin_content_save_page`, `admin_create_bilateral_agreement`, `admin_create_bilateral_agreement_v2`, `admin_create_country`, `admin_create_country_for_user`, `admin_create_region`, `admin_delete_country`, `admin_delete_region`, `admin_grant_building`, `admin_list_active_income_bonuses`, `admin_list_users`, `admin_occupy_region`, `admin_purge_player`, `admin_remove_income_bonus`, `admin_reset_update_log`, `admin_revert_region_occupation`, `admin_review_country_suggestion`, `admin_save_app_ui_setting`, `admin_set_country_flag`, `admin_set_region_aa`, `admin_start_income_bonus` (dwie sygnatury), `admin_toggle_shop_item`, `admin_upsert_shop_item`, `assert_can_manage`, `cancel_country_suggestion`, `claim_main_admin`, `main_admin_exists`, `main_admin_switch_test_country`, `my_country_id`, `rename_region`, `ruler_set_country_flag`, `set_user_role`, `suggest_country`.
 
 ### Budowa, zasoby i flaga państwa
 `build_factories_batch`, `build_in_slot`, `build_mines_batch`, `can_change_country_flag`, `charge_country`, `demolish_slot`, `grant_starter_factories`, `purchase_aa`, `purchase_nuclear_plant`, `purchase_unit`, `upgrade_building_in_slot`.
 
 ### Ekonomia i blokada rozgrywki
-`active_income_bonus`, `gameplay_lock_active`, `gameplay_lock_blocks`, `reverse_last_daily_economy`, `run_daily_economy`, `run_bilateral_agreements`.
 
 ### Rynek i audyt
 `market_audit_negotiation_event`, `market_audit_offer_event`, `market_audit_sale_event`, `market_buy`, `market_buy_total`, `market_cancel_offer`, `market_create_offer`, `market_create_offer_total`, `market_expire_offers`, `market_is_offer_seller`, `market_propose`, `market_propose_total`, `market_respond_negotiation`, `market_respond_negotiation_total`, `market_update_offer_price`, `market_update_offer_total`, `transfer_military`, `transfer_resource`.
