@@ -9,7 +9,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="top-right"
       visibleToasts={5}
       duration={7000}
-      swipeDirections={["right"]}
+      swipeDirections={["left", "right"]}
       toastOptions={{
         classNames: {
           toast:
