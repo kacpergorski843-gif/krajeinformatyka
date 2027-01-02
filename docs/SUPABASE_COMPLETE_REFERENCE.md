@@ -311,8 +311,8 @@ Ważne: harmonogramy są zapisane w UTC/cron, ale warunki wewnątrz poleceń uż
 ### Repozytorium / źródła prawdy
 - `supabase/migrations/` jest katalogiem kanonicznym projektu.
 - `drizzle/migrations/` to historyczny zestaw, nie alternatywne źródło do ślepego odtwarzania.
-- `supabase/config.toml` nadal zawiera ref legacy `kbcofzdboyzgsquvtzfq` w sprawdzonym snapshotcie; wymaga świadomej aktualizacji po potwierdzeniu docelowego workflow.
-- `vite.config.ts` ma fallback do starego URL/klucza; konfiguracja środowiska build może go nadpisać. Runtime Worker secrets nie dowodzą, że frontend build wskazuje na nowy projekt.
+- `supabase/config.toml` wskazuje obecnie projekt docelowy `okgmokxndszzsugqlypm`.
+- `vite.config.ts` ma domyślny URL i publishable key projektu docelowego; jawne `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` w środowisku build nadal mogą je nadpisać. Serwerowe zmienne `SUPABASE_URL` i `SUPABASE_PUBLISHABLE_KEY` muszą być ustawione na ten sam projekt.
 - Migracje historyczne są nieciągłe/nienumeryczne i częściowo nakładają się. Nie uruchamiać `supabase db push` przed uzgodnieniem baseline i historii docelowego projektu.
 - Zgodność nazw: 23/23 porównanych tabel legacy istnieją w projekcie docelowym; target ma dodatkowe tabele eventu. Różne liczby rekordów nie dowodzą utraty danych — wymagają porównania stabilnych UUID i relacji FK.
 
