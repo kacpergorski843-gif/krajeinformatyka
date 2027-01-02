@@ -211,35 +211,6 @@ export async function rpc<T = unknown>(
   return data as T;
 }
 
-export const allRegionOptionsQuery = queryOptions({
-  queryKey: ["all_region_options"],
-  queryFn: async (): Promise<Array<{ id: string; name: string; country_id: string }>> => {
-    const rows = await unwrap(
-      supabase.from("regions").select("id,name,country_id").order("created_at"),
-    );
-    return (rows ?? []) as Array<{ id: string; name: string; country_id: string }>;
-  },
-});
-
-export const allRegionsQuery = queryOptions({
-  queryKey: ["all_regions"],
-  queryFn: async (): Promise<RegionWithSlots[]> => {
-    const rows = await unwrap(
-      supabase
-        .from("regions")
-        .select("id, name, country_id, aa_defense, region_slots(id, slot_index, building)")
-        .order("created_at"),
-    );
-    return ((rows ?? []) as unknown as RegionRow[]).map((r) => ({
-      id: r.id,
-      name: r.name,
-      country_id: r.country_id,
-      aa_defense: String(r.aa_defense ?? 0),
-      slots: [...(r.region_slots ?? [])].sort((a, b) => a.slot_index - b.slot_index),
-    }));
-  },
-});
-
 export const adminStrikesQuery = queryOptions({
   queryKey: ["missile_strikes", "admin"],
   queryFn: async () =>
