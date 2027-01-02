@@ -25,9 +25,11 @@ export function MissileFlight({ heavy, intercepted }: { heavy: boolean; intercep
         <g className="missile-flight-projectile">
           <animateMotion dur={duration} rotate="auto" fill="freeze"><mpath href={`#${pathId}`} /></animateMotion>
           <g transform={heavy ? "scale(1.25)" : "scale(1)"}>
-            <path className="missile-flight-exhaust" d="M -17 -4 L -48 0 L -17 4 Z" />
-            <path className="missile-flight-body" d="M 20 0 Q 8 -9 -13 -6 L -19 -12 L -20 -3 L -16 0 L -20 3 L -19 12 L -13 6 Q 8 9 20 0 Z" />
-            <path className="missile-flight-window" d="M 4 -4 L 4 4" />
+            <path className="missile-flight-exhaust" d="M -17 -4 Q -34 -7 -48 0 Q -34 7 -17 4 Z" />
+            <path className="missile-flight-body" d="M 25 0 L 10 -7 Q 2 -9 -13 -7 L -19 -4 L -19 4 L -13 7 Q 2 9 10 7 Z" />
+            <path className="missile-flight-body" d="M -11 -6 L -20 -14 L -17 -3 Z M -11 6 L -20 14 L -17 3 Z" />
+            <path className="missile-flight-body" d="M -14 -3 L -23 -8 L -20 0 L -23 8 L -14 3 Z" />
+            <path className="missile-flight-window" d="M 7 -3.5 A 3.5 3.5 0 1 1 7 3.5 A 3.5 3.5 0 1 1 7 -3.5 Z" />
           </g>
           <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.94;1" dur={duration} fill="freeze" />
         </g>
