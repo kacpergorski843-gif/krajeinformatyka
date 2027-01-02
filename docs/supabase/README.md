@@ -69,7 +69,8 @@ Liczby są migawką odczytu, a nie stałymi projektu. Nie należy porównywać i
 | `territory` | Szczegółowa dokumentacja regionów, slotów, okupacji, RLS i RPC — patrz [territory.md](modules/territory.md) |
 | `military` | Szczegółowa dokumentacja arsenału, OPL, historii ataków i RPC — patrz [military.md](modules/military.md) |
 | `market` | Szczegółowa dokumentacja ofert, negocjacji, sprzedaży, audytu, RLS, RPC i cron — patrz [market.md](modules/market.md) |
-| `activity` | Szczegółowa dokumentacja heartbeatów, RLS, RPC i zależności ekonomicznych — patrz [activity.md](modules/activity.md) |\n| `events` | Szczegółowa mapa Winter Fest: tabele, RLS, RPC, triggery, ledger i zależności — patrz [events.md](modules/events.md) |
+| `activity` | Szczegółowa dokumentacja heartbeatów, RLS, RPC i zależności ekonomicznych — patrz [activity.md](modules/activity.md) |
+| `events` | Szczegółowa mapa Winter Fest: tabele, RLS, RPC, triggery, ledger i zależności — patrz [events.md](modules/events.md) |
 | `administration` | Panel, role, uprzywilejowane RPC, audyt, konserwacja, eksport i bezpieczeństwo — patrz [administration.md](modules/administration.md) |
 | Pozostałe moduły | Przypisanie tabel wykonane; pełne opisy obiektów do opracowania |
 | Pełny katalog ACL funkcji | Do opracowania dla wszystkich 148 sygnatur |
