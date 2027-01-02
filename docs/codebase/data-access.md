@@ -2,7 +2,7 @@
 
 ## Odpowiedzialność
 
-`src/lib/api.ts` pozostaje kompatybilnym, współdzielonym punktem importu query options i typów używanych przez UI. Moduł rynku został wydzielony do `src/lib/market-api.ts`, a zapytania regionów i historii okupacji do `src/lib/region-api.ts` oraz `src/lib/shop-api.ts`. Eksporty tych modułów są nadal re-eksportowane z `api.ts`, więc istniejące importy UI pozostają kompatybilne. Moduły łączą TanStack Query z klientem Supabase.
+`src/lib/api.ts` pozostaje kompatybilnym, współdzielonym punktem importu query options i typów używanych przez UI. Moduł rynku został wydzielony do `src/lib/market-api.ts`, a zapytania regionów i historii okupacji do `src/lib/region-api.ts` oraz `src/lib/shop-api.ts` i `src/lib/country-api.ts` (statystyki państw oraz ranking publiczny). Eksporty tych modułów są nadal re-eksportowane z `api.ts`, więc istniejące importy UI pozostają kompatybilne. Moduły łączą TanStack Query z klientem Supabase.
 
 ## Kluczowe elementy
 
