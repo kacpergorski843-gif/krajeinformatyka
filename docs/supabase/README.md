@@ -10,17 +10,17 @@ Supabase jest wspólną warstwą danych i transakcji gry. Moduły są granicami 
 
 | Moduł | Obiekty `public` przypisane na poziomie domeny | Odpowiedzialność |
 |---|---|---|
-| `identity` | `profiles`, `user_roles`, `device_account_bindings`, `main_admin_test_sessions` | Profil gracza, role, powiązanie konta z urządzeniem, tryb testowy administratora |
+| `identity` | `profiles`, `user_roles`, `device_account_bindings`, `main_admin_test_sessions` | Profil gracza, tożsamość i role; testowa sesja administratora jest współdzielona operacyjnie z `administration` |
 | `countries` | `countries`, `country_suggestions` | Państwa, podstawowe dane i zgłoszenia nowych państw |
-| `economy` | `economy_bonuses`, `economy_runs`, `transactions` | Rozliczenia, zasoby, saldo, premie |
+| `economy` | `economy_bonuses`, `economy_runs`, `transactions`, `bilateral_agreements`, `bilateral_agreement_runs` | Rozliczenia, zasoby, saldo, premie i cykliczne umowy między państwami |
 | `territory` | `regions`, `region_slots`, `region_occupations` | Regiony, sloty, zabudowa, kontrola terytorium |
 | `military` | `missile_strikes` | Operacje rakietowe i ich zapis |
 | `market` | `market_offers`, `market_negotiations`, `market_sales`, `market_audit_events` | Oferty, negocjacje, sprzedaż i audyt rynku |
 | `shop` | `shop_items` | Katalog sklepu; wykonanie zakupu może delegować do ekonomii/wojska |
 | `activity` | `player_activity` | Heartbeat zalogowanych graczy i sygnał ostatniej aktywności |
 | `events` | wszystkie `winter_fest_*` | Stan wydarzenia, misje, quizy, nagrody, ekwipunek, tytuły i ranking |
-| `administration` | `user_roles`, `admin_actions`, `admin_content_pages`, `app_maintenance_mode`, `app_ui_settings`, `app_update_log`, `main_admin_test_sessions` | Role, panel, treści, ustawienia, testowy kontekst, audyt i tryb konserwacji |
-| `ai_advisor` | `ai_advisor_conversations`, `ai_advisor_memory` | Rozmowy i pamięć doradcy |
+| `administration` | `admin_actions`, `admin_content_pages`, `app_maintenance_mode`, `app_ui_settings`, `app_update_log` | Panel, treści, ustawienia, audyt i tryb konserwacji; korzysta z ról `identity` i sesji testowej `identity` |
+
 
 To przypisanie jest wstępne. Funkcje, widoki i triggery mogą dotykać kilku modułów; właściciel tabeli nie oznacza wyłącznego prawa do jej odczytu.
 
@@ -48,7 +48,7 @@ To przypisanie jest wstępne. Funkcje, widoki i triggery mogą dotykać kilku mo
 
 ## Inwentarz odczytany z katalogów PostgreSQL
 
-- 58 tabel w schemacie `public`; wszystkie miały RLS w poprzednim audycie.
+- 56 tabel bazowych w schemacie `public`; wszystkie mają RLS w bieżącym odczycie.
 - 148 sygnatur funkcji w `public` (liczba obejmuje przeciążenia).
 - 206 polityk RLS w `public`.
 - 43 triggery użytkownika w `public`.
@@ -61,7 +61,7 @@ Liczby są migawką odczytu, a nie stałymi projektu. Nie należy porównywać i
 
 | Obszar | Status |
 |---|---|
-| Mapa modułów i tabel | Wstępnie przypisana |
+| Mapa modułów i tabel | Przypisanie 56/56 tabel; mapowanie logiczne, bez zmian schematu fizycznego |
 | `identity` | Szczegółowa dokumentacja tabel, RLS, relacji i wybranych funkcji — patrz [identity.md](modules/identity.md) |
 | `countries` | Szczegółowa dokumentacja tabel, RLS, relacji i funkcji administracyjnych — patrz [countries.md](modules/countries.md) |
 | `economy` | Szczegółowa dokumentacja tabel, RLS, transakcji, cron i helperów — patrz [economy.md](modules/economy.md) |
