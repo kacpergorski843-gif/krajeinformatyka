@@ -6,7 +6,7 @@
 
 Ten dokument łączy sześć wymaganych obszarów: (1) funkcje SQL, (2) wywołania aplikacji, (3) tabele/kolumny/relacje, (4) RLS i uprawnienia, (5) triggery, cron, widoki i automaty, (6) zgodność repozytorium z bazą. Rozróżniam fakty z katalogów PostgreSQL, potwierdzenia w kodzie oraz interpretacje wymagające dalszego potwierdzenia.
 
-**Snapshot katalogu:** 58 tabel bazowych public, 547 kolumn, 5 widoków, 148 funkcji publicznych (wliczając overloady), 43 triggery nie-wewnętrzne według poprzedniego pełnego audytu, 83 FK, 90 CHECK, 18 UNIQUE, 206 polityk RLS, 119 indeksów. RLS jest włączone na wszystkich 58 tabelach. Rozbieżności w liczbach funkcji EXECUTE względem starszego snapshotu wskazują, że metadane należy traktować jako datowany snapshot: bieżące zapytanie wykazało 145 SECURITY DEFINER, 8 funkcji z EXECUTE dla anon, 118 dla authenticated; 7 SECURITY DEFINER z anon i 115 SECURITY DEFINER z authenticated.
+**Historyczny snapshot katalogu przed usunięciem AI Advisor:** 58 tabel bazowych public, 547 kolumn, 5 widoków, 148 funkcji publicznych (wliczając overloady), 43 triggery nie-wewnętrzne według poprzedniego pełnego audytu, 83 FK, 90 CHECK, 18 UNIQUE, 206 polityk RLS, 119 indeksów. RLS jest włączone na wszystkich 58 tabelach. Rozbieżności w liczbach funkcji EXECUTE względem starszego snapshotu wskazują, że metadane należy traktować jako datowany snapshot: bieżące zapytanie wykazało 145 SECURITY DEFINER, 8 funkcji z EXECUTE dla anon, 118 dla authenticated; 7 SECURITY DEFINER z anon i 115 SECURITY DEFINER z authenticated.
 
 ## 1. Katalog funkcji SQL — dokładne kontrakty
 
@@ -259,7 +259,7 @@ Nie zakładać, że każda tabela jest publicznie dostępna. RLS i ograniczenia 
 ## 4. RLS, role, widoki i uprawnienia
 
 ### RLS
-- RLS włączone na wszystkich 58 tabelach public.
+- Aktualny stan po usunięciu AI Advisor: 56 tabel bazowych public, wszystkie 56 mają włączone RLS (zweryfikowano 2027-01-02).
 - Wcześniejszy snapshot wykazał dwie tabele z RLS bez polityk: `device_account_bindings` i `main_admin_test_sessions`. To oznacza domyślny brak dostępu przez RLS dla zwykłych ról; może być zamierzone, a nie błąd.
 - Polityki są głównie kierowane do `authenticated`; sama rola `authenticated` nie jest autoryzacją do wszystkich wierszy. Istotne predykaty używają `auth.uid()`, `my_country_id()`, `is_admin()`, `has_role()`.
 - Przykłady zakresów: profil własny/admin; role własne/admin; sugestie własne/admin; oferty aktywne lub własne; sprzedaż dla kupującego/sprzedawcy/admina; umowy dla stron/admina; logi aktywności właściciela; admin actions dla admina.
@@ -426,8 +426,8 @@ Nie wszystkie klucze JSON zostały tu spisane, ponieważ część zależy od war
 
 ### 5. RLS i bezpieczeństwo — finalne ustalenia oraz ograniczenia testów
 
-- 206 polityk obejmuje 56 tabel; 58/58 tabel ma RLS enabled. Dwie tabele bez polityk to default-deny dla zwykłych ról: `device_account_bindings`, `main_admin_test_sessions`.
-- Przykładowe zasady własności: profile/role własne lub admin; `ai_advisor_conversations` i `ai_advisor_memory` tylko właściciel; sugestie własne lub admin; umowy tylko strony/admin; transakcje tylko własne państwo/admin; rynek tylko uczestnicy/admin; Winter Fest inventory/wallet/claims/transactions owner-read, z osobnymi politykami admin-read historii.
+- 206 polityk to historyczny snapshot; po usunięciu dwóch tabel AI Advisor bieżący katalog ma 56/56 tabel z włączonym RLS. Dwie tabele bez polityk to default-deny dla zwykłych ról: `device_account_bindings`, `main_admin_test_sessions`.
+- Przykładowe zasady własności: profile/role własne lub admin; sugestie własne lub admin; umowy tylko strony/admin; transakcje tylko własne państwo/admin; rynek tylko uczestnicy/admin; Winter Fest inventory/wallet/claims/transactions owner-read, z osobnymi politykami admin-read historii.
 - `admin_content_pages` SELECT dopuszcza opublikowane strony public/authenticated oraz adminów; status i access_level są sprawdzane w predykacie.
 - Polityki RESTRICTIVE Winter Fest nakładają dodatkowy warunek okna eventu. Nie usuwać ani nie łączyć ich automatycznie.
 - Wszystkie 5 widoków ma `security_invoker=true`. `country_stats` ma SELECT dla anon i authenticated; pozostałe cztery wyłącznie authenticated.
