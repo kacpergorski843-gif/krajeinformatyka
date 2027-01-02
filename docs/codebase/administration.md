@@ -6,7 +6,7 @@
 - `src/components/admin/AdminContentStudio.tsx` — edycja treści administracyjnych.
 - `src/components/admin/AdminAppUiEditor.tsx` — ustawienia UI aplikacji.
 - `src/components/CountrySuggestions.tsx` — widok propozycji państw dla gracza oraz zakładka moderacji.
-- `src/lib/admin.functions.ts` — funkcje serwerowe związane z administracją.
+- `src/lib/admin-types.ts` — wspólne typy danych administracyjnych, definicje pól zasobów/wojska i pomocnicze porównywanie liczb całkowitych.\n- `src/lib/admin.functions.ts` — funkcje serwerowe związane z administracją.
 - `src/lib/admin-export.functions.ts` — eksport danych aplikacji.
 
 ## Odpowiedzialność
