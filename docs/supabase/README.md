@@ -16,7 +16,6 @@ Supabase jest wspólną warstwą danych i transakcji gry. Moduły są granicami 
 | `territory` | `regions`, `region_slots`, `region_occupations` | Regiony, sloty, zabudowa, kontrola terytorium |
 | `military` | `missile_strikes` | Operacje rakietowe i ich zapis |
 | `market` | `market_offers`, `market_negotiations`, `market_sales`, `market_audit_events` | Oferty, negocjacje, sprzedaż i audyt rynku |
-| `agreements` | `bilateral_agreements`, `bilateral_agreement_runs` | Umowy dwustronne i wykonania |
 | `shop` | `shop_items` | Katalog sklepu; wykonanie zakupu może delegować do ekonomii/wojska |
 | `activity` | `player_activity` | Ślad aktywności gracza |
 | `events` | wszystkie `winter_fest_*` | Stan wydarzenia, misje, quizy, nagrody, ekwipunek, tytuły i ranking |
