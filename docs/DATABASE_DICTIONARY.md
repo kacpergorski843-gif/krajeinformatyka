@@ -3,7 +3,7 @@
 > Snapshot tabel bazowych docelowej bazy Supabase `okgm...`, odczyt tylko do odczytu.
 
 ## Zakres
-- Tabele bazowe: **56** (po usunięciu modułu AI Advisor).
+- Tabele bazowe: **56** (w tym 2 tabele umów dwustronnych; moduł AI Advisor nie występuje w aktualnym schemacie).
 - Widoki nie są tabelami bazowymi i nie są uwzględnione w tej liście.
 - Kolumny podano w kolejności z katalogu `information_schema`; typy są typami SQL.
 - Opisy biznesowe są podane wyłącznie tam, gdzie istnieje potwierdzenie w kodzie lub dokumentacji. W pozostałych przypadkach opis oznaczono jako wymagający weryfikacji.
@@ -11,33 +11,45 @@
 
 ### `admin_actions`
 
-- **Moduł:** Ekonomia i administracja.
+- **Moduł:** Administracja.
 - **Opis:** Dziennik działań administracyjnych.
 - **Kolumny:** id (uuid), actor_id (uuid), country_id (uuid), action (text), details (jsonb), created_at (timestamp with time zone)
 
 ### `admin_content_pages`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Administracja.
 - **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
 - **Kolumny:** id (uuid), scope_type (text), scope_id (text), slug (text), title (text), description (text), status (text), access_level (text), sort_order (integer), blocks (jsonb), created_by (uuid), updated_by (uuid), created_at (timestamp with time zone), updated_at (timestamp with time zone)
 
 ### `app_maintenance_mode`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Administracja.
 - **Opis:** Konfiguracja trybu konserwacji i blokady rozgrywki.
 - **Kolumny:** id (smallint), enabled (boolean), updated_at (timestamp with time zone), pages (ARRAY), message_title (text), message_body (text), hide_site (boolean), hidden_apps (ARRAY), gameplay_lock (boolean)
 
 ### `app_ui_settings`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Administracja.
 - **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
 - **Kolumny:** setting_key (text), settings (jsonb), updated_at (timestamp with time zone), updated_by (uuid)
 
 ### `app_update_log`
 
-- **Moduł:** Ekonomia i administracja.
+- **Moduł:** Administracja.
 - **Opis:** Dziennik aktualizacji aplikacji.
 - **Kolumny:** id (uuid), source (text), actor_id (uuid), actor_label (text), summary (text), details (jsonb), created_at (timestamp with time zone)
+
+### `bilateral_agreements`
+
+- **Moduł:** Economy.
+- **Opis:** Cykliczne umowy wymiany zasobów i salda pomiędzy dwoma państwami.
+- **Kolumny:** id (uuid), country_a_id (uuid), country_b_id (uuid), a_resource (text), a_amount (numeric), b_resource (text), b_amount (numeric), interval_days (integer), next_run_date (date), ends_at (date), status (text), created_by (uuid), cancelled_by (uuid), cancelled_at (timestamp with time zone), created_at (timestamp with time zone), a_balance (numeric), a_coal (numeric), a_oil (numeric), a_copper (numeric), a_iron (numeric), a_uranium (numeric), b_balance (numeric), b_coal (numeric), b_oil (numeric), b_copper (numeric), b_iron (numeric), b_uranium (numeric)
+
+### `bilateral_agreement_runs`
+
+- **Moduł:** Economy.
+- **Opis:** Historia wykonania zaplanowanych przebiegów umów dwustronnych.
+- **Kolumny:** id (uuid), agreement_id (uuid), run_date (date), status (text), created_at (timestamp with time zone)
 
 ### `countries`
 
@@ -47,13 +59,13 @@
 
 ### `country_suggestions`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Countries.
 - **Opis:** Sugestie dotyczące państw; wykorzystywane w interfejsie.
 - **Kolumny:** id (uuid), user_id (uuid), name (text), note (text), status (text), country_id (uuid), reviewed_by (uuid), reviewed_at (timestamp with time zone), created_at (timestamp with time zone)
 
 ### `device_account_bindings`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Identity.
 - **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
 - **Kolumny:** device_id (uuid), user_id (uuid), created_at (timestamp with time zone)
 
@@ -71,7 +83,7 @@
 
 ### `main_admin_test_sessions`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Identity (operacyjnie współdzielony z administracją).
 - **Opis:** Sesje testowe głównego administratora.
 - **Kolumny:** user_id (uuid), original_country_id (uuid), active_test_country_id (uuid), updated_at (timestamp with time zone)
 
@@ -101,55 +113,55 @@
 
 ### `missile_strikes`
 
-- **Moduł:** Działania wojskowe i aktywność.
+- **Moduł:** Military.
 - **Opis:** Rejestr uderzeń rakietowych.
 - **Kolumny:** id (uuid), attacker_country_id (uuid), defender_country_id (uuid), region_id (uuid), region_name (text), missile_code (text), result (text), aa_defense (numeric), destroyed (jsonb), actor_id (uuid), created_at (timestamp with time zone), region_aa (numeric), required_aa (numeric), salvo_index (integer)
 
 ### `player_activity`
 
-- **Moduł:** Działania wojskowe i aktywność.
+- **Moduł:** Activity.
 - **Opis:** Aktywność graczy.
 - **Kolumny:** user_id (uuid), last_seen_at (timestamp with time zone)
 
 ### `profiles`
 
-- **Moduł:** Stan podstawowy gry.
+- **Moduł:** Identity.
 - **Opis:** Profile użytkowników aplikacji.
 - **Kolumny:** id (uuid), email (text), display_name (text), country_id (uuid), created_at (timestamp with time zone), username (text)
 
 ### `region_occupations`
 
-- **Moduł:** Stan podstawowy gry.
-- **Opis:** Znaczenie biznesowe wymaga potwierdzenia w kodzie aplikacji, funkcjach SQL, triggerach i RLS.
+- **Moduł:** Territory.
+- **Opis:** Historia zmian kontroli/okupacji regionu.
 - **Kolumny:** id (uuid), region_id (uuid), previous_country_id (uuid), current_country_id (uuid), occupied_at (timestamp with time zone), actor_id (uuid), event_type (text)
 
 ### `region_slots`
 
-- **Moduł:** Stan podstawowy gry.
+- **Moduł:** Territory.
 - **Opis:** Sloty budynków w regionach.
 - **Kolumny:** id (uuid), region_id (uuid), slot_index (smallint), building (USER-DEFINED), created_at (timestamp with time zone), built_at (timestamp with time zone), built_by (uuid)
 
 ### `regions`
 
-- **Moduł:** Stan podstawowy gry.
+- **Moduł:** Territory.
 - **Opis:** Regiony należące do państw.
 - **Kolumny:** id (uuid), country_id (uuid), name (text), created_at (timestamp with time zone), aa_defense (numeric), owner_country_id (uuid)
 
 ### `shop_items`
 
-- **Moduł:** Moduł do potwierdzenia.
+- **Moduł:** Shop.
 - **Opis:** Definicje przedmiotów sklepu gry.
 - **Kolumny:** code (text), name (text), category (text), description (text), building (USER-DEFINED), cost_kr (numeric), cost_coal (numeric), cost_oil (numeric), cost_copper (numeric), cost_iron (numeric), cost_uranium (numeric), income_kr (numeric), upkeep_coal (numeric), produces (text), produces_amount (numeric), sort_order (integer), active (boolean)
 
 ### `transactions`
 
-- **Moduł:** Ekonomia i administracja.
+- **Moduł:** Economy.
 - **Opis:** Historia operacji ekonomicznych; nie utożsamiać automatycznie ze źródłem salda.
 - **Kolumny:** id (uuid), country_id (uuid), kind (text), label (text), amount_kr (numeric), details (jsonb), actor_id (uuid), created_at (timestamp with time zone)
 
 ### `user_roles`
 
-- **Moduł:** Stan podstawowy gry.
+- **Moduł:** Identity (wykorzystywany przez administration).
 - **Opis:** Przypisania ról aplikacyjnych użytkownikom (PLAYER, ADMIN, MAIN_ADMIN).
 - **Kolumny:** id (uuid), user_id (uuid), role (USER-DEFINED)
 
