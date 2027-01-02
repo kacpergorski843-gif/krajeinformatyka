@@ -30,7 +30,7 @@ type AdminUser = {
   role: "PLAYER" | "ADMIN" | "MAIN_ADMIN" | null;
 };
 
-function UsersTab({ isMainAdmin }: { isMainAdmin: boolean }) {
+export function UsersTab({ isMainAdmin }: { isMainAdmin: boolean }) {
   const userQuery = useQuery(adminUsersQuery);
   const countryQuery = useQuery(countriesQuery);
   const queryClient = useQueryClient();
