@@ -19,7 +19,7 @@ Supabase jest wspólną warstwą danych i transakcji gry. Moduły są granicami 
 | `shop` | `shop_items` | Katalog sklepu; wykonanie zakupu może delegować do ekonomii/wojska |
 | `activity` | `player_activity` | Ślad aktywności gracza |
 | `events` | wszystkie `winter_fest_*` | Stan wydarzenia, misje, quizy, nagrody, ekwipunek, tytuły i ranking |
-| `administration` | `admin_actions`, `admin_content_pages`, `app_maintenance_mode`, `app_ui_settings`, `app_update_log` | Administracja, treści, ustawienia i tryb konserwacji |
+| `administration` | `user_roles`, `admin_actions`, `admin_content_pages`, `app_maintenance_mode`, `app_ui_settings`, `app_update_log`, `main_admin_test_sessions` | Role, panel, treści, ustawienia, testowy kontekst, audyt i tryb konserwacji |
 | `ai_advisor` | `ai_advisor_conversations`, `ai_advisor_memory` | Rozmowy i pamięć doradcy |
 
 To przypisanie jest wstępne. Funkcje, widoki i triggery mogą dotykać kilku modułów; właściciel tabeli nie oznacza wyłącznego prawa do jej odczytu.
@@ -70,7 +70,7 @@ Liczby są migawką odczytu, a nie stałymi projektu. Nie należy porównywać i
 | `military` | Szczegółowa dokumentacja arsenału, OPL, historii ataków i RPC — patrz [military.md](modules/military.md) |
 | `market` | Szczegółowa dokumentacja ofert, negocjacji, sprzedaży, audytu, RLS, RPC i cron — patrz [market.md](modules/market.md) |
 | `events` | Szczegółowa mapa Winter Fest: tabele, RLS, RPC, triggery, ledger i zależności — patrz [events.md](modules/events.md) |
-| `events` | Szczegółowa mapa Winter Fest i głównych kontraktów; pełny audyt ACL, polityk i zależności do domknięcia — patrz [events.md](modules/events.md) |
+| `administration` | Panel, role, uprzywilejowane RPC, audyt, konserwacja, eksport i bezpieczeństwo — patrz [administration.md](modules/administration.md) |
 | Pozostałe moduły | Przypisanie tabel wykonane; pełne opisy obiektów do opracowania |
 | Pełny katalog ACL funkcji | Do opracowania dla wszystkich 148 sygnatur |
 | Storage/Auth/Cron/Realtime | Inwentarz techniczny do osobnego opisu |
