@@ -133,39 +133,6 @@ export type Database = {
         }
         Relationships: []
       }
-      bilateral_agreement_runs: {
-        Row: {
-          agreement_id: string
-          created_at: string
-          id: string
-          run_date: string
-          status: string
-        }
-        Insert: {
-          agreement_id: string
-          created_at?: string
-          id?: string
-          run_date: string
-          status: string
-        }
-        Update: {
-          agreement_id?: string
-          created_at?: string
-          id?: string
-          run_date?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bilateral_agreement_runs_agreement_id_fkey"
-            columns: ["agreement_id"]
-            isOneToOne: false
-            referencedRelation: "bilateral_agreements"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      bilateral_agreements: {
         Row: {
           a_amount: number | null
           a_balance: number
@@ -1512,44 +1479,9 @@ export type Database = {
         Args: { p_country_id: string; p_user_id: string }
         Returns: Json
       }
-      admin_cancel_bilateral_agreement: {
-        Args: { p_agreement_id: string }
-        Returns: Json
-      }
-      admin_create_bilateral_agreement: {
-        Args: {
-          p_a_amount: number
-          p_a_resource: string
-          p_b_amount: number
-          p_b_resource: string
-          p_country_a_id: string
-          p_country_b_id: string
-          p_ends_at: string
-          p_interval_days: number
-        }
-        Returns: string
-      }
-      admin_create_bilateral_agreement_v2: {
-        Args: {
-          p_a_balance: number
-          p_a_coal: number
-          p_a_copper: number
-          p_a_iron: number
-          p_a_oil: number
-          p_a_uranium: number
-          p_b_balance: number
-          p_b_coal: number
-          p_b_copper: number
-          p_b_iron: number
-          p_b_oil: number
-          p_b_uranium: number
-          p_country_a_id: string
-          p_country_b_id: string
-          p_ends_at: string
-          p_interval_days: number
-        }
-        Returns: string
-      }
+
+
+
       admin_create_country: {
         Args: { p_flag?: string; p_name: string }
         Returns: string
@@ -1741,15 +1673,7 @@ export type Database = {
         Returns: Json
       }
       reverse_last_daily_economy: { Args: never; Returns: Json }
-      run_bilateral_agreements: { Args: { p_run_date?: string }; Returns: Json }
-      run_daily_economy: { Args: { p_run_date?: string }; Returns: Json }
-      set_user_role: {
-        Args: {
-          p_role: Database["public"]["Enums"]["app_role"]
-          p_user_id: string
-        }
-        Returns: Json
-      }
+
       suggest_country: {
         Args: { p_name: string; p_note?: string }
         Returns: string
