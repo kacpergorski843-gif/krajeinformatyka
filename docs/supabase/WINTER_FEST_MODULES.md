@@ -51,7 +51,7 @@ Funkcje:
 - `winter_fest_admin_get_player_mission_status(uuid)`
 - `winter_fest_admin_get_player_pending_missions(uuid)`
 - `winter_fest_admin_save_mission(...)`
-- `winter_fest_admin_review_submission(uuid, boolean, text)` — nazwa w bazie: `winter_fest_review_submission`
+- `winter_fest_review_submission(uuid, boolean, text)`
 
 ### 3. `winter_fest_quiz` — quizy
 
@@ -73,6 +73,7 @@ Funkcje:
 - `winter_fest_admin_reset_country_quiz(uuid)`
 - `winter_fest_admin_undo_country_quiz_reset(uuid)`
 - `winter_fest_admin_set_quiz_visibility(boolean)`
+- `winter_fest_admin_save_quiz_question(...)`
 
 ### 4. `winter_fest_economy` — waluty i sklep wydarzenia
 
