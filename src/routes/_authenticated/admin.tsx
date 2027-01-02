@@ -38,7 +38,7 @@ import { Flag } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { FlagImagePicker } from "@/components/FlagImagePicker";
 import { supabase } from "@/integrations/supabase/client";
-import { deletePlayerAccount, getMaintenanceMode, setMaintenanceMode } from "@/lib/admin.functions";
+import { getMaintenanceMode, setMaintenanceMode } from "@/lib/admin.functions";
 import { exportApplicationData } from "@/lib/admin-export.functions";
 
 import { Panel, SectionTitle } from "@/components/stat";
@@ -86,7 +86,6 @@ import {
   big,
   MISSILE_LABELS,
   RESOURCE_LABELS,
-  ROLE_LABELS,
   dateTime,
   fmtKR,
   fmtNum,
