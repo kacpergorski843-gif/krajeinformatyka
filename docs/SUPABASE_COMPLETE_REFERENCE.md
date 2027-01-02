@@ -15,11 +15,8 @@ Poniżej znajduje się pełna lista 148 sygnatur publicznych z argumentami ident
 ### Administracja (28 przeciążeń / 27 nazw)
 - `admin_adjust_country(p_country_id uuid, p_patch jsonb, p_note text) -> jsonb`
 - `admin_assign_country(p_user_id uuid, p_country_id uuid) -> jsonb`
-- `admin_cancel_bilateral_agreement(p_agreement_id uuid) -> jsonb`
 - `admin_content_delete_page(p_id uuid) -> void`
 - `admin_content_save_page(p_id uuid, p_scope_type text, p_scope_id text, p_slug text, p_title text, p_description text, p_status text, p_access_level text, p_sort_order integer, p_blocks jsonb) -> uuid`
-- `admin_create_bilateral_agreement(p_country_a_id uuid, p_country_b_id uuid, p_a_resource text, p_a_amount numeric, p_b_resource text, p_b_amount numeric, p_interval_days integer, p_ends_at date) -> uuid`
-- `admin_create_bilateral_agreement_v2(p_country_a_id uuid, p_country_b_id uuid, p_a_balance numeric, p_a_coal numeric, p_a_oil numeric, p_a_copper numeric, p_a_iron numeric, p_a_uranium numeric, p_b_balance numeric, p_b_coal numeric, p_b_oil numeric, p_b_copper numeric, p_b_iron numeric, p_b_uranium numeric, p_interval_days integer, p_ends_at date) -> uuid`
 - `admin_create_country(p_name text, p_flag text) -> uuid`
 - `admin_create_country_for_user(p_user_id uuid, p_name text, p_flag text) -> uuid`
 - `admin_create_region(p_country_id uuid, p_name text) -> uuid`
@@ -108,8 +105,7 @@ Poniżej znajduje się pełna lista 148 sygnatur publicznych z argumentami ident
 - `market_update_offer_price(p_offer_id uuid, p_unit_price numeric) -> void`
 - `market_update_offer_total(p_offer_id uuid, p_total_price numeric) -> void`
 
-### Harmonogram i ekonomia (2)
-- `run_bilateral_agreements(p_run_date date) -> jsonb`
+### Harmonogram i ekonomia (1)
 - `run_daily_economy(p_run_date date) -> jsonb`
 
 ### Winter Fest (56 przeciążeń / 55 nazw)
@@ -173,7 +169,6 @@ Poniżej znajduje się pełna lista 148 sygnatur publicznych z argumentami ident
 ### Przeciążenia i nieoczywiste kontrakty
 - `admin_start_income_bonus`: globalny bonus oraz wariant przypisany do `p_country_id`.
 - `winter_fest_purchase`: wersja z domyślną walutą i wersja z jawnym `p_payment_currency`.
-- `admin_create_bilateral_agreement` i `_v2`: różne modele danych — jedna para zasobów kontra osobne kwoty dla sześciu typów zasobów.
 - `market_buy` / `market_buy_total`, `market_create_offer` / `_total`, `market_propose` / `_total`, `market_respond_negotiation` / `_total`, `market_update_offer_price` / `_total`: rozróżniają kontrakty ceny jednostkowej i łącznej; nie scalać ich bez analizy klienta i testów.
 
 ## 2. Mapa funkcji do wywołań aplikacji
@@ -197,7 +192,6 @@ Wyszukiwanie literalnych `.rpc(` w repozytorium Lovable projektu wskazało m.in.
 | `market_*`, pozostałe RPC | wymaga dalszego przeglądu call-sites | nie zakładać, że brak w pierwszej próbce oznacza brak użycia |
 
 ### Potwierdzone bezpośrednie odczyty tabel/widoków
-- `src/lib/api.ts`: `profiles`, `user_roles`, `bilateral_agreements`, `shop_items`, `regions`, `region_occupations`, `admin_actions`, `countries`, `region_control_state`, `transactions`, `economy_bonuses`, `economy_runs`, `missile_strikes`, `market_offers`, `market_negotiations`, `market_sales`, `market_audit_events`, `market_price_history`.
 - `src/components/CountrySuggestions.tsx`: `country_suggestions`.
 - `src/components/GameAlerts.tsx`: `missile_strikes`.
 - `src/components/admin/AdminAppUiEditor.tsx`: `app_ui_settings`.
@@ -230,12 +224,11 @@ Pełny schemat kolumn pozostaje w `DATABASE_DICTIONARY.md`; ta sekcja dodaje sem
 - `app_maintenance_mode`: konfiguracja blokady gameplay i widoczności. Aktualny odczyt wcześniejszego audytu: `gameplay_lock=true`, `hide_site=false`; nie interpretować jako stan trwały.
 - `app_ui_settings.settings`, `admin_content_pages.blocks`: JSONB konfiguracyjny/UI/CMS; schemat bloków wymaga potwierdzenia w komponentach i walidacji funkcji.
 
-### Rynek i umowy
+### Rynek
 - `market_offers`: sprzedawca, zasób, ilość, cena jednostkowa/łączna, status, wygaśnięcie.
 - `market_negotiations`: propozycje kupującego powiązane z ofertą, status, cena i termin.
 - `market_sales`: wykonane transakcje; źródło widoku `market_price_history`.
 - `market_audit_events`: audyt ofert/sprzedaży/negocjacji, uczestnicy i `details JSONB`.
-- `bilateral_agreements`: umowy z cyklicznymi transferami zasobów; `bilateral_agreement_runs` rejestruje wykonania.
 
 ### Wojskowość
 - `missile_strikes`: zapis uderzeń, kod rakiety, wynik i `destroyed JSONB`; struktura szczegółów wymaga porównania funkcji `launch_*` i UI.
@@ -304,7 +297,6 @@ Dokładne eventy, timing i tabela są przypisane w `SUPABASE_RELATIONSHIPS_AND_P
 ### Cron — aktualne trzy aktywne zadania
 | Nazwa | Harmonogram | Warunek / polecenie |
 |---|---|---|
-| `bilateral-agreements-warsaw-20` | `2 * * * *` | uruchamia `run_bilateral_agreements((now() at time zone 'Europe/Warsaw')::date)` tylko o 20:xx Europe/Warsaw |
 | `daily-economy-warsaw` | `*/5 * * * *` | uruchamia `run_daily_economy()` tylko o 20:05 Europe/Warsaw |
 | `market-expire-offers-every-5-minutes` | `*/5 * * * *` | wywołuje `market_expire_offers()` co 5 minut |
 Ważne: harmonogramy są zapisane w UTC/cron, ale warunki wewnątrz poleceń używają `Europe/Warsaw`. Zmiana harmonogramu/warunku może przesunąć cykl ekonomiczny lub rozliczenia umów. W logach wcześniejszego audytu `market_expire_offers` zwracało błąd podczas gameplay lock; należy ocenić, czy to oczekiwane zachowanie, i osobno obserwować logi po zakończeniu blokady.
@@ -369,7 +361,6 @@ Każda sygnatura została odczytana z `pg_proc` wraz z `pg_get_functiondef`, typ
 | `transfer_*` | kraje źródłowy/docelowy, zasób/ilość, przy transferze wojsk także regiony | walidacja kontroli kraju i zasobów; aktualizacje obu stron i rejestr transakcji |
 | `market_*` | ID oferty/negocjacji, ilość, cena jednostkowa lub łączna, akcja | tworzenie/aktualizacja/anulowanie ofert, negocjacje, zakupy i sprzedaż; blokady wierszy przy realizacji, rozliczenia zasobów, `market_sales`, audyt przez triggery; `market_expire_offers` jest także wywoływane cronem |
 | `run_daily_economy` | data cyklu | nalicza cykl ekonomiczny na podstawie budynków, aktywności, bonusów i reguł kraju; zapisuje `economy_runs` oraz `transactions`; harmonogram jest w cron, nie w aplikacji web |
-| `run_bilateral_agreements` | data cyklu | wybiera należne aktywne umowy, wykonuje transfery zasobów, rejestruje wykonania w `bilateral_agreement_runs`; wywoływana z cron |
 | `launch_*` | kraj, kod rakiety, region/sloty, tryb/liczba | weryfikacja dostępu i zasobów wojskowych, tworzenie `missile_strikes` i aktualizacja zasobów/obrony; wariant salwy różni się liczbą celów/uderzeń |
 | `winter_fest_*` | identyfikatory sesji/misji/przedmiotu, JSON odpowiedzi/targetu, waluta, klucz idempotencji | osobny subsystem eventu: portfele/ledger, zakupy, claimy, ekwipunek, nagrody, quiz, misje, głosowania, aktywności, rankingi i administracja; operacje mutujące sprawdzają okno eventu i/lub tożsamość/rolę |
 | funkcje triggerów | rekord `NEW/OLD` i `TG_OP` | automatyczne synchronizacje, guardy, audyt, aktywność i event; nie są zwykłymi RPC klienta |
@@ -432,7 +423,6 @@ Nie wszystkie klucze JSON zostały tu spisane, ponieważ część zależy od war
 - `winter_fest_missions.mission_type`: `daily`, `permanent`; `verification`: `automatic`, `admin` — typy TS w UI.
 - `winter_fest_shop_items.currency` / `winter_fest_transactions.currency`: UI używa `snowflakes`, `candy_canes`.
 - `winter_fest_claim_december_31_entry_gift` zwraca status `granted` albo `already_received`.
-- `transactions.kind`, `admin_actions.action`, `market_audit_events.event_type`, `market_offers.status`, `market_negotiations.status`, `bilateral_agreements.status`, `bilateral_agreement_runs.status`, `missile_strikes.result`, `region_occupations.event_type`, `winter_fest_activity_sessions.status`, `winter_fest_mission_submissions.status` są kolumnami tekstowymi, nie enumami SQL. Nie wpisywać niepełnej listy wartości jako zamkniętego słownika; nowe i historyczne wartości mogą być wprowadzane przez inne funkcje/migracje.
 
 ### 5. RLS i bezpieczeństwo — finalne ustalenia oraz ograniczenia testów
 
