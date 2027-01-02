@@ -23,7 +23,6 @@ import { Route as AuthenticatedRynekRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSklepRouteImport } from './routes/_authenticated/sklep'
 import { Route as AuthenticatedSwiatRouteImport } from './routes/_authenticated/swiat'
 import { Route as AuthenticatedTransferRouteImport } from './routes/_authenticated/transfer'
-import { Route as AuthenticatedUmowyRouteImport } from './routes/_authenticated/umowy'
 import { Route as AuthenticatedWinterFestRouteImport } from './routes/_authenticated/winter-fest'
 import { Route as AuthenticatedStronySlugRouteImport } from './routes/_authenticated/strony.$slug'
 import { Route as ApiAppVersionRouteImport } from './routes/api.app-version'
@@ -98,11 +97,6 @@ const AuthenticatedTransferRoute = AuthenticatedTransferRouteImport.update({
   path: '/transfer',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedUmowyRoute = AuthenticatedUmowyRouteImport.update({
-  id: '/umowy',
-  path: '/umowy',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedWinterFestRoute = AuthenticatedWinterFestRouteImport.update({
   id: '/winter-fest',
   path: '/winter-fest',
@@ -138,7 +132,6 @@ export interface FileRoutesByFullPath {
   '/sklep': typeof AuthenticatedSklepRoute
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
-  '/umowy': typeof AuthenticatedUmowyRoute
   '/winter-fest': typeof AuthenticatedWinterFestRoute
   '/strony/$slug': typeof AuthenticatedStronySlugRoute
   '/api/app-version': typeof ApiAppVersionRoute
@@ -158,7 +151,6 @@ export interface FileRoutesByTo {
   '/sklep': typeof AuthenticatedSklepRoute
   '/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/transfer': typeof AuthenticatedTransferRoute
-  '/umowy': typeof AuthenticatedUmowyRoute
   '/winter-fest': typeof AuthenticatedWinterFestRoute
   '/api/app-version': typeof ApiAppVersionRoute
   '/swiat/$id': typeof AuthenticatedSwiatIdRoute
@@ -179,7 +171,6 @@ export interface FileRoutesById {
   '/_authenticated/sklep': typeof AuthenticatedSklepRoute
   '/_authenticated/swiat': typeof AuthenticatedSwiatRouteWithChildren
   '/_authenticated/transfer': typeof AuthenticatedTransferRoute
-  '/_authenticated/umowy': typeof AuthenticatedUmowyRoute
   '/_authenticated/winter-fest': typeof AuthenticatedWinterFestRoute
   '/_authenticated/strony/$slug': typeof AuthenticatedStronySlugRoute
   '/api/app-version': typeof ApiAppVersionRoute
@@ -201,7 +192,6 @@ export interface FileRouteTypes {
     | '/sklep'
     | '/swiat'
     | '/transfer'
-    | '/umowy'
     | '/api/app-version'
     | '/swiat/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/sklep'
     | '/swiat'
     | '/transfer'
-    | '/umowy'
     | '/api/app-version'
     | '/swiat/$id'
   id:
@@ -355,9 +344,6 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/umowy': {
       id: '/_authenticated/umowy'
-      path: '/umowy'
-      fullPath: '/umowy'
-      preLoaderRoute: typeof AuthenticatedUmowyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/winter-fest': {
@@ -413,7 +399,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSklepRoute: typeof AuthenticatedSklepRoute
   AuthenticatedSwiatRoute: typeof AuthenticatedSwiatRouteWithChildren
   AuthenticatedTransferRoute: typeof AuthenticatedTransferRoute
-  AuthenticatedUmowyRoute: typeof AuthenticatedUmowyRoute
   AuthenticatedWinterFestRoute: typeof AuthenticatedWinterFestRoute
   AuthenticatedStronySlugRoute: typeof AuthenticatedStronySlugRoute
 }
@@ -429,7 +414,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSklepRoute: AuthenticatedSklepRoute,
   AuthenticatedSwiatRoute: AuthenticatedSwiatRouteWithChildren,
   AuthenticatedTransferRoute: AuthenticatedTransferRoute,
-  AuthenticatedUmowyRoute: AuthenticatedUmowyRoute,
   AuthenticatedWinterFestRoute: AuthenticatedWinterFestRoute,
   AuthenticatedStronySlugRoute: AuthenticatedStronySlugRoute,
 }
