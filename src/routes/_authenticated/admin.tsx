@@ -24,7 +24,6 @@ import {
   Shield,
   ShieldAlert,
   ShoppingCart,
-  Truck,
   Trash2,
   UserCog,
   Users,
