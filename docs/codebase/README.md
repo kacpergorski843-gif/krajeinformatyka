@@ -48,7 +48,7 @@ Skrypty z `package.json`:
 - `bun run build` — build Vite/TanStack.
 - `bunx prettier --check <zmienione-pliki>` — kontrola formatowania wybranych plików.
 
-W `package.json` nie ma obecnie skryptu `test`, mimo obecności Vitest jako zależności. Nie należy raportować testów jako uruchomionych, jeśli nie istnieje skonfigurowany zestaw testowy.
+W `package.json` nie ma osobnego skryptu `test`, ale workflow CI uruchamia `bunx vitest run` bezpośrednio. W repozytorium istnieją m.in. testy jednostkowe modułu aktywności gracza.
 
 ## Dokumenty modułów
 
