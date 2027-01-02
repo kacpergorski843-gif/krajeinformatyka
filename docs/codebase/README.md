@@ -19,9 +19,9 @@ Ten katalog opisuje **kod aplikacji** (React, TanStack Start, TanStack Router, T
 | Powłoka aplikacji | `src/routes/__root.tsx` | HTML shell, provider React Query, obsługa błędów i globalne elementy UI |
 | Routing | `src/routes/README.md`, `src/routes/` | Trasy TanStack Router, layouty i granice dostępu |
 | Sesja i dostęp | `src/routes/_authenticated/route.tsx`, `src/integrations/supabase/` | Weryfikacja użytkownika, kontekst sesji i ochrona tras |
-| Dostęp do danych | `src/lib/api.ts`, `src/lib/market-api.ts`, `src/lib/region-api.ts`, `src/lib/shop-api.ts`, `src/lib/country-api.ts` | Wspólne query options oraz wydzielone zapytania rynku, regionów, sklepu i statystyk państw |
+| Dostęp do danych | `src/lib/api.ts`, `src/lib/market-api.ts`, `src/lib/region-api.ts`, `src/lib/shop-api.ts`, `src/lib/country-api.ts`, `src/lib/combat-api.ts` | Wspólne query options oraz wydzielone zapytania rynku, regionów, sklepu i statystyk państw |
 | Funkcje serwerowe | `src/lib/*.functions.ts` | Operacje wykonywane po stronie serwera; autoryzacja musi być weryfikowana serwerowo |
-| Administracja | `src/routes/_authenticated/admin.tsx`, `src/components/admin/`, `src/lib/admin*.functions.ts` | Panel administracyjny, narzędzia i operacje administracyjne |
+| Administracja | `src/routes/_authenticated/admin.tsx`, `src/components/admin/`, `src/lib/admin*.functions.ts` | Panel administracyjny, typy domenowe, narzędzia i operacje administracyjne |
 | Państwa i sugestie | `src/components/CountrySuggestions.tsx`, `src/lib/api.ts` | Zgłaszanie i moderacja propozycji państw oraz odświeżanie danych |
 | Aktywność gracza | `src/lib/player-activity.ts` | Heartbeat widocznej, uwierzytelnionej sesji |
 | Formatowanie domenowe | `src/lib/format.ts` | Formatowanie liczb, KR, dat, cyklu i etykiet gry |
