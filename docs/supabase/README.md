@@ -65,7 +65,9 @@ Liczby są migawką odczytu, a nie stałymi projektu. Nie należy porównywać i
 | Mapa modułów i tabel | Wstępnie przypisana |
 | `identity` | Szczegółowa dokumentacja tabel, RLS, relacji i wybranych funkcji — patrz [identity.md](modules/identity.md) |
 | `countries` | Szczegółowa dokumentacja tabel, RLS, relacji i funkcji administracyjnych — patrz [countries.md](modules/countries.md) |
-| `economy` | Szczegółowa dokumentacja tabel, RLS, transakcji, cron i helperów — patrz [economy.md](modules/economy.md) |\n| `shop` | Szczegółowa dokumentacja katalogu, zakupów, audytu i zależności — patrz [shop.md](modules/shop.md) |\n| Pozostałe moduły | Przypisanie tabel wykonane; pełne opisy obiektów do opracowania |
+| `economy` | Szczegółowa dokumentacja tabel, RLS, transakcji, cron i helperów — patrz [economy.md](modules/economy.md) |
+| `shop` | Szczegółowa dokumentacja katalogu, zakupów, audytu i zależności — patrz [shop.md](modules/shop.md) |
+| Pozostałe moduły | Przypisanie tabel wykonane; pełne opisy obiektów do opracowania |
 | Pełny katalog ACL funkcji | Do opracowania dla wszystkich 148 sygnatur |
 | Storage/Auth/Cron/Realtime | Inwentarz techniczny do osobnego opisu |
 | Migracje | Wymagają uzgodnienia lokalnego łańcucha z historią produkcyjną |
