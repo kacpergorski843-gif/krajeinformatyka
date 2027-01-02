@@ -1333,44 +1333,6 @@ export type Database = {
         Args: { p_country_id: string; p_user_id: string }
         Returns: Json
       }
-      admin_cancel_bilateral_agreement: {
-        Args: { p_agreement_id: string }
-        Returns: Json
-      }
-      admin_create_bilateral_agreement: {
-        Args: {
-          p_a_amount: number
-          p_a_resource: string
-          p_b_amount: number
-          p_b_resource: string
-          p_country_a_id: string
-          p_country_b_id: string
-          p_ends_at: string
-          p_interval_days: number
-        }
-        Returns: string
-      }
-      admin_create_bilateral_agreement_v2: {
-        Args: {
-          p_a_balance: number
-          p_a_coal: number
-          p_a_copper: number
-          p_a_iron: number
-          p_a_oil: number
-          p_a_uranium: number
-          p_b_balance: number
-          p_b_coal: number
-          p_b_copper: number
-          p_b_iron: number
-          p_b_oil: number
-          p_b_uranium: number
-          p_country_a_id: string
-          p_country_b_id: string
-          p_ends_at: string
-          p_interval_days: number
-        }
-        Returns: string
-      }
       admin_create_country: {
         Args: { p_flag?: string; p_name: string }
         Returns: string
