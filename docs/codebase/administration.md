@@ -8,7 +8,8 @@
 - `src/components/admin/AdminDataExportButton.tsx` — pobieranie pełnego eksportu JSON i zestawienia CSV.
 - `src/components/admin/AdminKpis.tsx` — wskaźniki panelu: liczba państw, gracze z przypisanym państwem i odliczanie cyklu dobowego.
 - `src/components/CountrySuggestions.tsx` — widok propozycji państw dla gracza oraz zakładka moderacji.
-- `src/lib/admin-types.ts` — wspólne typy danych administracyjnych, definicje pól zasobów/wojska i pomocnicze porównywanie liczb całkowitych.\n- `src/lib/admin.functions.ts` — funkcje serwerowe związane z administracją.
+- `src/lib/admin-types.ts` — wspólne typy danych administracyjnych, definicje pól zasobów/wojska i pomocnicze porównywanie liczb całkowitych.
+- `src/lib/admin.functions.ts` — funkcje serwerowe związane z administracją.
 - `src/lib/admin-export.functions.ts` — eksport danych aplikacji.
 
 ## Odpowiedzialność
