@@ -905,4 +905,5 @@ export function economyBonusQuery(countryId: string | null | undefined) {
 }
 
 
-// Publiczny punkt wejścia zachowuje dotychczasowe importy API rynku.\nexport * from "@/lib/api/market";\n
+// Publiczny punkt wejścia zachowuje dotychczasowe importy API rynku.
+export * from "@/lib/api/market";
