@@ -1,7 +1,7 @@
 import { big } from "@/lib/format";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Coins, Shield, Vote } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/stat";
@@ -21,12 +21,12 @@ export const Route = createFileRoute("/ranking-publiczny")({
 });
 
 type Row = { country_id: string; name: string; gross_income: string; war_votes: number; military_value: string; flag?: string };
-type Metric = { key: "income" | "votes" | "military"; label: string; Icon: typeof Coins; value: (c: Row) => string };
+type Metric = { key: "income" | "votes" | "military"; label: string; value: (c: Row) => string };
 
 const metrics: Metric[] = [
-  { key: "income", label: "Produkcja KR", Icon: Coins, value: (c) => String(big(c.gross_income || "0")) },
-  { key: "votes", label: "Głosy wojenne", Icon: Vote, value: (c) => String(big(c.war_votes || 0)) },
-  { key: "military", label: "Wartość militarna", Icon: Shield, value: (c) => String(big(c.military_value || "0")) },
+  { key: "income", label: "Produkcja KR", value: (c) => String(big(c.gross_income || "0")) },
+  { key: "votes", label: "Głosy wojenne", value: (c) => String(big(c.war_votes || 0)) },
+  { key: "military", label: "Wartość militarna", value: (c) => String(big(c.military_value || "0")) },
 ];
 
 function metricNumber(c: Row, key: Metric["key"]) {
@@ -42,7 +42,6 @@ function RankingBlock({ metric, rows }: { metric: Metric; rows: Row[] }) {
   });
   return <Panel className="p-0 overflow-hidden">
     <div className="border-b border-border/70 bg-secondary/20 px-4 py-3 flex items-center gap-2">
-      <metric.Icon className="size-4 text-primary" />
       <div><p className="font-display text-sm font-semibold">{metric.label}</p><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Ranking #1 → #N</p></div>
     </div>
     <div className="divide-y divide-border/70">
@@ -82,7 +81,6 @@ function PublicRanking() {
                   onClick={() => setActiveMetric(metric.key)}
                   aria-pressed={active}
                 >
-                  <metric.Icon className="size-4 shrink-0" />
                   <span>{metric.label}</span>
                 </Button>
               );

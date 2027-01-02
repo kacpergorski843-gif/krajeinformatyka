@@ -2,7 +2,7 @@ import { big } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useMemo, useState } from "react";
-import { Coins, Search, Vote } from "lucide-react";
+import { Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { CountryFlag } from "@/components/CountryFlag";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -25,11 +25,11 @@ export const Route = createFileRoute("/_authenticated/ranking")({
   component: Ranking,
 });
 
-type Metric = { key: "income" | "votes"; label: string; shortLabel: string; Icon: typeof Coins; value: (c: CountryStats) => string };
+type Metric = { key: "income" | "votes"; label: string; shortLabel: string; value: (c: CountryStats) => string };
 
 const metrics: Metric[] = [
-  { key: "income", label: "Produkcja KR", shortLabel: "Produkcja", Icon: Coins, value: (c) => fmtKR(c.gross_income) },
-  { key: "votes", label: "Głosy wojenne", shortLabel: "Głosy", Icon: Vote, value: (c) => units(c.war_votes) },
+  { key: "income", label: "Produkcja KR", shortLabel: "Produkcja", value: (c) => fmtKR(c.gross_income) },
+  { key: "votes", label: "Głosy wojenne", shortLabel: "Głosy", value: (c) => units(c.war_votes) },
 ];
 
 function metricNumber(c: CountryStats, key: Metric["key"]) {
@@ -94,7 +94,6 @@ function Ranking() {
                     onClick={() => setActiveMetric(metric.key)}
                     aria-pressed={selected}
                   >
-                    <metric.Icon className="size-4 shrink-0" />
                     <span className="truncate sm:hidden">{metric.shortLabel}</span>
                     <span className="hidden sm:inline">{metric.label}</span>
                   </Button>
@@ -105,7 +104,6 @@ function Ranking() {
             <div className="mt-4 overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm sm:mt-5">
               <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border/70 px-3.5 py-3 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <active.Icon className="size-4 shrink-0 text-primary" />
                   <h2 className="truncate text-sm font-semibold sm:text-base">{active.label}</h2>
                 </div>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{ranked.length} {ranked.length === 1 ? "państwo" : "państw"}</span>
