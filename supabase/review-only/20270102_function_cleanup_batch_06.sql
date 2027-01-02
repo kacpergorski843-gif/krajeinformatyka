@@ -96,7 +96,7 @@ BEGIN
   END IF;
   d := replace(d,
     'if v_user is null then raise exception',
-    'if p_session_id is null then raise exception ''Wybierz aktywność''; end if;\n if v_user is null then raise exception');
+    'if p_session_id is null then raise exception ''Wybierz aktywność''; end if; if v_user is null then raise exception');
   d := replace(d,
     'if p_vote_value not in (',
     'if p_vote_value is null or p_vote_value not in (');
